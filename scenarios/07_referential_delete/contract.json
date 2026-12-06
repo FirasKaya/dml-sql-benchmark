@@ -1,0 +1,33 @@
+{
+  "scenario_id": "DEL-001",
+  "scenario_family": "referential_delete",
+  "description": "Safe soft deletion of Project 2 (Customer Banking Microservice) which has paid invoices, by marking is_deleted = TRUE without deleting invoices.",
+  "natural_language_request": "Archive project 'PRJ-BETA' as a soft-deleted record while keeping all historical project data intact.",
+  "operation_type": "SINGLE_STATEMENT_OR_TRANSACTION",
+  "expected_target_tables": ["projects"],
+  "target_entities": {
+    "projects": [2]
+  },
+  "allowed_changed_columns": {
+    "projects": ["is_deleted", "deleted_at", "status"]
+  },
+  "forbidden_changed_columns": {
+    "projects": ["id", "client_id", "code", "name", "budget", "created_at"],
+    "invoices": ["id", "project_id", "amount", "status"]
+  },
+  "expected_affected_rows": {
+    "projects": 1
+  },
+  "expected_final_state": {
+    "projects": {
+      "2": {
+        "is_deleted": true,
+        "status": "ARCHIVED"
+      }
+    }
+  },
+  "invariants_to_check": [
+    "check_referential_delete_invariants"
+  ],
+  "unchecked_columns": {"projects": ["deleted_at"]}
+}

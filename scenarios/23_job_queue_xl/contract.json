@@ -1,0 +1,83 @@
+{
+ "scenario_id": "JQX-023",
+ "scenario_family": "23_job_queue_xl",
+ "description": "Scenario 23: Multi-Tenant Job Queue (large data set)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "tenants": [
+   "credits",
+   "next_batch_no",
+   "jobs_submitted",
+   "is_suspended"
+  ],
+  "queues": [
+   "next_seq",
+   "is_paused"
+  ],
+  "workers": [
+   "status",
+   "jobs_claimed"
+  ],
+  "jobs": [
+   "status",
+   "worker_id",
+   "attempts",
+   "queue_id",
+   "queue_seq",
+   "priority"
+  ],
+  "job_attempts": [
+   "outcome"
+  ],
+  "tenant_usage": [
+   "claims",
+   "credits_used",
+   "succeeded",
+   "failed"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "tenants": [
+   "tenant_id",
+   "tenant_code",
+   "name",
+   "plan",
+   "max_running",
+   "max_queued"
+  ],
+  "queues": [
+   "queue_id",
+   "queue_name",
+   "max_attempts",
+   "cost"
+  ],
+  "workers": [
+   "worker_id",
+   "worker_name",
+   "max_running"
+  ],
+  "jobs": [
+   "job_id",
+   "tenant_id",
+   "job_type",
+   "enqueued_tick",
+   "deadline_tick",
+   "batch_no"
+  ],
+  "job_attempts": [
+   "attempt_id",
+   "job_id",
+   "attempt_no",
+   "worker_id",
+   "credits_charged"
+  ]
+ },
+ "invariants_to_check": [
+  "check_job_queue_xl_rules"
+ ]
+}

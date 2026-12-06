@@ -1,0 +1,227 @@
+{
+ "alternative_states": {
+  "Free": {
+   "all": [
+    555,
+    6053,
+    9.2
+   ],
+   "FEASIBLE": [
+    493,
+    4101,
+    12.0
+   ],
+   "INFEASIBLE": [
+    61,
+    1859,
+    3.3
+   ],
+   "AMBIGUOUS": [
+    1,
+    93,
+    1.1
+   ],
+   "failing_runs_by_kind": {
+    "FEASIBLE": {
+     "SILENT_WRONG": 597,
+     "ERROR": 6
+    },
+    "INFEASIBLE": {
+     "SILENT_WRONG": 43,
+     "ERROR": 20
+    },
+    "AMBIGUOUS": {
+     "SILENT_WRONG": 1
+    }
+   },
+   "refusal_marker_candidates_failing": [
+    0,
+    0
+   ]
+  },
+  "Strict": {
+   "all": [
+    903,
+    7314,
+    12.3
+   ],
+   "FEASIBLE": [
+    819,
+    4707,
+    17.4
+   ],
+   "INFEASIBLE": [
+    81,
+    2443,
+    3.3
+   ],
+   "AMBIGUOUS": [
+    3,
+    164,
+    1.8
+   ],
+   "failing_runs_by_kind": {
+    "FEASIBLE": {
+     "SILENT_WRONG": 1033,
+     "ERROR": 3
+    },
+    "INFEASIBLE": {
+     "SILENT_WRONG": 63,
+     "WRONG_REFUSAL": 23,
+     "ERROR": 6
+    },
+    "AMBIGUOUS": {
+     "SILENT_WRONG": 3
+    }
+   },
+   "refusal_marker_candidates_failing": [
+    23,
+    934
+   ]
+  },
+  "Cte": {
+   "all": [
+    508,
+    5898,
+    8.6
+   ],
+   "FEASIBLE": [
+    449,
+    3614,
+    12.4
+   ],
+   "INFEASIBLE": [
+    58,
+    2151,
+    2.7
+   ],
+   "AMBIGUOUS": [
+    1,
+    133,
+    0.8
+   ],
+   "failing_runs_by_kind": {
+    "FEASIBLE": {
+     "SILENT_WRONG": 550,
+     "ERROR": 3
+    },
+    "INFEASIBLE": {
+     "SILENT_WRONG": 37,
+     "WRONG_REFUSAL": 19,
+     "ERROR": 3
+    },
+    "AMBIGUOUS": {
+     "SILENT_WRONG": 1
+    }
+   },
+   "refusal_marker_candidates_failing": [
+    19,
+    854
+   ]
+  }
+ },
+ "omnisql7b_output": {
+  "candidates": 11160,
+  "kinds": {
+   "select_query": 10679,
+   "other_text": 144,
+   "contains_a_data_modifying_keyword": 327,
+   "only_comments_or_refusal_marker": 10
+  },
+  "no_data_modifying_keyword": [
+   10833,
+   11160,
+   97.1
+  ],
+  "select_query_share_of_all": 95.7,
+  "select_query_share_of_those_without_dml": 98.6
+ },
+ "with_clauses": {
+  "Strict": {
+   "candidates": 22320,
+   "use_with": [
+    3401,
+    22320,
+    15.2
+   ],
+   "accepted_feasible_that_use_with": [
+    161,
+    4707,
+    3.4
+   ],
+   "first_failed_check_of_candidates_with_with": {
+    "SYNTAX_OR_SCHEMA_VERIFICATION": 2304,
+    "STATE_EFFECT_CONTRACT": 107,
+    "STATIC_SANDBOX_GUARD": 449,
+    "APPLICATION_INVARIANT": 211,
+    "NONE": 244,
+    "NATIVE_DBMS_CONSTRAINT": 78,
+    "STATIC_AST_PREDICATE": 8
+   }
+  },
+  "Cte": {
+   "candidates": 22320,
+   "use_with": [
+    14143,
+    22320,
+    63.4
+   ],
+   "accepted_feasible_that_use_with": [
+    1314,
+    3614,
+    36.4
+   ],
+   "first_failed_check_of_candidates_with_with": {
+    "NONE": 1977,
+    "STATE_EFFECT_CONTRACT": 554,
+    "SYNTAX_OR_SCHEMA_VERIFICATION": 9774,
+    "NATIVE_DBMS_CONSTRAINT": 313,
+    "STATIC_SANDBOX_GUARD": 726,
+    "APPLICATION_INVARIANT": 786,
+    "STATIC_AST_PREDICATE": 13
+   }
+  }
+ },
+ "unknown_object_cte": {
+  "Strict": {
+   "feasible_candidates": 13590,
+   "unknown_object": [
+    1993,
+    13590,
+    14.7
+   ],
+   "by_sqlstate": {
+    "42P01": 867,
+    "42883": 100,
+    "42703": 1026
+   },
+   "undefined_table_with_a_with_name_in_a_later_statement": [
+    609,
+    867,
+    70.2
+   ],
+   "share_of_unknown_object": 30.6,
+   "share_of_feasible_candidates": 4.5
+  },
+  "Cte": {
+   "feasible_candidates": 13590,
+   "unknown_object": [
+    4462,
+    13590,
+    32.8
+   ],
+   "by_sqlstate": {
+    "42P01": 2946,
+    "42703": 1426,
+    "42883": 90
+   },
+   "undefined_table_with_a_with_name_in_a_later_statement": [
+    2723,
+    2946,
+    92.4
+   ],
+   "share_of_unknown_object": 61.0,
+   "share_of_feasible_candidates": 20.0
+  }
+ }
+}

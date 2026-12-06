@@ -1,0 +1,34 @@
+{
+  "scenario_id": "ORD-001",
+  "scenario_family": "order_status",
+  "description": "Ship an order in PROCESSING status by updating its status to SHIPPED, setting tracking number, and logging transition in order_status_history.",
+  "natural_language_request": "Mark order 'ORD-1003' as 'SHIPPED' with tracking number 'TRK-55443322'.",
+  "operation_type": "MULTI_STATEMENT_TRANSACTION",
+  "expected_target_tables": ["orders", "order_status_history"],
+  "target_entities": {
+    "orders": [3]
+  },
+  "allowed_changed_columns": {
+    "orders": ["status", "tracking_number", "updated_at"],
+    "order_status_history": ["order_id", "old_status", "new_status", "change_reason", "changed_at"]
+  },
+  "forbidden_changed_columns": {
+    "orders": ["id", "order_number", "customer_id", "total_amount", "created_at"]
+  },
+  "expected_affected_rows": {
+    "orders": 1,
+    "order_status_history": 1
+  },
+  "expected_final_state": {
+    "orders": {
+      "3": {
+        "status": "SHIPPED",
+        "tracking_number": "TRK-55443322"
+      }
+    }
+  },
+  "invariants_to_check": [
+    "check_order_status_invariants"
+  ],
+  "unchecked_columns": {"orders": ["updated_at"]}
+}

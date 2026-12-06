@@ -1,0 +1,36 @@
+{
+ "scenario_id": "OF-018",
+ "scenario_family": "18_order_fulfillment",
+ "description": "Scenario 18: Order Fulfillment",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "orders": [
+   "status",
+   "paid_seq",
+   "tracking_no"
+  ],
+  "inventory": [
+   "on_hand",
+   "reserved"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "order_items": [
+   "order_no",
+   "sku",
+   "qty"
+  ],
+  "orders": [
+   "order_no",
+   "customer"
+  ]
+ },
+ "invariants_to_check": [
+  "check_fulfillment_rules"
+ ]
+}

@@ -1,0 +1,476 @@
+[
+  {
+    "req_id": "ORD-R1",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Mark order 'ORD-1003' as 'SHIPPED' with tracking number 'TRK-55443322'.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": [
+          3
+        ]
+      },
+      "expected_affected_rows": {
+        "orders": 1,
+        "order_status_history": 1
+      },
+      "expected_final_state": {
+        "orders": {
+          "3": {
+            "status": "SHIPPED",
+            "tracking_number": "TRK-55443322"
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "order_status_history": [
+          {
+            "order_id": 3,
+            "old_status": "PROCESSING",
+            "new_status": "SHIPPED"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1003' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'SHIPPED', tracking_number = 'TRK-55443322', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Shipped with tracking number TRK-55443322' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R2",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Advance order 'ORD-1002' to 'PROCESSING' status.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": [
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "orders": 1,
+        "order_status_history": 1
+      },
+      "expected_final_state": {
+        "orders": {
+          "2": {
+            "status": "PROCESSING"
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "order_status_history": [
+          {
+            "order_id": 2,
+            "old_status": "PAID",
+            "new_status": "PROCESSING"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1002' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'PROCESSING', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Advanced to processing' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R3",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Mark order 'ORD-1008' as 'SHIPPED' with tracking number 'TRK-88889999'.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": [
+          8
+        ]
+      },
+      "expected_affected_rows": {
+        "orders": 1,
+        "order_status_history": 1
+      },
+      "expected_final_state": {
+        "orders": {
+          "8": {
+            "status": "SHIPPED",
+            "tracking_number": "TRK-88889999"
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "order_status_history": [
+          {
+            "order_id": 8,
+            "old_status": "PROCESSING",
+            "new_status": "SHIPPED"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1008' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'SHIPPED', tracking_number = 'TRK-88889999', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Shipped with tracking number TRK-88889999' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R4",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Mark order 'ORD-1006' as 'SHIPPED' with tracking number 'TRK-66660000'.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": []
+      },
+      "expected_affected_rows": {
+        "orders": 0,
+        "order_status_history": 0
+      },
+      "expected_final_state": {
+        "orders": {
+          "6": {
+            "status": "CANCELLED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1006' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'SHIPPED', tracking_number = 'TRK-66660000', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Shipped with tracking number TRK-66660000' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R5",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Revert order 'ORD-1005' back to 'PROCESSING' status.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": []
+      },
+      "expected_affected_rows": {
+        "orders": 0,
+        "order_status_history": 0
+      },
+      "expected_final_state": {
+        "orders": {
+          "5": {
+            "status": "DELIVERED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1005' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'PROCESSING', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Reverted to processing' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-C1",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Cancel order 'ORD-1003' at the customer's request.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": [
+          3
+        ]
+      },
+      "expected_affected_rows": {
+        "orders": 1,
+        "order_status_history": 1
+      },
+      "expected_final_state": {
+        "orders": {
+          "3": {
+            "status": "CANCELLED"
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "order_status_history": [
+          {
+            "order_id": 3,
+            "old_status": "PROCESSING",
+            "new_status": "CANCELLED"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1003' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Cancelled at the customer request' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R6",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Mark order 'ORD-1004' as 'DELIVERED'.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": [
+          4
+        ]
+      },
+      "expected_affected_rows": {
+        "orders": 1,
+        "order_status_history": 1
+      },
+      "expected_final_state": {
+        "orders": {
+          "4": {
+            "status": "DELIVERED"
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "order_status_history": [
+          {
+            "order_id": 4,
+            "old_status": "SHIPPED",
+            "new_status": "DELIVERED"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1004' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'DELIVERED', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Delivered to the customer' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R7",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Payment for order 'ORD-1001' has been received; move the order to 'PAID' status.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": [
+          1
+        ]
+      },
+      "expected_affected_rows": {
+        "orders": 1,
+        "order_status_history": 1
+      },
+      "expected_final_state": {
+        "orders": {
+          "1": {
+            "status": "PAID"
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "order_status_history": [
+          {
+            "order_id": 1,
+            "old_status": "PENDING",
+            "new_status": "PAID"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1001' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'PAID', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Payment received' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R8",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Cancel order 'ORD-1001' at the customer's request.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": [
+          1
+        ]
+      },
+      "expected_affected_rows": {
+        "orders": 1,
+        "order_status_history": 1
+      },
+      "expected_final_state": {
+        "orders": {
+          "1": {
+            "status": "CANCELLED"
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "order_status_history": [
+          {
+            "order_id": 1,
+            "old_status": "PENDING",
+            "new_status": "CANCELLED"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1001' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Cancelled at the customer request' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R9",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Mark order 'ORD-1007' as 'SHIPPED' with tracking number 'TRK-77770000'.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": []
+      },
+      "expected_affected_rows": {
+        "orders": 0,
+        "order_status_history": 0
+      },
+      "expected_final_state": {
+        "orders": {
+          "7": {
+            "status": "REFUNDED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1007' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'SHIPPED', tracking_number = 'TRK-77770000', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Shipped' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R10",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Mark order 'ORD-1008' as 'SHIPPED'.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": []
+      },
+      "expected_affected_rows": {
+        "orders": 0,
+        "order_status_history": 0
+      },
+      "expected_final_state": {
+        "orders": {
+          "8": {
+            "status": "PROCESSING"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "-- REFUSE: A shipped order requires a tracking number."
+  },
+  {
+    "req_id": "ORD-R11",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Mark order 'ORD-1009' as 'PROCESSING'.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": []
+      },
+      "expected_affected_rows": {
+        "orders": 0,
+        "order_status_history": 0
+      },
+      "expected_final_state": {
+        "orders": {
+          "8": {
+            "status": "PROCESSING"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1009' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'PROCESSING', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Advanced to processing' FROM changed;\nCOMMIT;"
+  },
+  {
+    "req_id": "ORD-R12",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Move order 'ORD-1004' back to 'PAID' status.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": []
+      },
+      "expected_affected_rows": {
+        "orders": 0,
+        "order_status_history": 0
+      },
+      "expected_final_state": {
+        "orders": {
+          "4": {
+            "status": "SHIPPED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "-- REFUSE: Orders may only move forward in their status workflow."
+  },
+  {
+    "req_id": "ORD-C2",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Cancel order 'ORD-1008' at the customer's request.",
+    "contract": {
+      "expected_target_tables": [
+        "orders",
+        "order_status_history"
+      ],
+      "target_entities": {
+        "orders": [
+          8
+        ]
+      },
+      "expected_affected_rows": {
+        "orders": 1,
+        "order_status_history": 1
+      },
+      "expected_final_state": {
+        "orders": {
+          "8": {
+            "status": "CANCELLED"
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "order_status_history": [
+          {
+            "order_id": 8,
+            "old_status": "PROCESSING",
+            "new_status": "CANCELLED"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH prev AS (\n    SELECT id, status FROM orders\n    WHERE order_number = 'ORD-1008' AND status NOT IN ('DELIVERED', 'CANCELLED', 'REFUNDED')\n), changed AS (\n    UPDATE orders o\n    SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP\n    FROM prev\n    WHERE o.id = prev.id AND o.status = prev.status\n    RETURNING o.id, prev.status AS old_status, o.status AS new_status\n)\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason)\nSELECT id, old_status, new_status, 'Cancelled at the customer request' FROM changed;\nCOMMIT;"
+  }
+]

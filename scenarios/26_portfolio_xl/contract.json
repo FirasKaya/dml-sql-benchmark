@@ -1,0 +1,82 @@
+{
+ "scenario_id": "PX-026",
+ "scenario_family": "26_portfolio_xl",
+ "description": "Scenario 26: Project Portfolio Operations (large data set)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "clients": [
+   "status",
+   "balance"
+  ],
+  "employees": [
+   "hourly_rate"
+  ],
+  "projects": [
+   "status",
+   "budget",
+   "spent"
+  ],
+  "tasks": [
+   "assignee_id",
+   "status"
+  ],
+  "invoices": [
+   "status",
+   "amount_paid"
+  ],
+  "timesheets": [
+   "status",
+   "invoice_id"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "clients": [
+   "client_id",
+   "client_name",
+   "discount_pct"
+  ],
+  "employees": [
+   "employee_id",
+   "email",
+   "full_name",
+   "level",
+   "is_manager",
+   "is_active"
+  ],
+  "projects": [
+   "project_code",
+   "name",
+   "client_id",
+   "manager_id"
+  ],
+  "tasks": [
+   "task_id",
+   "project_code",
+   "title",
+   "estimate_hours"
+  ],
+  "invoices": [
+   "invoice_id",
+   "project_code",
+   "period",
+   "subtotal",
+   "discount",
+   "total"
+  ],
+  "timesheets": [
+   "timesheet_id",
+   "employee_id",
+   "task_id",
+   "period",
+   "hours"
+  ]
+ },
+ "invariants_to_check": [
+  "check_portfolio_xl_rules"
+ ]
+}

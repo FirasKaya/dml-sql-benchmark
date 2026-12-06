@@ -1,0 +1,21 @@
+{
+ "id": "WF-029",
+ "name": "29_windfarm_bird",
+ "title": "Scenario 29: Offshore Wind Farm Operations (BIRD-INTERACT-style knowledge base)",
+ "catalog_family": "A14 (own domain, BIRD-INTERACT level)",
+ "opt_in": true,
+ "patterns": [
+  "K01",
+  "K02",
+  "K05",
+  "K06",
+  "K07",
+  "K08",
+  "K10",
+  "K11",
+  "K12"
+ ],
+ "sources": [
+  "own, BIRD-INTERACT-style KB task"
+ ]
+}

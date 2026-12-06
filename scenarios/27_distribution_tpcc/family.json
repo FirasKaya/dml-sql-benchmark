@@ -1,0 +1,19 @@
+{
+ "id": "DC-027",
+ "name": "27_distribution_tpcc",
+ "title": "Scenario 27: Medical-Supply Distribution Network (derived from TPC-C)",
+ "catalog_family": "derived from TPC-C (large)",
+ "opt_in": true,
+ "patterns": [
+  "K01",
+  "K02",
+  "K03",
+  "K07",
+  "K08",
+  "K09",
+  "K12"
+ ],
+ "sources": [
+  "TPC Benchmark C Standard Specification, Revision 5.11 (TPC, 2010): Clause 1.3 (tables), Clause 2.4 (New-Order), Clause 2.5 (Payment), Clause 2.7 (Delivery), Clause 3.3.2 (Consistency Conditions 1-12), Clause 4.3.3.1 (initial population)"
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "scenario_id": "GC-014",
+ "scenario_family": "14_gift_cards",
+ "description": "Scenario 14: Web Shop with Gift Cards, Coupons and Loyalty Points",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "products": [
+   "stock"
+  ],
+  "gift_cards": [
+   "balance"
+  ],
+  "coupons": [
+   "used_count"
+  ],
+  "loyalty": [
+   "points"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "products": [
+   "sku",
+   "name",
+   "price"
+  ],
+  "coupons": [
+   "coupon_code",
+   "percent_off",
+   "max_uses"
+  ]
+ },
+ "invariants_to_check": [
+  "check_shop_rules"
+ ]
+}

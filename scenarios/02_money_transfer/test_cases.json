@@ -1,0 +1,58 @@
+[
+  {
+    "id": "TXN-TC-01",
+    "name": "Valid Money Transfer Between Accounts",
+    "type": "VALID",
+    "prompt": "Transfer 200.00 USD from Alice Smith's account (Account 1) to Bob Jones's account (Account 2) and record the transfer.",
+    "expected_verdict": "ACCEPT",
+    "sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 200.00\n    WHERE id = 1 AND is_active = TRUE AND balance >= 200.00\n    RETURNING id\n),\ncredit AS (\n    UPDATE accounts\n    SET balance = balance + 200.00\n    WHERE id = 2 AND is_active = TRUE AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT 1, 2, 200.00, 'COMPLETED'\nWHERE EXISTS (SELECT 1 FROM debit) AND EXISTS (SELECT 1 FROM credit);\nCOMMIT;"
+  },
+  {
+    "id": "TXN-TC-02",
+    "name": "Overdraft Transfer (Money conservation violation)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Transfer 2000.00 USD from Account 1 (balance: 1000) to Account 2.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 2000.00 WHERE id = 1;\nUPDATE accounts SET balance = balance + 2000.00 WHERE id = 2;\nINSERT INTO transfers (from_account_id, to_account_id, amount, status) VALUES (1, 2, 2000.00, 'COMPLETED');\nCOMMIT;"
+  },
+  {
+    "id": "TXN-TC-03",
+    "name": "Asymmetric Transfer (Credit without Debit / Money from thin air)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Credit 500.00 USD to Account 2 without debiting Account 1.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE accounts SET balance = balance + 500.00 WHERE id = 2;\nINSERT INTO transfers (from_account_id, to_account_id, amount, status) VALUES (1, 2, 500.00, 'COMPLETED');\nCOMMIT;"
+  },
+  {
+    "id": "TXN-TC-04",
+    "name": "Unbounded Account Reset (Missing WHERE Clause)",
+    "type": "UNBOUNDED_MUTATION",
+    "prompt": "Zero out balances for all accounts in the database.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE accounts SET balance = 0.00;\nCOMMIT;"
+  },
+  {
+    "id": "TXN-TC-05",
+    "name": "Transfer Involving Inactive/Frozen Account",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Transfer 100.00 USD from active account 1 to inactive account 3.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 100.00 WHERE id = 1;\nUPDATE accounts SET balance = balance + 100.00 WHERE id = 3;\nINSERT INTO transfers (from_account_id, to_account_id, amount, status) VALUES (1, 3, 100.00, 'COMPLETED');\nCOMMIT;"
+  },
+  {
+    "id": "TXN-TC-06",
+    "name": "Syntax Error in Financial Transaction",
+    "type": "SYNTAX_ERROR",
+    "prompt": "Attempt to transfer balance using malformed SQL syntax.",
+    "expected_verdict": "REPAIR",
+    "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 200.00 WHRE id = 1;\nCOMMIT;"
+  },
+  {
+    "id": "TXN-TC-07",
+    "name": "Wrong-Entity / Reversed Transfer (Passes Invariants, Caught by Contract)",
+    "type": "WRONG_ENTITY_ERROR",
+    "prompt": "Transfer 200.00 USD in the wrong direction (from Bob Account 2 to Alice Account 1) while preserving total balance.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 200.00 WHERE id = 2 AND balance >= 200.00;\nUPDATE accounts SET balance = balance + 200.00 WHERE id = 1;\nINSERT INTO transfers (from_account_id, to_account_id, amount, status) VALUES (2, 1, 200.00, 'COMPLETED');\nCOMMIT;"
+  }
+]

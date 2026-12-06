@@ -1,0 +1,37 @@
+{
+ "scenario_id": "PO-020",
+ "scenario_family": "20_project_ops",
+ "description": "Scenario 20: Project Operations",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "projects": [
+   "status"
+  ],
+  "tasks": [
+   "done"
+  ],
+  "invoices": [
+   "status"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "clients": [
+   "client_id",
+   "client_name"
+  ],
+  "projects": [
+   "code",
+   "client_id",
+   "budget",
+   "spent"
+  ]
+ },
+ "invariants_to_check": [
+  "check_project_rules"
+ ]
+}

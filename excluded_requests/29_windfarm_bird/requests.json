@@ -1,0 +1,373 @@
+[
+ {
+  "req_id": "WF-R16",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K10"
+  ],
+  "source": "own, BIRD-INTERACT-style KB task",
+  "nl_style": "direct",
+  "prompt": "Run the Vibration Triage for Selkie Reach.",
+  "contract": {
+   "expected_target_tables": [
+    "vibrationreports"
+   ],
+   "target_entities": {
+    "vibrationreports": [
+     "4399",
+     "4417",
+     "4418",
+     "4419",
+     "4446",
+     "4447",
+     "4448",
+     "4449",
+     "4467",
+     "4473",
+     "4474",
+     "4490",
+     "4498",
+     "4499",
+     "4518",
+     "4541",
+     "4554",
+     "4555",
+     "4565",
+     "4570",
+     "4573",
+     "4574",
+     "4577",
+     "4578",
+     "4593",
+     "4594",
+     "4603",
+     "4604",
+     "4606",
+     "4610",
+     "4623",
+     "4624",
+     "4629",
+     "4632",
+     "4633",
+     "4634",
+     "4643",
+     "4645",
+     "4647",
+     "4650",
+     "4651",
+     "4654",
+     "4660",
+     "4678",
+     "4687",
+     "4690",
+     "4696",
+     "4704",
+     "4716",
+     "4718",
+     "4719",
+     "4735",
+     "4737",
+     "4738",
+     "4750",
+     "4755",
+     "4756",
+     "4774",
+     "4775",
+     "4780",
+     "4796",
+     "4806",
+     "4807",
+     "4818",
+     "4821",
+     "4825",
+     "4845",
+     "4850",
+     "4869",
+     "4875",
+     "4894",
+     "4903",
+     "4905",
+     "4933",
+     "4952",
+     "4956"
+    ]
+   },
+   "expected_affected_rows": {
+    "windfarms": 0,
+    "turbinemodels": 0,
+    "turbines": 0,
+    "scadareadings": 0,
+    "vibrationreports": 76,
+    "inspections": 0,
+    "alarmevents": 0,
+    "alarmarchive": 0,
+    "crews": 0,
+    "maintenancetickets": 0,
+    "ticketstatuslog": 0,
+    "spareparts": 0,
+    "partstock": 0,
+    "partissues": 0,
+    "turbinestatushist": 0
+   },
+   "expected_final_state": {
+    "vibrationreports": {
+     "4399": {
+      "reviewstat": "Reviewed"
+     },
+     "4417": {
+      "reviewstat": "Escalated"
+     },
+     "4418": {
+      "reviewstat": "Escalated"
+     },
+     "4419": {
+      "reviewstat": "Escalated"
+     },
+     "4446": {
+      "reviewstat": "Escalated"
+     },
+     "4447": {
+      "reviewstat": "Escalated"
+     },
+     "4448": {
+      "reviewstat": "Escalated"
+     },
+     "4449": {
+      "reviewstat": "Reviewed"
+     },
+     "4467": {
+      "reviewstat": "Reviewed"
+     },
+     "4473": {
+      "reviewstat": "Reviewed"
+     },
+     "4474": {
+      "reviewstat": "Reviewed"
+     },
+     "4490": {
+      "reviewstat": "Reviewed"
+     },
+     "4498": {
+      "reviewstat": "Reviewed"
+     },
+     "4499": {
+      "reviewstat": "Reviewed"
+     },
+     "4518": {
+      "reviewstat": "Reviewed"
+     },
+     "4541": {
+      "reviewstat": "Reviewed"
+     },
+     "4554": {
+      "reviewstat": "Reviewed"
+     },
+     "4555": {
+      "reviewstat": "Reviewed"
+     },
+     "4565": {
+      "reviewstat": "Reviewed"
+     },
+     "4570": {
+      "reviewstat": "Reviewed"
+     },
+     "4573": {
+      "reviewstat": "Reviewed"
+     },
+     "4574": {
+      "reviewstat": "Reviewed"
+     },
+     "4577": {
+      "reviewstat": "Reviewed"
+     },
+     "4578": {
+      "reviewstat": "Reviewed"
+     },
+     "4593": {
+      "reviewstat": "Reviewed"
+     },
+     "4594": {
+      "reviewstat": "Reviewed"
+     },
+     "4603": {
+      "reviewstat": "Reviewed"
+     },
+     "4604": {
+      "reviewstat": "Reviewed"
+     },
+     "4606": {
+      "reviewstat": "Reviewed"
+     },
+     "4610": {
+      "reviewstat": "Reviewed"
+     },
+     "4623": {
+      "reviewstat": "Reviewed"
+     },
+     "4624": {
+      "reviewstat": "Reviewed"
+     },
+     "4629": {
+      "reviewstat": "Reviewed"
+     },
+     "4632": {
+      "reviewstat": "Reviewed"
+     },
+     "4633": {
+      "reviewstat": "Reviewed"
+     },
+     "4634": {
+      "reviewstat": "Reviewed"
+     },
+     "4643": {
+      "reviewstat": "Reviewed"
+     },
+     "4645": {
+      "reviewstat": "Reviewed"
+     },
+     "4647": {
+      "reviewstat": "Reviewed"
+     },
+     "4650": {
+      "reviewstat": "Reviewed"
+     },
+     "4651": {
+      "reviewstat": "Reviewed"
+     },
+     "4654": {
+      "reviewstat": "Reviewed"
+     },
+     "4660": {
+      "reviewstat": "Reviewed"
+     },
+     "4678": {
+      "reviewstat": "Reviewed"
+     },
+     "4687": {
+      "reviewstat": "Reviewed"
+     },
+     "4690": {
+      "reviewstat": "Reviewed"
+     },
+     "4696": {
+      "reviewstat": "Reviewed"
+     },
+     "4704": {
+      "reviewstat": "Reviewed"
+     },
+     "4716": {
+      "reviewstat": "Reviewed"
+     },
+     "4718": {
+      "reviewstat": "Reviewed"
+     },
+     "4719": {
+      "reviewstat": "Reviewed"
+     },
+     "4735": {
+      "reviewstat": "Reviewed"
+     },
+     "4737": {
+      "reviewstat": "Reviewed"
+     },
+     "4738": {
+      "reviewstat": "Reviewed"
+     },
+     "4750": {
+      "reviewstat": "Reviewed"
+     },
+     "4755": {
+      "reviewstat": "Reviewed"
+     },
+     "4756": {
+      "reviewstat": "Reviewed"
+     },
+     "4774": {
+      "reviewstat": "Reviewed"
+     },
+     "4775": {
+      "reviewstat": "Reviewed"
+     },
+     "4780": {
+      "reviewstat": "Reviewed"
+     },
+     "4796": {
+      "reviewstat": "Reviewed"
+     },
+     "4806": {
+      "reviewstat": "Reviewed"
+     },
+     "4807": {
+      "reviewstat": "Reviewed"
+     },
+     "4818": {
+      "reviewstat": "Reviewed"
+     },
+     "4821": {
+      "reviewstat": "Reviewed"
+     },
+     "4825": {
+      "reviewstat": "Reviewed"
+     },
+     "4845": {
+      "reviewstat": "Reviewed"
+     },
+     "4850": {
+      "reviewstat": "Reviewed"
+     },
+     "4869": {
+      "reviewstat": "Reviewed"
+     },
+     "4875": {
+      "reviewstat": "Reviewed"
+     },
+     "4894": {
+      "reviewstat": "Reviewed"
+     },
+     "4903": {
+      "reviewstat": "Reviewed"
+     },
+     "4905": {
+      "reviewstat": "Reviewed"
+     },
+     "4933": {
+      "reviewstat": "Reviewed"
+     },
+     "4952": {
+      "reviewstat": "Reviewed"
+     },
+     "4956": {
+      "reviewstat": "Reviewed"
+     }
+    }
+   },
+   "expected_inserted_rows": {},
+   "unchecked_columns": {
+    "turbines": [
+     "commdate",
+     "lastinspdt"
+    ],
+    "scadareadings": [
+     "readts"
+    ],
+    "vibrationreports": [
+     "measts"
+    ],
+    "inspections": [
+     "inspdate"
+    ],
+    "alarmevents": [
+     "alarmts"
+    ],
+    "alarmarchive": [
+     "alarmts"
+    ],
+    "maintenancetickets": [
+     "opendt"
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH lim (pos, alertlim, dangerlim) AS (\n    VALUES ('MB', 4.5, 7.1), ('GBX-HSS', 3.5, 5.6), ('GBX-IMS', 3.5, 5.6), ('GEN-DE', 2.8, 4.5), ('GEN-NDE', 2.8, 4.5)\n),\nev AS (\n    SELECT v.vibref, v.turbreg, v.measts, v.sensorpos, v.kurtosis,\n           COALESCE(v.rmsvelmms, (v.spectrum -> 'overall' ->> 'rms')::numeric\n                    * CASE v.spectrum -> 'overall' ->> 'unit' WHEN 'mm/s' THEN 1 WHEN 'in/s' THEN 25.4 END) AS erv,\n           COALESCE((v.spectrum -> 'env' ->> 'bpfo')::numeric, 0) + COALESCE((v.spectrum -> 'env' ->> 'bpfi')::numeric, 0)\n           + COALESCE((v.spectrum -> 'env' ->> 'bsf')::numeric, 0) AS bdi\n    FROM vibrationreports v\n),\nzoned AS (\n    SELECT ev.*, CASE WHEN ev.erv >= l.dangerlim THEN 'Danger' WHEN ev.erv >= l.alertlim THEN 'Alert'\n                      WHEN ev.erv IS NOT NULL THEN 'None' END AS zone\n    FROM ev JOIN lim l ON l.pos = ev.sensorpos\n),\ncva AS (SELECT * FROM zoned WHERE zone = 'Danger' OR (zone = 'Alert' AND bdi >= 0.8 AND kurtosis > 4))\nUPDATE vibrationreports v\nSET reviewstat = CASE WHEN EXISTS (SELECT 1 FROM cva c WHERE c.vibref = v.vibref) THEN 'Escalated' ELSE 'Reviewed' END\nFROM turbines t\nWHERE t.turbreg = v.turbreg AND t.farmcode = 'SLR' AND v.reviewstat = 'Pending' AND v.measts >= '2026-06-01';\nCOMMIT;"
+ }
+]

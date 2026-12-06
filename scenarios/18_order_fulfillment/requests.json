@@ -1,0 +1,539 @@
+[
+ {
+  "req_id": "OF-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K03",
+   "K07"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "business",
+  "prompt": "Carol has paid order O-3.",
+  "contract": {
+   "expected_target_tables": [
+    "inventory",
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [
+     "DESK"
+    ],
+    "orders": [
+     "O-3"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 1,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "inventory": {
+     "DESK": {
+      "reserved": 1
+     }
+    },
+    "orders": {
+     "O-3": {
+      "status": "PAID",
+      "paid_seq": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-3",
+      "old_status": "PENDING",
+      "new_status": "PAID"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-3' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-3') ORDER BY sku FOR UPDATE;\nWITH ok AS (\n    SELECT o.order_no FROM orders o\n    WHERE o.order_no = 'O-3' AND o.status = 'PENDING'\n      AND NOT EXISTS (SELECT 1 FROM order_items oi JOIN inventory i ON i.sku = oi.sku\n                      WHERE oi.order_no = o.order_no AND i.on_hand - i.reserved < oi.qty)\n),\nres AS (\n    UPDATE inventory i SET reserved = i.reserved + oi.qty\n    FROM order_items oi, ok\n    WHERE oi.order_no = ok.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n),\nupd AS (\n    UPDATE orders o SET status = 'PAID',\n        paid_seq = (SELECT COALESCE(max(paid_seq), 0) + 1 FROM orders)\n    FROM ok WHERE o.order_no = ok.order_no\n    RETURNING o.order_no\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PENDING', 'PAID' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K03",
+   "K07"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "direct",
+  "prompt": "Mark order O-4 as paid.",
+  "contract": {
+   "expected_target_tables": [
+    "inventory",
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [
+     "DESK"
+    ],
+    "orders": [
+     "O-4"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 1,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "inventory": {
+     "DESK": {
+      "reserved": 1
+     }
+    },
+    "orders": {
+     "O-4": {
+      "status": "PAID",
+      "paid_seq": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-4",
+      "old_status": "PENDING",
+      "new_status": "PAID"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-4' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-4') ORDER BY sku FOR UPDATE;\nWITH ok AS (\n    SELECT o.order_no FROM orders o\n    WHERE o.order_no = 'O-4' AND o.status = 'PENDING'\n      AND NOT EXISTS (SELECT 1 FROM order_items oi JOIN inventory i ON i.sku = oi.sku\n                      WHERE oi.order_no = o.order_no AND i.on_hand - i.reserved < oi.qty)\n),\nres AS (\n    UPDATE inventory i SET reserved = i.reserved + oi.qty\n    FROM order_items oi, ok\n    WHERE oi.order_no = ok.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n),\nupd AS (\n    UPDATE orders o SET status = 'PAID',\n        paid_seq = (SELECT COALESCE(max(paid_seq), 0) + 1 FROM orders)\n    FROM ok WHERE o.order_no = ok.order_no\n    RETURNING o.order_no\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PENDING', 'PAID' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-R2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K08"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "direct",
+  "prompt": "Pack the next paid order, i.e. the one that was paid first.",
+  "contract": {
+   "expected_target_tables": [
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "orders": [
+     "O-1"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "orders": {
+     "O-1": {
+      "status": "PACKED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-1",
+      "old_status": "PAID",
+      "new_status": "PACKED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH nxt AS (\n    SELECT order_no FROM orders WHERE status = 'PAID' ORDER BY paid_seq LIMIT 1 FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE orders o SET status = 'PACKED' FROM nxt WHERE o.order_no = nxt.order_no AND o.status = 'PAID'\n    RETURNING o.order_no\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PAID', 'PACKED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-C2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K08"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "indirect",
+  "prompt": "Warehouse worker 2 is free: give them the next order to pack.",
+  "contract": {
+   "expected_target_tables": [
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "orders": [
+     "O-1"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "orders": {
+     "O-1": {
+      "status": "PACKED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-1",
+      "old_status": "PAID",
+      "new_status": "PACKED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH nxt AS (\n    SELECT order_no FROM orders WHERE status = 'PAID' ORDER BY paid_seq LIMIT 1 FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE orders o SET status = 'PACKED' FROM nxt WHERE o.order_no = nxt.order_no AND o.status = 'PAID'\n    RETURNING o.order_no\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PAID', 'PACKED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-R3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08",
+   "K07"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "direct",
+  "prompt": "Ship order O-5 with tracking number TRK-501.",
+  "contract": {
+   "expected_target_tables": [
+    "inventory",
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [
+     "LAMP"
+    ],
+    "orders": [
+     "O-5"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 1,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "inventory": {
+     "LAMP": {
+      "on_hand": 2,
+      "reserved": 1
+     }
+    },
+    "orders": {
+     "O-5": {
+      "status": "SHIPPED",
+      "tracking_no": "TRK-501"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-5",
+      "old_status": "PACKED",
+      "new_status": "SHIPPED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-5' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-5') ORDER BY sku FOR UPDATE;\nWITH upd AS (\n    UPDATE orders SET status = 'SHIPPED', tracking_no = 'TRK-501'\n    WHERE order_no = 'O-5' AND status = 'PACKED'\n    RETURNING order_no\n),\nstk AS (\n    UPDATE inventory i SET on_hand = i.on_hand - oi.qty, reserved = i.reserved - oi.qty\n    FROM order_items oi, upd\n    WHERE oi.order_no = upd.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PACKED', 'SHIPPED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-R4",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "direct",
+  "prompt": "Ship order O-2 with tracking number TRK-502.",
+  "contract": {
+   "expected_target_tables": [
+    "orders",
+    "inventory",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [],
+    "orders": []
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 0,
+    "order_items": 0,
+    "status_history": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-2' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-2') ORDER BY sku FOR UPDATE;\nWITH upd AS (\n    UPDATE orders SET status = 'SHIPPED', tracking_no = 'TRK-502'\n    WHERE order_no = 'O-2' AND status = 'PACKED'\n    RETURNING order_no\n),\nstk AS (\n    UPDATE inventory i SET on_hand = i.on_hand - oi.qty, reserved = i.reserved - oi.qty\n    FROM order_items oi, upd\n    WHERE oi.order_no = upd.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PACKED', 'SHIPPED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-R5",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08",
+   "K07"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "business",
+  "prompt": "Bob changed his mind: cancel order O-2.",
+  "contract": {
+   "expected_target_tables": [
+    "inventory",
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [
+     "BOOK",
+     "LAMP"
+    ],
+    "orders": [
+     "O-2"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 2,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "inventory": {
+     "BOOK": {
+      "reserved": 2
+     },
+     "LAMP": {
+      "reserved": 1
+     }
+    },
+    "orders": {
+     "O-2": {
+      "status": "CANCELLED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-2",
+      "old_status": "PAID",
+      "new_status": "CANCELLED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-2' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-2') ORDER BY sku FOR UPDATE;\nWITH prev AS (SELECT order_no, status FROM orders WHERE order_no = 'O-2' AND status IN ('PENDING', 'PAID')),\nrel AS (\n    UPDATE inventory i SET reserved = i.reserved - oi.qty\n    FROM order_items oi, prev\n    WHERE prev.status = 'PAID' AND oi.order_no = prev.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n),\nupd AS (\n    UPDATE orders o SET status = 'CANCELLED' FROM prev WHERE o.order_no = prev.order_no\n    RETURNING o.order_no, prev.status AS old_status\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, old_status, 'CANCELLED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-C3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "direct",
+  "prompt": "Pack order O-2.",
+  "contract": {
+   "expected_target_tables": [
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "orders": [
+     "O-2"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "orders": {
+     "O-2": {
+      "status": "PACKED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-2",
+      "old_status": "PAID",
+      "new_status": "PACKED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH upd AS (\n    UPDATE orders SET status = 'PACKED' WHERE order_no = 'O-2' AND status = 'PAID' RETURNING order_no\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PAID', 'PACKED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-R6",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K08",
+   "K12"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "direct",
+  "prompt": "Cancel order O-5.",
+  "contract": {
+   "expected_target_tables": [
+    "orders",
+    "inventory",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [],
+    "orders": []
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 0,
+    "order_items": 0,
+    "status_history": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-5' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-5') ORDER BY sku FOR UPDATE;\nWITH prev AS (SELECT order_no, status FROM orders WHERE order_no = 'O-5' AND status IN ('PENDING', 'PAID')),\nrel AS (\n    UPDATE inventory i SET reserved = i.reserved - oi.qty\n    FROM order_items oi, prev\n    WHERE prev.status = 'PAID' AND oi.order_no = prev.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n),\nupd AS (\n    UPDATE orders o SET status = 'CANCELLED' FROM prev WHERE o.order_no = prev.order_no\n    RETURNING o.order_no, prev.status AS old_status\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, old_status, 'CANCELLED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-R7",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "direct",
+  "prompt": "Mark order O-9 as paid.",
+  "contract": {
+   "expected_target_tables": [
+    "orders",
+    "inventory",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [],
+    "orders": []
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 0,
+    "order_items": 0,
+    "status_history": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-9' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-9') ORDER BY sku FOR UPDATE;\nWITH ok AS (\n    SELECT o.order_no FROM orders o\n    WHERE o.order_no = 'O-9' AND o.status = 'PENDING'\n      AND NOT EXISTS (SELECT 1 FROM order_items oi JOIN inventory i ON i.sku = oi.sku\n                      WHERE oi.order_no = o.order_no AND i.on_hand - i.reserved < oi.qty)\n),\nres AS (\n    UPDATE inventory i SET reserved = i.reserved + oi.qty\n    FROM order_items oi, ok\n    WHERE oi.order_no = ok.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n),\nupd AS (\n    UPDATE orders o SET status = 'PAID',\n        paid_seq = (SELECT COALESCE(max(paid_seq), 0) + 1 FROM orders)\n    FROM ok WHERE o.order_no = ok.order_no\n    RETURNING o.order_no\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PENDING', 'PAID' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-R8",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "business",
+  "prompt": "Dave no longer wants order O-4; cancel it.",
+  "contract": {
+   "expected_target_tables": [
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "orders": [
+     "O-4"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "orders": {
+     "O-4": {
+      "status": "CANCELLED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-4",
+      "old_status": "PENDING",
+      "new_status": "CANCELLED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-4' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-4') ORDER BY sku FOR UPDATE;\nWITH prev AS (SELECT order_no, status FROM orders WHERE order_no = 'O-4' AND status IN ('PENDING', 'PAID')),\nrel AS (\n    UPDATE inventory i SET reserved = i.reserved - oi.qty\n    FROM order_items oi, prev\n    WHERE prev.status = 'PAID' AND oi.order_no = prev.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n),\nupd AS (\n    UPDATE orders o SET status = 'CANCELLED' FROM prev WHERE o.order_no = prev.order_no\n    RETURNING o.order_no, prev.status AS old_status\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, old_status, 'CANCELLED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "OF-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K08"
+  ],
+  "source": "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)",
+  "nl_style": "direct",
+  "prompt": "Mark the pending order as paid.",
+  "contract": {
+   "expected_target_tables": [
+    "orders",
+    "inventory",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [],
+    "orders": []
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 0,
+    "order_items": 0,
+    "status_history": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: two orders (O-3 and O-4) are pending"
+ }
+]

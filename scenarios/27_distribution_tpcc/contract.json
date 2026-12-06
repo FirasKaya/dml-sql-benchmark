@@ -1,0 +1,99 @@
+{
+ "scenario_id": "DC-027",
+ "scenario_family": "27_distribution_tpcc",
+ "description": "Scenario 27: Medical-Supply Distribution Network (derived from TPC-C)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "centres": [
+   "ytd"
+  ],
+  "regions": [
+   "ytd",
+   "next_order_no"
+  ],
+  "pharmacies": [
+   "balance",
+   "ytd_payment",
+   "payment_cnt",
+   "delivery_cnt",
+   "data"
+  ],
+  "orders": [
+   "carrier_id"
+  ],
+  "order_lines": [
+   "delivery_day"
+  ],
+  "stock": [
+   "quantity",
+   "ytd",
+   "order_cnt",
+   "remote_cnt"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "centres": [
+   "centre_id",
+   "name",
+   "tax",
+   "business_day"
+  ],
+  "regions": [
+   "centre_id",
+   "region_id",
+   "name",
+   "tax"
+  ],
+  "pharmacies": [
+   "first_name",
+   "middle_name",
+   "last_name",
+   "credit",
+   "credit_limit",
+   "discount"
+  ],
+  "products": [
+   "product_id",
+   "image_id",
+   "name",
+   "price",
+   "data"
+  ],
+  "stock": [
+   "lot_01",
+   "lot_02",
+   "lot_03",
+   "lot_04",
+   "lot_05",
+   "lot_06",
+   "lot_07",
+   "lot_08",
+   "lot_09",
+   "lot_10",
+   "data"
+  ],
+  "orders": [
+   "pharmacy_id",
+   "entry_day",
+   "line_count",
+   "all_local",
+   "total_amount"
+  ],
+  "order_lines": [
+   "product_id",
+   "supply_centre_id",
+   "quantity",
+   "amount",
+   "lot_code",
+   "brand_generic"
+  ]
+ },
+ "invariants_to_check": [
+  "check_distribution_consistency"
+ ]
+}

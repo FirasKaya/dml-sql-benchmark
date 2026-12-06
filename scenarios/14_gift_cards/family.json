@@ -1,0 +1,17 @@
+{
+ "id": "GC-014",
+ "name": "14_gift_cards",
+ "title": "Scenario 14: Web Shop with Gift Cards, Coupons and Loyalty Points",
+ "catalog_family": "A12 (+ A01 extension)",
+ "opt_in": true,
+ "patterns": [
+  "K01",
+  "K02",
+  "K06",
+  "K07",
+  "K12"
+ ],
+ "sources": [
+  "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks"
+ ]
+}

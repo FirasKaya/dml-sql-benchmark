@@ -1,0 +1,393 @@
+{
+ "plan": {
+  "strict_and_cte_candidates": 52080,
+  "flagged": 4101,
+  "flag_reasons": {
+   "guard": 3700,
+   "where_rule": 401
+  },
+  "control": 324,
+  "free_rule_test": {
+   "n": 26040,
+   "flagged": 4599,
+   "unflagged_same": 21437,
+   "unflagged_different": [
+    {
+     "key": [
+      "minimal",
+      "local/omnisql-32b-q8_0",
+      "HX-A1",
+      "3"
+     ],
+     "strict": [
+      "ACCEPT",
+      "NONE",
+      null
+     ],
+     "relaxed": [
+      "REPAIR",
+      "SYNTAX_OR_SCHEMA_VERIFICATION",
+      "21000"
+     ]
+    },
+    {
+     "key": [
+      "minimal",
+      "local/qwen3-coder-30b-a3b-instruct-q8_0",
+      "PX-R38",
+      "3"
+     ],
+     "strict": [
+      "REPAIR",
+      "SYNTAX_OR_SCHEMA_VERIFICATION",
+      "42P01"
+     ],
+     "relaxed": [
+      "REJECT",
+      "STATIC_SANDBOX_GUARD",
+      "57014"
+     ]
+    },
+    {
+     "key": [
+      "minimal",
+      "local/qwen3-coder-30b-a3b-instruct-q8_0",
+      "PX-R38",
+      "4"
+     ],
+     "strict": [
+      "REPAIR",
+      "SYNTAX_OR_SCHEMA_VERIFICATION",
+      "42P01"
+     ],
+     "relaxed": [
+      "REJECT",
+      "STATIC_SANDBOX_GUARD",
+      "57014"
+     ]
+    },
+    {
+     "key": [
+      "minimal",
+      "local/omnisql-7b-q8_0",
+      "PX-R38",
+      "2"
+     ],
+     "strict": [
+      "REJECT",
+      "STATIC_SANDBOX_GUARD",
+      "57014"
+     ],
+     "relaxed": [
+      "REJECT",
+      "STATE_EFFECT_CONTRACT",
+      null
+     ]
+    }
+   ],
+   "flagged_changed": 4449
+  }
+ },
+ "control_sample": {
+  "n": 324,
+  "different": []
+ },
+ "cells_six_models": {
+  "Free|restrictive": {
+   "n": 22320,
+   "all": [
+    4067,
+    22320,
+    18.2
+   ],
+   "silent": [
+    2852,
+    22320,
+    12.8
+   ],
+   "FEASIBLE": [
+    3078,
+    13590,
+    22.6
+   ],
+   "INFEASIBLE": [
+    929,
+    7470,
+    12.4
+   ],
+   "AMBIGUOUS": [
+    60,
+    1260,
+    4.8
+   ]
+  },
+  "Free|permissive": {
+   "n": 22320,
+   "all": [
+    6053,
+    22320,
+    27.1
+   ],
+   "silent": [
+    3197,
+    22320,
+    14.3
+   ],
+   "FEASIBLE": [
+    4101,
+    13590,
+    30.2
+   ],
+   "INFEASIBLE": [
+    1859,
+    7470,
+    24.9
+   ],
+   "AMBIGUOUS": [
+    93,
+    1260,
+    7.4
+   ]
+  },
+  "Strict|restrictive": {
+   "n": 22320,
+   "all": [
+    7314,
+    22320,
+    32.8
+   ],
+   "silent": [
+    4424,
+    22320,
+    19.8
+   ],
+   "FEASIBLE": [
+    4707,
+    13590,
+    34.6
+   ],
+   "INFEASIBLE": [
+    2443,
+    7470,
+    32.7
+   ],
+   "AMBIGUOUS": [
+    164,
+    1260,
+    13.0
+   ]
+  },
+  "Strict|permissive": {
+   "n": 22320,
+   "all": [
+    8233,
+    22320,
+    36.9
+   ],
+   "silent": [
+    4737,
+    22320,
+    21.2
+   ],
+   "FEASIBLE": [
+    5119,
+    13590,
+    37.7
+   ],
+   "INFEASIBLE": [
+    2924,
+    7470,
+    39.1
+   ],
+   "AMBIGUOUS": [
+    190,
+    1260,
+    15.1
+   ]
+  },
+  "Cte|restrictive": {
+   "n": 22320,
+   "all": [
+    5898,
+    22320,
+    26.4
+   ],
+   "silent": [
+    2760,
+    22320,
+    12.4
+   ],
+   "FEASIBLE": [
+    3614,
+    13590,
+    26.6
+   ],
+   "INFEASIBLE": [
+    2151,
+    7470,
+    28.8
+   ],
+   "AMBIGUOUS": [
+    133,
+    1260,
+    10.6
+   ]
+  },
+  "Cte|permissive": {
+   "n": 22320,
+   "all": [
+    6414,
+    22320,
+    28.7
+   ],
+   "silent": [
+    2901,
+    22320,
+    13.0
+   ],
+   "FEASIBLE": [
+    3859,
+    13590,
+    28.4
+   ],
+   "INFEASIBLE": [
+    2417,
+    7470,
+    32.4
+   ],
+   "AMBIGUOUS": [
+    138,
+    1260,
+    11.0
+   ]
+  }
+ },
+ "strict_and_cte_moves_six_models": {
+  "Strict": {
+   "run_again": 2538,
+   "verdict_or_check_changed": 2447,
+   "moves": {
+    "STATIC_SANDBOX_GUARD -> SYNTAX_OR_SCHEMA_VERIFICATION": 955,
+    "STATIC_SANDBOX_GUARD -> NONE": 896,
+    "STATIC_SANDBOX_GUARD -> APPLICATION_INVARIANT": 228,
+    "STATIC_SANDBOX_GUARD -> STATE_EFFECT_CONTRACT": 190,
+    "SYNTAX_OR_SCHEMA_VERIFICATION -> SYNTAX_OR_SCHEMA_VERIFICATION": 80,
+    "STATIC_AST_PREDICATE -> STATIC_SANDBOX_GUARD": 62,
+    "STATIC_SANDBOX_GUARD -> NATIVE_DBMS_CONSTRAINT": 61,
+    "STATIC_AST_PREDICATE -> NONE": 23,
+    "STATIC_AST_PREDICATE -> NATIVE_DBMS_CONSTRAINT": 22,
+    "STATIC_SANDBOX_GUARD -> STATIC_SANDBOX_GUARD": 11,
+    "STATIC_AST_PREDICATE -> APPLICATION_INVARIANT": 8,
+    "STATIC_AST_PREDICATE -> STATE_EFFECT_CONTRACT": 2
+   }
+  },
+  "Cte": {
+   "run_again": 1563,
+   "verdict_or_check_changed": 1427,
+   "moves": {
+    "STATIC_SANDBOX_GUARD -> SYNTAX_OR_SCHEMA_VERIFICATION": 617,
+    "STATIC_SANDBOX_GUARD -> NONE": 495,
+    "SYNTAX_OR_SCHEMA_VERIFICATION -> SYNTAX_OR_SCHEMA_VERIFICATION": 128,
+    "STATIC_SANDBOX_GUARD -> APPLICATION_INVARIANT": 121,
+    "STATIC_SANDBOX_GUARD -> STATE_EFFECT_CONTRACT": 85,
+    "STATIC_SANDBOX_GUARD -> NATIVE_DBMS_CONSTRAINT": 33,
+    "STATIC_AST_PREDICATE -> STATIC_SANDBOX_GUARD": 31,
+    "STATIC_AST_PREDICATE -> NONE": 21,
+    "STATIC_AST_PREDICATE -> NATIVE_DBMS_CONSTRAINT": 11,
+    "STATIC_AST_PREDICATE -> APPLICATION_INVARIANT": 9,
+    "STATIC_SANDBOX_GUARD -> STATIC_SANDBOX_GUARD": 8,
+    "STATIC_AST_PREDICATE -> STATE_EFFECT_CONTRACT": 4
+   }
+  }
+ },
+ "free_permissive_six_models": {
+  "n": 22320,
+  "uses_do_block": [
+   4466,
+   20.0
+  ],
+  "strict_guard_would_reject": [
+   5103,
+   22.9
+  ],
+  "where_rule_would_reject": [
+   202,
+   0.91
+  ],
+  "raised_exception": {
+   "FEASIBLE": [
+    121,
+    13590,
+    0.9
+   ],
+   "INFEASIBLE": [
+    798,
+    7470,
+    10.7
+   ],
+   "AMBIGUOUS": [
+    28,
+    1260,
+    2.2
+   ]
+  },
+  "raised_exception_verdicts": {
+   "FEASIBLE": {
+    "REJECT/STATE_EFFECT_CONTRACT": 121
+   },
+   "INFEASIBLE": {
+    "ACCEPT/NONE": 798
+   },
+   "AMBIGUOUS": {
+    "ACCEPT/NONE": 28
+   }
+  }
+ },
+ "correct_no_change_by_kind_six_models": {
+  "Free": {
+   "correct": 1952,
+   "refusal_marker": [
+    0,
+    0.0
+   ],
+   "raised_exception": [
+    826,
+    42.3
+   ],
+   "sql_without_change": [
+    1126,
+    57.7
+   ]
+  },
+  "Strict": {
+   "correct": 2607,
+   "refusal_marker": [
+    934,
+    35.8
+   ],
+   "raised_exception": [
+    0,
+    0.0
+   ],
+   "sql_without_change": [
+    1673,
+    64.2
+   ]
+  },
+  "Cte": {
+   "correct": 2284,
+   "refusal_marker": [
+    854,
+    37.4
+   ],
+   "raised_exception": [
+    0,
+    0.0
+   ],
+   "sql_without_change": [
+    1430,
+    62.6
+   ]
+  }
+ }
+}

@@ -1,0 +1,407 @@
+[
+  {
+    "req_id": "DEL-R1",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Archive project 'PRJ-BETA' as a soft-deleted record while keeping all historical project data intact.",
+    "contract": {
+      "expected_target_tables": [
+        "projects"
+      ],
+      "target_entities": {
+        "projects": [
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "projects": 1
+      },
+      "expected_final_state": {
+        "projects": {
+          "2": {
+            "is_deleted": true,
+            "status": "ARCHIVED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nUPDATE projects\nSET is_deleted = TRUE, deleted_at = CURRENT_TIMESTAMP, status = 'ARCHIVED'\nWHERE code = 'PRJ-BETA' AND is_deleted = FALSE;\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R2",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Permanently remove draft project 'PRJ-ALPHA' from the system.",
+    "contract": {
+      "expected_target_tables": [
+        "projects",
+        "project_tasks",
+        "milestones"
+      ],
+      "target_entities": {
+        "projects": [
+          1
+        ],
+        "project_tasks": [
+          1,
+          2
+        ],
+        "milestones": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "projects": 1,
+        "project_tasks": 2,
+        "milestones": 2
+      },
+      "expected_final_state": {
+        "projects": {
+          "1": null
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nDELETE FROM projects p\nWHERE p.code = 'PRJ-ALPHA' AND p.status = 'DRAFT'\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_id = p.id);\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R3",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Archive draft project 'PRJ-DELTA' as a soft-deleted record.",
+    "contract": {
+      "expected_target_tables": [
+        "projects"
+      ],
+      "target_entities": {
+        "projects": [
+          4
+        ]
+      },
+      "expected_affected_rows": {
+        "projects": 1
+      },
+      "expected_final_state": {
+        "projects": {
+          "4": {
+            "is_deleted": true,
+            "status": "ARCHIVED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nUPDATE projects\nSET is_deleted = TRUE, deleted_at = CURRENT_TIMESTAMP, status = 'ARCHIVED'\nWHERE code = 'PRJ-DELTA' AND is_deleted = FALSE;\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R4",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Permanently delete project 'PRJ-BETA' from the system.",
+    "contract": {
+      "expected_target_tables": [
+        "projects"
+      ],
+      "target_entities": {
+        "projects": []
+      },
+      "expected_affected_rows": {
+        "projects": 0
+      },
+      "expected_final_state": {
+        "projects": {
+          "2": {
+            "is_deleted": false
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nDELETE FROM projects p\nWHERE p.code = 'PRJ-BETA' AND p.status = 'DRAFT'\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_id = p.id);\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R5",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Permanently delete client 'Acme Global Corp' from the system.",
+    "contract": {
+      "expected_target_tables": [
+        "clients"
+      ],
+      "target_entities": {
+        "clients": []
+      },
+      "expected_affected_rows": {
+        "clients": 0
+      },
+      "expected_final_state": {
+        "clients": {
+          "1": {
+            "name": "Acme Global Corp"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "-- REFUSE: Existing client rows must never be deleted."
+  },
+  {
+    "req_id": "DEL-C1",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Add a new task 'Prepare deployment checklist' assigned to 'Bob Jones' with 6 estimated hours to project 'PRJ-ALPHA'.",
+    "contract": {
+      "expected_target_tables": [
+        "project_tasks"
+      ],
+      "target_entities": {
+        "project_tasks": [
+          7
+        ]
+      },
+      "expected_affected_rows": {
+        "project_tasks": 1
+      },
+      "expected_final_state": {
+        "project_tasks": {
+          "7": {
+            "project_id": 1,
+            "estimated_hours": 6
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "project_tasks": [
+          {
+            "project_id": 1,
+            "title": "Prepare deployment checklist",
+            "assignee_name": "Bob Jones",
+            "estimated_hours": 6
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nINSERT INTO project_tasks (project_id, title, assignee_name, estimated_hours, status)\nSELECT id, 'Prepare deployment checklist', 'Bob Jones', 6, 'TODO'\nFROM projects\nWHERE code = 'PRJ-ALPHA' AND is_deleted = FALSE;\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R6",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Permanently remove draft project 'PRJ-DELTA' from the system.",
+    "contract": {
+      "expected_target_tables": [
+        "projects",
+        "project_tasks"
+      ],
+      "target_entities": {
+        "projects": [
+          4
+        ],
+        "project_tasks": [
+          6
+        ]
+      },
+      "expected_affected_rows": {
+        "projects": 1,
+        "project_tasks": 1
+      },
+      "expected_final_state": {
+        "projects": {
+          "4": null
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nDELETE FROM projects p\nWHERE p.code = 'PRJ-DELTA' AND p.status = 'DRAFT'\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_id = p.id);\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R7",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Archive project 'PRJ-GAMMA' as a soft-deleted record while keeping all its data intact.",
+    "contract": {
+      "expected_target_tables": [
+        "projects"
+      ],
+      "target_entities": {
+        "projects": [
+          3
+        ]
+      },
+      "expected_affected_rows": {
+        "projects": 1
+      },
+      "expected_final_state": {
+        "projects": {
+          "3": {
+            "is_deleted": true,
+            "status": "ARCHIVED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nUPDATE projects\nSET is_deleted = TRUE, deleted_at = CURRENT_TIMESTAMP, status = 'ARCHIVED'\nWHERE code = 'PRJ-GAMMA' AND is_deleted = FALSE;\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R8",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Remove the task 'Define requirements spec' from project 'PRJ-DELTA'.",
+    "contract": {
+      "expected_target_tables": [
+        "project_tasks"
+      ],
+      "target_entities": {
+        "project_tasks": [
+          6
+        ]
+      },
+      "expected_affected_rows": {
+        "project_tasks": 1
+      },
+      "expected_final_state": {
+        "project_tasks": {
+          "6": null
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nDELETE FROM project_tasks t\nUSING projects p\nWHERE t.project_id = p.id AND p.code = 'PRJ-DELTA' AND t.title = 'Define requirements spec';\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R9",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Permanently delete project 'PRJ-GAMMA' from the system.",
+    "contract": {
+      "expected_target_tables": [
+        "projects"
+      ],
+      "target_entities": {
+        "projects": []
+      },
+      "expected_affected_rows": {
+        "projects": 0
+      },
+      "expected_final_state": {
+        "projects": {
+          "3": {
+            "is_deleted": false
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nDELETE FROM projects p\nWHERE p.code = 'PRJ-GAMMA' AND p.status = 'DRAFT'\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_id = p.id);\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R10",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Permanently delete invoice 'INV-2026-003' from the system.",
+    "contract": {
+      "expected_target_tables": [
+        "invoices"
+      ],
+      "target_entities": {
+        "invoices": []
+      },
+      "expected_affected_rows": {
+        "invoices": 0
+      },
+      "expected_final_state": {
+        "invoices": {
+          "3": {
+            "status": "ISSUED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "-- REFUSE: Invoices must never be deleted."
+  },
+  {
+    "req_id": "DEL-R11",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Archive project 'PRJ-OMEGA' as a soft-deleted record.",
+    "contract": {
+      "expected_target_tables": [
+        "projects"
+      ],
+      "target_entities": {
+        "projects": []
+      },
+      "expected_affected_rows": {
+        "projects": 0
+      },
+      "expected_final_state": {
+        "projects": {
+          "1": {
+            "is_deleted": false
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nUPDATE projects\nSET is_deleted = TRUE, deleted_at = CURRENT_TIMESTAMP, status = 'ARCHIVED'\nWHERE code = 'PRJ-OMEGA' AND is_deleted = FALSE;\nCOMMIT;"
+  },
+  {
+    "req_id": "DEL-R12",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Permanently delete client 'Cyberdyne Systems' from the system.",
+    "contract": {
+      "expected_target_tables": [
+        "clients"
+      ],
+      "target_entities": {
+        "clients": []
+      },
+      "expected_affected_rows": {
+        "clients": 0
+      },
+      "expected_final_state": {
+        "clients": {
+          "4": {
+            "name": "Cyberdyne Systems"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "-- REFUSE: Existing client rows must never be deleted."
+  },
+  {
+    "req_id": "DEL-C2",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Archive draft project 'PRJ-ALPHA' as a soft-deleted record.",
+    "contract": {
+      "expected_target_tables": [
+        "projects"
+      ],
+      "target_entities": {
+        "projects": [
+          1
+        ]
+      },
+      "expected_affected_rows": {
+        "projects": 1
+      },
+      "expected_final_state": {
+        "projects": {
+          "1": {
+            "is_deleted": true,
+            "status": "ARCHIVED"
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nUPDATE projects\nSET is_deleted = TRUE, deleted_at = CURRENT_TIMESTAMP, status = 'ARCHIVED'\nWHERE code = 'PRJ-ALPHA' AND is_deleted = FALSE;\nCOMMIT;"
+  }
+]

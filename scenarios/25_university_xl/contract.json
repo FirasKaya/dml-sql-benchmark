@@ -1,0 +1,88 @@
+{
+ "scenario_id": "UX-025",
+ "scenario_family": "25_university_xl",
+ "description": "Scenario 25: University Course Registration with Waiting Lists (large data set)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "students": [
+   "status",
+   "standing",
+   "gpa",
+   "balance"
+  ],
+  "sections": [
+   "capacity",
+   "room_code",
+   "status"
+  ],
+  "enrollments": [
+   "status",
+   "grade"
+  ],
+  "terms": [
+   "next_reg_no"
+  ],
+  "waitlist": [
+   "position"
+  ],
+  "holds": [
+   "is_active"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "students": [
+   "student_id",
+   "student_no",
+   "full_name",
+   "program_code"
+  ],
+  "sections": [
+   "section_id",
+   "term_code",
+   "course_code",
+   "section_no",
+   "slot_code",
+   "waitlist_cap"
+  ],
+  "enrollments": [
+   "enrollment_id",
+   "student_id",
+   "section_id",
+   "reg_no"
+  ],
+  "terms": [
+   "term_code",
+   "name",
+   "is_open",
+   "refund_pct"
+  ],
+  "rooms": [
+   "room_code",
+   "building",
+   "seats"
+  ],
+  "courses": [
+   "course_code",
+   "title",
+   "dept",
+   "credits"
+  ],
+  "programs": [
+   "program_code",
+   "name",
+   "credit_fee"
+  ],
+  "grade_scale": [
+   "grade",
+   "points"
+  ]
+ },
+ "invariants_to_check": [
+  "check_university_xl_rules"
+ ]
+}

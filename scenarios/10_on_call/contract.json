@@ -1,0 +1,37 @@
+{
+ "scenario_id": "OC-010",
+ "scenario_family": "10_on_call",
+ "description": "Scenario 10: Hospital On-Call Scheduling",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "assignments": [
+   "on_call"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "doctors": [
+   "doctor_id",
+   "full_name",
+   "specialty"
+  ],
+  "shifts": [
+   "shift_id",
+   "shift_code",
+   "ward",
+   "min_on_call",
+   "max_on_call"
+  ],
+  "assignments": [
+   "shift_id",
+   "doctor_id"
+  ]
+ },
+ "invariants_to_check": [
+  "check_on_call_rules"
+ ]
+}

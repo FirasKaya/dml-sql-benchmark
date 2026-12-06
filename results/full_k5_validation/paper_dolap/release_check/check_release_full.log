@@ -1,0 +1,17 @@
+[OK] prompt hashes: matching {'constraint_aware_req_cte_neutral': 26040, 'constraint_aware_req': 26040, 'minimal': 26040}, not matching none
+[OK] paper tables counted from the copy equal the original counts
+[OK] composition counted from the copy equals the original counts (without schedules) and the files in the copy
+[OK] no file of the concurrency study in the copy
+[OK] re-validation 10_on_call / constraint_aware_req: 85 of 85 samples with the stored verdict and layer; prompt-hash mismatches 0
+[OK] re-validation 08_tpcc / constraint_aware_req_cte_neutral: 90 of 90 samples with the stored verdict and layer; prompt-hash mismatches 0
+[OK] re-validation 10_on_call / minimal: 85 of 85 samples with the stored verdict and layer; prompt-hash mismatches 0
+[OK] mutation counts made from the copy equal the original counts
+[OK] requests solved by model outputs, counted from the copy, equal the original counts
+[OK] both validation modes on the same candidates, counted from the copy, equal the original counts
+[OK] recounts by request category (alternative states, WITH clauses), made from the copy, equal the original counts
+[OK] recount of the mutants with a shifted bound, made from the copy, equals the original counts
+[OK] recount of the ignored date and timestamp columns, made from the copy, equals the original counts
+[OK] mutants of 10_on_call generated and validated again: 172 of 172 mutants with the stored SQL, verdict, layer and results in the alternative states
+[OK] reference SQL: Reference SQL accepted: 744/744
+[OK] harness test cases: 523 of 523 in 27 families
+ALL CHECKS PASSED

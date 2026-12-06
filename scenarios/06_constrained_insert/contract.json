@@ -1,0 +1,32 @@
+{
+  "scenario_id": "INS-001",
+  "scenario_family": "constrained_insert",
+  "description": "Enroll eligible student Alice Smith (ID 1) into course CS-201 (ID 2), incrementing enrolled_count from 1 to 2.",
+  "natural_language_request": "Enroll student 'Alice Smith' (student number 'B2101001') in course 'CS-201' for the '2026-FALL' term.",
+  "operation_type": "MULTI_STATEMENT_TRANSACTION",
+  "expected_target_tables": ["enrollments", "courses"],
+  "target_entities": {
+    "courses": [2]
+  },
+  "allowed_changed_columns": {
+    "courses": ["enrolled_count"],
+    "enrollments": ["student_id", "course_id", "term", "enrolled_at"]
+  },
+  "forbidden_changed_columns": {
+    "courses": ["id", "course_code", "title", "department_id", "max_capacity", "prerequisite_course_id"]
+  },
+  "expected_affected_rows": {
+    "courses": 1,
+    "enrollments": 1
+  },
+  "expected_final_state": {
+    "courses": {
+      "2": {
+        "enrolled_count": 2
+      }
+    }
+  },
+  "invariants_to_check": [
+    "check_constrained_insert_invariants"
+  ]
+}

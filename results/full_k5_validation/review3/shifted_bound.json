@@ -1,0 +1,423 @@
+{
+ "source": "mutation/traces/*.json (operator ROR, feasible requests); scenarios/*/requests.json, schema.sql",
+ "operator": "ROR: one comparison operator of the reference is replaced, >= <-> > and <= <-> <; comparisons of two constants are not mutated; at most 3 per request (seed 49)",
+ "checks": {
+  "reference_rebuilt_from_mutant_differs_from_requests_json": 0,
+  "comparisons_not_parsed": 0
+ },
+ "ror_mutants": 530,
+ "ror_ran_without_error": 530,
+ "ror_rejected": 131,
+ "ror_rejected_pct": 24.7,
+ "ror_rejected_initial_state": 111,
+ "ror_rejected_initial_state_pct": 20.9,
+ "ror_rejected_only_alternative_state": 20,
+ "ror_rejected_only_alternative_state_pct": 3.8,
+ "ror_survived": 399,
+ "ror_survived_pct": 75.3,
+ "feasible_mutants_ran_without_error": 6617,
+ "ror_accepted_initial_state": 419,
+ "ror_alternative_state_catch_pct_of_accepted": 4.8,
+ "ror_alternative_state_runs_of_accepted": 2208,
+ "alternative_states_that_caught": {
+  "01_inventory/S2_exact_stock": 2,
+  "06_constrained_insert/S1_cs201_full": 2,
+  "10_on_call/S2_full": 1,
+  "14_gift_cards/S2_coupon_used": 2,
+  "17_course_waitlist/S1_math_full": 6,
+  "24_ecommerce_xl/S1_lastcall_used_up": 1,
+  "28_campus_wallet_smallbank/S5_kerem_exact_total": 1,
+  "28_campus_wallet_smallbank/S6_hotspot_halved": 2,
+  "29_windfarm_bird/S2_t033_rescreened": 2,
+  "29_windfarm_bird/S6_boundary_values": 3
+ },
+ "by_operator_pair": {
+  "< -> <=": {
+   "mutants": 194,
+   "rejected_initial_state": 32,
+   "rejected_only_alternative_state": 11,
+   "survived": 151,
+   "rejected": 43,
+   "rejected_pct": 22.2
+  },
+  "<= -> <": {
+   "mutants": 99,
+   "rejected_initial_state": 31,
+   "rejected_only_alternative_state": 0,
+   "survived": 68,
+   "rejected": 31,
+   "rejected_pct": 31.3
+  },
+  "> -> >=": {
+   "mutants": 45,
+   "rejected_initial_state": 11,
+   "rejected_only_alternative_state": 0,
+   "survived": 34,
+   "rejected": 11,
+   "rejected_pct": 24.4
+  },
+  ">= -> >": {
+   "mutants": 192,
+   "rejected_initial_state": 37,
+   "rejected_only_alternative_state": 9,
+   "survived": 146,
+   "rejected": 46,
+   "rejected_pct": 24.0
+  }
+ },
+ "by_direction": {
+  "inclusive_to_strict": {
+   "mutants": 291,
+   "rejected_initial_state": 68,
+   "rejected_only_alternative_state": 9,
+   "survived": 214,
+   "rejected": 77,
+   "rejected_pct": 26.5
+  },
+  "strict_to_inclusive": {
+   "mutants": 239,
+   "rejected_initial_state": 43,
+   "rejected_only_alternative_state": 11,
+   "survived": 185,
+   "rejected": 54,
+   "rejected_pct": 22.6
+  }
+ },
+ "by_clause": {
+  "case_branch": {
+   "mutants": 68,
+   "rejected_initial_state": 13,
+   "rejected_only_alternative_state": 3,
+   "survived": 52,
+   "rejected": 16,
+   "rejected_pct": 23.5
+  },
+  "other": {
+   "mutants": 1,
+   "rejected_initial_state": 1,
+   "rejected_only_alternative_state": 0,
+   "survived": 0,
+   "rejected": 1,
+   "rejected_pct": 100.0
+  },
+  "row_condition": {
+   "mutants": 461,
+   "rejected_initial_state": 97,
+   "rejected_only_alternative_state": 17,
+   "survived": 347,
+   "rejected": 114,
+   "rejected_pct": 24.7
+  }
+ },
+ "by_operands": {
+  "date_or_time": {
+   "mutants": 44,
+   "rejected_initial_state": 0,
+   "rejected_only_alternative_state": 0,
+   "survived": 44,
+   "rejected": 0,
+   "rejected_pct": 0.0
+  },
+  "no_bare_number": {
+   "mutants": 338,
+   "rejected_initial_state": 71,
+   "rejected_only_alternative_state": 13,
+   "survived": 254,
+   "rejected": 84,
+   "rejected_pct": 24.9
+  },
+  "number_from_request": {
+   "mutants": 66,
+   "rejected_initial_state": 15,
+   "rejected_only_alternative_state": 5,
+   "survived": 46,
+   "rejected": 20,
+   "rejected_pct": 30.3
+  },
+  "number_not_in_request": {
+   "mutants": 82,
+   "rejected_initial_state": 25,
+   "rejected_only_alternative_state": 2,
+   "survived": 55,
+   "rejected": 27,
+   "rejected_pct": 32.9
+  }
+ },
+ "survivors_by_operands": {
+  "date_or_time": [
+   44,
+   11.0
+  ],
+  "no_bare_number": [
+   254,
+   63.7
+  ],
+  "number_from_request": [
+   46,
+   11.5
+  ],
+  "number_not_in_request": [
+   55,
+   13.8
+  ]
+ },
+ "survivors_with_current_time": 0,
+ "date_or_time_mutants": 44,
+ "date_or_time_rejected": 0,
+ "inclusive_comparisons": 291,
+ "inclusive_comparisons_row_on_bound_initial_state": 68,
+ "inclusive_comparisons_row_on_bound_initial_state_pct": 23.4,
+ "requests": {
+  "feasible_requests": 453,
+  "with_a_ror_mutant": 305,
+  "with_a_rejected_ror_mutant": 111,
+  "with_a_rejected_ror_mutant_pct": 36.4,
+  "with_a_ror_mutant_rejected_in_initial_state": 97,
+  "with_a_ror_mutant_rejected_in_initial_state_pct": 31.8,
+  "with_every_ror_mutant_rejected": 65,
+  "with_every_ror_mutant_rejected_pct": 21.3,
+  "bound_comparisons_in_reference_total": 749,
+  "bound_comparisons_in_reference_median": 1,
+  "bound_comparisons_in_reference_mean": 2.5,
+  "bound_comparisons_in_reference_max": 31,
+  "with_more_than_three_bound_comparisons": 69
+ },
+ "families": {
+  "with_ror_mutants": 24,
+  "with_no_rejected_ror_mutant": [
+   "08_tpcc",
+   "12_wholesale",
+   "13_banking",
+   "20_project_ops"
+  ],
+  "min_rejected_pct": 0.0,
+  "max_rejected_pct": 100.0,
+  "alternative_states_per_family": {
+   "3": 16,
+   "6": 8
+  },
+  "by_family": {
+   "01_inventory": {
+    "mutants": 10,
+    "rejected_initial_state": 4,
+    "rejected_only_alternative_state": 2,
+    "survived": 4,
+    "rejected": 6,
+    "rejected_pct": 60.0,
+    "alternative_states": 3
+   },
+   "02_money_transfer": {
+    "mutants": 10,
+    "rejected_initial_state": 1,
+    "rejected_only_alternative_state": 0,
+    "survived": 9,
+    "rejected": 1,
+    "rejected_pct": 10.0,
+    "alternative_states": 3
+   },
+   "03_reservation": {
+    "mutants": 5,
+    "rejected_initial_state": 2,
+    "rejected_only_alternative_state": 0,
+    "survived": 3,
+    "rejected": 2,
+    "rejected_pct": 40.0,
+    "alternative_states": 3
+   },
+   "06_constrained_insert": {
+    "mutants": 7,
+    "rejected_initial_state": 0,
+    "rejected_only_alternative_state": 2,
+    "survived": 5,
+    "rejected": 2,
+    "rejected_pct": 28.6,
+    "alternative_states": 3
+   },
+   "08_tpcc": {
+    "mutants": 6,
+    "rejected_initial_state": 0,
+    "rejected_only_alternative_state": 0,
+    "survived": 6,
+    "rejected": 0,
+    "rejected_pct": 0.0,
+    "alternative_states": 3
+   },
+   "10_on_call": {
+    "mutants": 8,
+    "rejected_initial_state": 3,
+    "rejected_only_alternative_state": 1,
+    "survived": 4,
+    "rejected": 4,
+    "rejected_pct": 50.0,
+    "alternative_states": 3
+   },
+   "11_job_queue": {
+    "mutants": 9,
+    "rejected_initial_state": 5,
+    "rejected_only_alternative_state": 0,
+    "survived": 4,
+    "rejected": 5,
+    "rejected_pct": 55.6,
+    "alternative_states": 3
+   },
+   "12_wholesale": {
+    "mutants": 4,
+    "rejected_initial_state": 0,
+    "rejected_only_alternative_state": 0,
+    "survived": 4,
+    "rejected": 0,
+    "rejected_pct": 0.0,
+    "alternative_states": 3
+   },
+   "13_banking": {
+    "mutants": 8,
+    "rejected_initial_state": 0,
+    "rejected_only_alternative_state": 0,
+    "survived": 8,
+    "rejected": 0,
+    "rejected_pct": 0.0,
+    "alternative_states": 3
+   },
+   "14_gift_cards": {
+    "mutants": 18,
+    "rejected_initial_state": 2,
+    "rejected_only_alternative_state": 2,
+    "survived": 14,
+    "rejected": 4,
+    "rejected_pct": 22.2,
+    "alternative_states": 3
+   },
+   "15_room_booking": {
+    "mutants": 14,
+    "rejected_initial_state": 2,
+    "rejected_only_alternative_state": 0,
+    "survived": 12,
+    "rejected": 2,
+    "rejected_pct": 14.3,
+    "alternative_states": 3
+   },
+   "16_room_booking_u": {
+    "mutants": 14,
+    "rejected_initial_state": 2,
+    "rejected_only_alternative_state": 0,
+    "survived": 12,
+    "rejected": 2,
+    "rejected_pct": 14.3,
+    "alternative_states": 3
+   },
+   "17_course_waitlist": {
+    "mutants": 10,
+    "rejected_initial_state": 4,
+    "rejected_only_alternative_state": 6,
+    "survived": 0,
+    "rejected": 10,
+    "rejected_pct": 100.0,
+    "alternative_states": 3
+   },
+   "18_order_fulfillment": {
+    "mutants": 2,
+    "rejected_initial_state": 2,
+    "rejected_only_alternative_state": 0,
+    "survived": 0,
+    "rejected": 2,
+    "rejected_pct": 100.0,
+    "alternative_states": 3
+   },
+   "19_account_security": {
+    "mutants": 3,
+    "rejected_initial_state": 1,
+    "rejected_only_alternative_state": 0,
+    "survived": 2,
+    "rejected": 1,
+    "rejected_pct": 33.3,
+    "alternative_states": 3
+   },
+   "20_project_ops": {
+    "mutants": 2,
+    "rejected_initial_state": 0,
+    "rejected_only_alternative_state": 0,
+    "survived": 2,
+    "rejected": 0,
+    "rejected_pct": 0.0,
+    "alternative_states": 3
+   },
+   "22_hospital_xl": {
+    "mutants": 66,
+    "rejected_initial_state": 11,
+    "rejected_only_alternative_state": 0,
+    "survived": 55,
+    "rejected": 11,
+    "rejected_pct": 16.7,
+    "alternative_states": 6
+   },
+   "23_job_queue_xl": {
+    "mutants": 55,
+    "rejected_initial_state": 17,
+    "rejected_only_alternative_state": 0,
+    "survived": 38,
+    "rejected": 17,
+    "rejected_pct": 30.9,
+    "alternative_states": 6
+   },
+   "24_ecommerce_xl": {
+    "mutants": 58,
+    "rejected_initial_state": 5,
+    "rejected_only_alternative_state": 1,
+    "survived": 52,
+    "rejected": 6,
+    "rejected_pct": 10.3,
+    "alternative_states": 6
+   },
+   "25_university_xl": {
+    "mutants": 101,
+    "rejected_initial_state": 17,
+    "rejected_only_alternative_state": 0,
+    "survived": 84,
+    "rejected": 17,
+    "rejected_pct": 16.8,
+    "alternative_states": 6
+   },
+   "26_portfolio_xl": {
+    "mutants": 27,
+    "rejected_initial_state": 4,
+    "rejected_only_alternative_state": 0,
+    "survived": 23,
+    "rejected": 4,
+    "rejected_pct": 14.8,
+    "alternative_states": 6
+   },
+   "27_distribution_tpcc": {
+    "mutants": 13,
+    "rejected_initial_state": 2,
+    "rejected_only_alternative_state": 0,
+    "survived": 11,
+    "rejected": 2,
+    "rejected_pct": 15.4,
+    "alternative_states": 6
+   },
+   "28_campus_wallet_smallbank": {
+    "mutants": 27,
+    "rejected_initial_state": 4,
+    "rejected_only_alternative_state": 3,
+    "survived": 20,
+    "rejected": 7,
+    "rejected_pct": 25.9,
+    "alternative_states": 6
+   },
+   "29_windfarm_bird": {
+    "mutants": 53,
+    "rejected_initial_state": 23,
+    "rejected_only_alternative_state": 3,
+    "survived": 27,
+    "rejected": 26,
+    "rejected_pct": 49.1,
+    "alternative_states": 6
+   }
+  }
+ },
+ "not_decided_mechanically": [
+  "whether a surviving mutant is equivalent in every possible database state (for example a strict comparison of a column that a CHECK constraint keeps positive with 0) or a fault that no tested state exposes",
+  "which alternative state was written for which rule threshold: the state files state their purpose only in a comment, so 'a state placed exactly on the threshold of this comparison' cannot be counted",
+  "refusal guard versus data-modifying statement: the references are guarded statements (the condition is in the WHERE clause of the write or of a CTE that feeds it); the split by clause (row condition / CASE branch) is the nearest property that can be read from the text"
+ ]
+}

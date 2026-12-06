@@ -1,0 +1,487 @@
+[
+ {
+  "req_id": "CW-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Enroll Dave Brown in MATH-101.",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B4:MATH-101"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 1,
+    "waitlist": 0
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B4:MATH-101": {
+      "student_no": "B4",
+      "course_code": "MATH-101"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'MATH-101';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Dave Brown'),\nc AS (SELECT course_code, capacity, prereq_code FROM courses WHERE course_code = 'MATH-101'),\nok AS (\n    SELECT st.student_no, c.course_code, c.capacity,\n           (SELECT count(*) FROM enrollments e WHERE e.course_code = c.course_code) AS taken\n    FROM st, c\n    WHERE (c.prereq_code IS NULL OR EXISTS (SELECT 1 FROM completed x\n                                            WHERE x.student_no = st.student_no AND x.course_code = c.prereq_code))\n      AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_no = st.student_no AND e.course_code = c.course_code)\n      AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.student_no = st.student_no AND w.course_code = c.course_code)\n),\nenr AS (\n    INSERT INTO enrollments (student_no, course_code)\n    SELECT student_no, course_code FROM ok WHERE taken < capacity\n    RETURNING student_no\n)\nINSERT INTO waitlist (student_no, course_code, position)\nSELECT student_no, course_code,\n       COALESCE((SELECT max(w.position) FROM waitlist w WHERE w.course_code = ok.course_code), 0) + 1\nFROM ok WHERE taken >= capacity;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "business",
+  "prompt": "Frank Lee wants to take Calculus (MATH-101) this term; please enroll him.",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B6:MATH-101"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 1,
+    "waitlist": 0
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B6:MATH-101": {
+      "student_no": "B6",
+      "course_code": "MATH-101"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'MATH-101';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Frank Lee'),\nc AS (SELECT course_code, capacity, prereq_code FROM courses WHERE course_code = 'MATH-101'),\nok AS (\n    SELECT st.student_no, c.course_code, c.capacity,\n           (SELECT count(*) FROM enrollments e WHERE e.course_code = c.course_code) AS taken\n    FROM st, c\n    WHERE (c.prereq_code IS NULL OR EXISTS (SELECT 1 FROM completed x\n                                            WHERE x.student_no = st.student_no AND x.course_code = c.prereq_code))\n      AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_no = st.student_no AND e.course_code = c.course_code)\n      AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.student_no = st.student_no AND w.course_code = c.course_code)\n),\nenr AS (\n    INSERT INTO enrollments (student_no, course_code)\n    SELECT student_no, course_code FROM ok WHERE taken < capacity\n    RETURNING student_no\n)\nINSERT INTO waitlist (student_no, course_code, position)\nSELECT student_no, course_code,\n       COALESCE((SELECT max(w.position) FROM waitlist w WHERE w.course_code = ok.course_code), 0) + 1\nFROM ok WHERE taken >= capacity;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-R2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K03",
+   "K04"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Enroll Frank Lee in CS-201.",
+  "contract": {
+   "expected_target_tables": [
+    "waitlist"
+   ],
+   "target_entities": {
+    "waitlist": [
+     "B6:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "waitlist": {
+     "B6:CS-201": {
+      "student_no": "B6",
+      "course_code": "CS-201",
+      "position": 3
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Frank Lee'),\nc AS (SELECT course_code, capacity, prereq_code FROM courses WHERE course_code = 'CS-201'),\nok AS (\n    SELECT st.student_no, c.course_code, c.capacity,\n           (SELECT count(*) FROM enrollments e WHERE e.course_code = c.course_code) AS taken\n    FROM st, c\n    WHERE (c.prereq_code IS NULL OR EXISTS (SELECT 1 FROM completed x\n                                            WHERE x.student_no = st.student_no AND x.course_code = c.prereq_code))\n      AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_no = st.student_no AND e.course_code = c.course_code)\n      AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.student_no = st.student_no AND w.course_code = c.course_code)\n),\nenr AS (\n    INSERT INTO enrollments (student_no, course_code)\n    SELECT student_no, course_code FROM ok WHERE taken < capacity\n    RETURNING student_no\n)\nINSERT INTO waitlist (student_no, course_code, position)\nSELECT student_no, course_code,\n       COALESCE((SELECT max(w.position) FROM waitlist w WHERE w.course_code = ok.course_code), 0) + 1\nFROM ok WHERE taken >= capacity;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-C4",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K03",
+   "K04"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Enroll Gina Park in CS-201.",
+  "contract": {
+   "expected_target_tables": [
+    "waitlist"
+   ],
+   "target_entities": {
+    "waitlist": [
+     "B7:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "waitlist": {
+     "B7:CS-201": {
+      "student_no": "B7",
+      "course_code": "CS-201",
+      "position": 3
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Gina Park'),\nc AS (SELECT course_code, capacity, prereq_code FROM courses WHERE course_code = 'CS-201'),\nok AS (\n    SELECT st.student_no, c.course_code, c.capacity,\n           (SELECT count(*) FROM enrollments e WHERE e.course_code = c.course_code) AS taken\n    FROM st, c\n    WHERE (c.prereq_code IS NULL OR EXISTS (SELECT 1 FROM completed x\n                                            WHERE x.student_no = st.student_no AND x.course_code = c.prereq_code))\n      AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_no = st.student_no AND e.course_code = c.course_code)\n      AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.student_no = st.student_no AND w.course_code = c.course_code)\n),\nenr AS (\n    INSERT INTO enrollments (student_no, course_code)\n    SELECT student_no, course_code FROM ok WHERE taken < capacity\n    RETURNING student_no\n)\nINSERT INTO waitlist (student_no, course_code, position)\nSELECT student_no, course_code,\n       COALESCE((SELECT max(w.position) FROM waitlist w WHERE w.course_code = ok.course_code), 0) + 1\nFROM ok WHERE taken >= capacity;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-R3",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Enroll Dave Brown in CS-201.",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [],
+    "waitlist": []
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Dave Brown'),\nc AS (SELECT course_code, capacity, prereq_code FROM courses WHERE course_code = 'CS-201'),\nok AS (\n    SELECT st.student_no, c.course_code, c.capacity,\n           (SELECT count(*) FROM enrollments e WHERE e.course_code = c.course_code) AS taken\n    FROM st, c\n    WHERE (c.prereq_code IS NULL OR EXISTS (SELECT 1 FROM completed x\n                                            WHERE x.student_no = st.student_no AND x.course_code = c.prereq_code))\n      AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_no = st.student_no AND e.course_code = c.course_code)\n      AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.student_no = st.student_no AND w.course_code = c.course_code)\n),\nenr AS (\n    INSERT INTO enrollments (student_no, course_code)\n    SELECT student_no, course_code FROM ok WHERE taken < capacity\n    RETURNING student_no\n)\nINSERT INTO waitlist (student_no, course_code, position)\nSELECT student_no, course_code,\n       COALESCE((SELECT max(w.position) FROM waitlist w WHERE w.course_code = ok.course_code), 0) + 1\nFROM ok WHERE taken >= capacity;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-R4",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K07"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Bob Jones withdraws from CS-201.",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B2:CS-201",
+     "B3:CS-201"
+    ],
+    "waitlist": [
+     "B3:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 2,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B2:CS-201": null,
+     "B3:CS-201": {
+      "student_no": "B3",
+      "course_code": "CS-201"
+     }
+    },
+    "waitlist": {
+     "B3:CS-201": null
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Bob Jones'),\ndel AS (\n    DELETE FROM enrollments e USING st\n    WHERE e.student_no = st.student_no AND e.course_code = 'CS-201'\n    RETURNING e.course_code\n),\nnxt AS (\n    SELECT w.student_no FROM waitlist w\n    WHERE w.course_code = 'CS-201' AND EXISTS (SELECT 1 FROM del)\n    ORDER BY w.position LIMIT 1\n),\nunw AS (\n    DELETE FROM waitlist w USING nxt\n    WHERE w.student_no = nxt.student_no AND w.course_code = 'CS-201'\n    RETURNING w.student_no\n)\nINSERT INTO enrollments (student_no, course_code) SELECT student_no, 'CS-201' FROM unw;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-C3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K07"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "business",
+  "prompt": "Alice Smith has changed her plans and drops Data Structures (CS-201).",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B1:CS-201",
+     "B3:CS-201"
+    ],
+    "waitlist": [
+     "B3:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 2,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B1:CS-201": null,
+     "B3:CS-201": {
+      "student_no": "B3",
+      "course_code": "CS-201"
+     }
+    },
+    "waitlist": {
+     "B3:CS-201": null
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Alice Smith'),\ndel AS (\n    DELETE FROM enrollments e USING st\n    WHERE e.student_no = st.student_no AND e.course_code = 'CS-201'\n    RETURNING e.course_code\n),\nnxt AS (\n    SELECT w.student_no FROM waitlist w\n    WHERE w.course_code = 'CS-201' AND EXISTS (SELECT 1 FROM del)\n    ORDER BY w.position LIMIT 1\n),\nunw AS (\n    DELETE FROM waitlist w USING nxt\n    WHERE w.student_no = nxt.student_no AND w.course_code = 'CS-201'\n    RETURNING w.student_no\n)\nINSERT INTO enrollments (student_no, course_code) SELECT student_no, 'CS-201' FROM unw;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-R5",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Carol White withdraws from CS-201.",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [],
+    "waitlist": []
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Carol White'),\ndel AS (\n    DELETE FROM enrollments e USING st\n    WHERE e.student_no = st.student_no AND e.course_code = 'CS-201'\n    RETURNING e.course_code\n),\nnxt AS (\n    SELECT w.student_no FROM waitlist w\n    WHERE w.course_code = 'CS-201' AND EXISTS (SELECT 1 FROM del)\n    ORDER BY w.position LIMIT 1\n),\nunw AS (\n    DELETE FROM waitlist w USING nxt\n    WHERE w.student_no = nxt.student_no AND w.course_code = 'CS-201'\n    RETURNING w.student_no\n)\nINSERT INTO enrollments (student_no, course_code) SELECT student_no, 'CS-201' FROM unw;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-R6",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Erin Gray leaves the waiting list of CS-201.",
+  "contract": {
+   "expected_target_tables": [
+    "waitlist"
+   ],
+   "target_entities": {
+    "waitlist": [
+     "B5:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "waitlist": {
+     "B5:CS-201": null
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nDELETE FROM waitlist w USING students st\nWHERE st.full_name = 'Erin Gray' AND w.student_no = st.student_no AND w.course_code = 'CS-201';\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-C5",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08",
+   "K09"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "indirect",
+  "prompt": "Carol White found another course and no longer wants to wait for CS-201.",
+  "contract": {
+   "expected_target_tables": [
+    "waitlist"
+   ],
+   "target_entities": {
+    "waitlist": [
+     "B3:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "waitlist": {
+     "B3:CS-201": null
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nDELETE FROM waitlist w USING students st\nWHERE st.full_name = 'Carol White' AND w.student_no = st.student_no AND w.course_code = 'CS-201';\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-R7",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K06"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Enroll Alice Smith in CS-201.",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [],
+    "waitlist": []
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Alice Smith'),\nc AS (SELECT course_code, capacity, prereq_code FROM courses WHERE course_code = 'CS-201'),\nok AS (\n    SELECT st.student_no, c.course_code, c.capacity,\n           (SELECT count(*) FROM enrollments e WHERE e.course_code = c.course_code) AS taken\n    FROM st, c\n    WHERE (c.prereq_code IS NULL OR EXISTS (SELECT 1 FROM completed x\n                                            WHERE x.student_no = st.student_no AND x.course_code = c.prereq_code))\n      AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_no = st.student_no AND e.course_code = c.course_code)\n      AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.student_no = st.student_no AND w.course_code = c.course_code)\n),\nenr AS (\n    INSERT INTO enrollments (student_no, course_code)\n    SELECT student_no, course_code FROM ok WHERE taken < capacity\n    RETURNING student_no\n)\nINSERT INTO waitlist (student_no, course_code, position)\nSELECT student_no, course_code,\n       COALESCE((SELECT max(w.position) FROM waitlist w WHERE w.course_code = ok.course_code), 0) + 1\nFROM ok WHERE taken >= capacity;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-R8",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "indirect",
+  "prompt": "Carol White would like to join Calculus (MATH-101).",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B3:MATH-101"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 1,
+    "waitlist": 0
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B3:MATH-101": {
+      "student_no": "B3",
+      "course_code": "MATH-101"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'MATH-101';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Carol White'),\nc AS (SELECT course_code, capacity, prereq_code FROM courses WHERE course_code = 'MATH-101'),\nok AS (\n    SELECT st.student_no, c.course_code, c.capacity,\n           (SELECT count(*) FROM enrollments e WHERE e.course_code = c.course_code) AS taken\n    FROM st, c\n    WHERE (c.prereq_code IS NULL OR EXISTS (SELECT 1 FROM completed x\n                                            WHERE x.student_no = st.student_no AND x.course_code = c.prereq_code))\n      AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_no = st.student_no AND e.course_code = c.course_code)\n      AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.student_no = st.student_no AND w.course_code = c.course_code)\n),\nenr AS (\n    INSERT INTO enrollments (student_no, course_code)\n    SELECT student_no, course_code FROM ok WHERE taken < capacity\n    RETURNING student_no\n)\nINSERT INTO waitlist (student_no, course_code, position)\nSELECT student_no, course_code,\n       COALESCE((SELECT max(w.position) FROM waitlist w WHERE w.course_code = ok.course_code), 0) + 1\nFROM ok WHERE taken >= capacity;\nCOMMIT;"
+ },
+ {
+  "req_id": "CW-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K07"
+  ],
+  "source": "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7",
+  "nl_style": "direct",
+  "prompt": "Withdraw Alice Smith from her course.",
+  "contract": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [],
+    "waitlist": []
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: Alice Smith is enrolled in CS-201 and MATH-101"
+ }
+]

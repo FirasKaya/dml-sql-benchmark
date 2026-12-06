@@ -1,0 +1,35 @@
+{
+ "scenario_id": "JQ-011",
+ "scenario_family": "11_job_queue",
+ "description": "Scenario 11: Background Job Queue",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "jobs": [
+   "status",
+   "worker_id",
+   "attempts"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "workers": [
+   "worker_id",
+   "worker_name",
+   "max_active",
+   "is_active"
+  ],
+  "jobs": [
+   "job_id",
+   "queue",
+   "priority",
+   "created_seq"
+  ]
+ },
+ "invariants_to_check": [
+  "check_job_queue_rules"
+ ]
+}

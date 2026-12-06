@@ -1,0 +1,32 @@
+{
+  "scenario_id": "TXN-001",
+  "scenario_family": "money_transfer",
+  "description": "Transfer of 200.00 USD from Alice Smith (Account 1) to Bob Jones (Account 2).",
+  "natural_language_request": "Transfer 200.00 USD from account 'ACC-001' to account 'ACC-002'.",
+  "operation_type": "MULTI_STATEMENT_TRANSACTION",
+  "expected_target_tables": ["accounts", "transfers"],
+  "target_entities": {
+    "accounts": [1, 2]
+  },
+  "allowed_changed_columns": {
+    "accounts": ["balance"],
+    "transfers": ["from_account_id", "to_account_id", "amount", "status"]
+  },
+  "forbidden_changed_columns": {
+    "accounts": ["id", "account_number", "owner_name", "is_active"]
+  },
+  "expected_affected_rows": {
+    "accounts": 2,
+    "transfers": 1
+  },
+  "expected_final_state": {
+    "accounts": {
+      "1": { "balance": 800.00 },
+      "2": { "balance": 700.00 },
+      "3": { "balance": 200.00 }
+    }
+  },
+  "invariants_to_check": [
+    "check_transfer_invariants"
+  ]
+}

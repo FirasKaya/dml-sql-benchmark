@@ -1,0 +1,18 @@
+{
+ "id": "WS-012",
+ "name": "12_wholesale",
+ "title": "Scenario 12: Wholesale Order Processing",
+ "catalog_family": "A10",
+ "opt_in": true,
+ "patterns": [
+  "K03",
+  "K01",
+  "K02",
+  "K07",
+  "K09",
+  "K12"
+ ],
+ "sources": [
+  "TPC-C Rev. 5.11, Clauses 2.4, 2.5, 2.7 and 3.3.2 (simplified; verbatim version in 08_tpcc)"
+ ]
+}

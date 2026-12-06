@@ -1,0 +1,19 @@
+{
+ "id": "CB-028",
+ "name": "28_campus_wallet_smallbank",
+ "title": "Scenario 28: Campus Card Wallets (SmallBank, large data set)",
+ "catalog_family": "A02 (SmallBank level, large)",
+ "opt_in": true,
+ "patterns": [
+  "K01",
+  "K02",
+  "K05",
+  "K07",
+  "K12"
+ ],
+ "sources": [
+  "Alomari, Cahill, Fekete, Roehm: The Cost of Serializability on Platforms That Use Snapshot Isolation, ICDE 2008 (SmallBank)",
+  "Cahill, Roehm, Fekete: Serializable Isolation for Snapshot Databases, SIGMOD 2008 (SSI; SmallBank write skew WriteCheck/TransactSavings)",
+  "BenchBase SmallBank (github.com/cmu-db/benchbase; SendPayment, Gaussian balances, hotspot)"
+ ]
+}

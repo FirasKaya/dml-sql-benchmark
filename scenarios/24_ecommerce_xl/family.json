@@ -1,0 +1,21 @@
+{
+ "id": "XL-024",
+ "name": "24_ecommerce_xl",
+ "title": "Scenario 24: Multi-Warehouse Web Shop (large data set)",
+ "catalog_family": "A12 + A01 (large)",
+ "opt_in": true,
+ "patterns": [
+  "K01",
+  "K02",
+  "K05",
+  "K06",
+  "K07",
+  "K08",
+  "K10",
+  "K11",
+  "K12"
+ ],
+ "sources": [
+  "ACIDRain (Warszawski and Bailis, SIGMOD 2017) web shop attacks; TPC-C Rev. 5.11 New-Order and Delivery (warehouse stock, order lines, status)"
+ ]
+}

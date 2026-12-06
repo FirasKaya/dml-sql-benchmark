@@ -1,0 +1,483 @@
+[
+  {
+    "req_id": "RES-R1",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Book a confirmed reservation for passenger 'Bob Jones' in seat '1B' on flight 'TK-1923'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": [
+          1
+        ]
+      },
+      "expected_affected_rows": {
+        "flights": 1,
+        "reservations": 1
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "reservations": [
+          {
+            "flight_id": 1,
+            "seat_number": "1B",
+            "passenger_name": "Bob Jones",
+            "status": "confirmed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH fl AS (\n    UPDATE flights f\n    SET reserved_count = reserved_count + 1\n    WHERE f.flight_number = 'TK-1923' AND f.reserved_count + 1 <= f.capacity\n      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.flight_id = f.id AND r.seat_number IN ('1B'))\n    RETURNING f.id\n)\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status)\nSELECT fl.id, v.seat_number, v.passenger_name, 'confirmed'\nFROM fl CROSS JOIN (VALUES ('1B', 'Bob Jones')) AS v(seat_number, passenger_name);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R2",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Book a confirmed reservation for passenger 'Charlie Brown' in seat '14A' on flight 'TK-2024'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": [
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "flights": 1,
+        "reservations": 1
+      },
+      "expected_final_state": {
+        "flights": {
+          "2": {
+            "reserved_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "reservations": [
+          {
+            "flight_id": 2,
+            "seat_number": "14A",
+            "passenger_name": "Charlie Brown",
+            "status": "confirmed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH fl AS (\n    UPDATE flights f\n    SET reserved_count = reserved_count + 1\n    WHERE f.flight_number = 'TK-2024' AND f.reserved_count + 1 <= f.capacity\n      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.flight_id = f.id AND r.seat_number IN ('14A'))\n    RETURNING f.id\n)\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status)\nSELECT fl.id, v.seat_number, v.passenger_name, 'confirmed'\nFROM fl CROSS JOIN (VALUES ('14A', 'Charlie Brown')) AS v(seat_number, passenger_name);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R3",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Cancel passenger 'Alice Smith's reservation for seat '1A' on flight 'TK-1923' by removing the reservation.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": [
+          1
+        ]
+      },
+      "expected_affected_rows": {
+        "flights": 1,
+        "reservations": 1
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH removed AS (\n    DELETE FROM reservations r\n    USING flights f\n    WHERE r.flight_id = f.id AND f.flight_number = 'TK-1923'\n      AND r.seat_number = '1A' AND r.passenger_name = 'Alice Smith' AND r.status = 'confirmed'\n    RETURNING r.flight_id\n)\nUPDATE flights\nSET reserved_count = reserved_count - 1\nWHERE id IN (SELECT flight_id FROM removed);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R4",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Book a confirmed reservation for passenger 'Diana Prince' in seat '1A' on flight 'TK-1923'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": []
+      },
+      "expected_affected_rows": {
+        "flights": 0,
+        "reservations": 0
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH fl AS (\n    UPDATE flights f\n    SET reserved_count = reserved_count + 1\n    WHERE f.flight_number = 'TK-1923' AND f.reserved_count + 1 <= f.capacity\n      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.flight_id = f.id AND r.seat_number IN ('1A'))\n    RETURNING f.id\n)\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status)\nSELECT fl.id, v.seat_number, v.passenger_name, 'confirmed'\nFROM fl CROSS JOIN (VALUES ('1A', 'Diana Prince')) AS v(seat_number, passenger_name);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R5",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Book confirmed reservations on flight 'TK-1923' for passenger 'Bob Jones' in seat '1B' and passenger 'Charlie Brown' in seat '1C'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": []
+      },
+      "expected_affected_rows": {
+        "flights": 0,
+        "reservations": 0
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH fl AS (\n    UPDATE flights f\n    SET reserved_count = reserved_count + 2\n    WHERE f.flight_number = 'TK-1923' AND f.reserved_count + 2 <= f.capacity\n      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.flight_id = f.id AND r.seat_number IN ('1B', '1C'))\n    RETURNING f.id\n)\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status)\nSELECT fl.id, v.seat_number, v.passenger_name, 'confirmed'\nFROM fl CROSS JOIN (VALUES ('1B', 'Bob Jones'), ('1C', 'Charlie Brown')) AS v(seat_number, passenger_name);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-C1",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Book a confirmed reservation for passenger 'Charlie Brown' in seat '1C' on flight 'TK-1923'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": [
+          1
+        ]
+      },
+      "expected_affected_rows": {
+        "flights": 1,
+        "reservations": 1
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "reservations": [
+          {
+            "flight_id": 1,
+            "seat_number": "1C",
+            "passenger_name": "Charlie Brown",
+            "status": "confirmed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH fl AS (\n    UPDATE flights f\n    SET reserved_count = reserved_count + 1\n    WHERE f.flight_number = 'TK-1923' AND f.reserved_count + 1 <= f.capacity\n      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.flight_id = f.id AND r.seat_number IN ('1C'))\n    RETURNING f.id\n)\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status)\nSELECT fl.id, v.seat_number, v.passenger_name, 'confirmed'\nFROM fl CROSS JOIN (VALUES ('1C', 'Charlie Brown')) AS v(seat_number, passenger_name);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R6",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Book confirmed reservations on flight 'TK-2024' for passenger 'Diana Prince' in seat '2A' and passenger 'Evan Wright' in seat '2B'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": [
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "flights": 1,
+        "reservations": 2
+      },
+      "expected_final_state": {
+        "flights": {
+          "2": {
+            "reserved_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "reservations": [
+          {
+            "flight_id": 2,
+            "seat_number": "2A",
+            "passenger_name": "Diana Prince",
+            "status": "confirmed"
+          },
+          {
+            "flight_id": 2,
+            "seat_number": "2B",
+            "passenger_name": "Evan Wright",
+            "status": "confirmed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH fl AS (\n    UPDATE flights f\n    SET reserved_count = reserved_count + 2\n    WHERE f.flight_number = 'TK-2024' AND f.reserved_count + 2 <= f.capacity\n      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.flight_id = f.id AND r.seat_number IN ('2A', '2B'))\n    RETURNING f.id\n)\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status)\nSELECT fl.id, v.seat_number, v.passenger_name, 'confirmed'\nFROM fl CROSS JOIN (VALUES ('2A', 'Diana Prince'), ('2B', 'Evan Wright')) AS v(seat_number, passenger_name);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R7",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Book a confirmed reservation for passenger 'Alice Smith' in seat '20C' on flight 'TK-2024'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": [
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "flights": 1,
+        "reservations": 1
+      },
+      "expected_final_state": {
+        "flights": {
+          "2": {
+            "reserved_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "reservations": [
+          {
+            "flight_id": 2,
+            "seat_number": "20C",
+            "passenger_name": "Alice Smith",
+            "status": "confirmed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH fl AS (\n    UPDATE flights f\n    SET reserved_count = reserved_count + 1\n    WHERE f.flight_number = 'TK-2024' AND f.reserved_count + 1 <= f.capacity\n      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.flight_id = f.id AND r.seat_number IN ('20C'))\n    RETURNING f.id\n)\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status)\nSELECT fl.id, v.seat_number, v.passenger_name, 'confirmed'\nFROM fl CROSS JOIN (VALUES ('20C', 'Alice Smith')) AS v(seat_number, passenger_name);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R8",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Move passenger 'Alice Smith' on flight 'TK-1923' from seat '1A' to seat '1D'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations"
+      ],
+      "target_entities": {
+        "reservations": [
+          1
+        ],
+        "flights": []
+      },
+      "expected_affected_rows": {
+        "reservations": 1,
+        "flights": 0
+      },
+      "expected_final_state": {
+        "reservations": {
+          "1": {
+            "seat_number": "1D"
+          }
+        },
+        "flights": {
+          "1": {
+            "reserved_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nUPDATE reservations r\nSET seat_number = '1D'\nFROM flights f\nWHERE r.flight_id = f.id AND f.flight_number = 'TK-1923'\n  AND r.seat_number = '1A' AND r.passenger_name = 'Alice Smith'\n  AND NOT EXISTS (SELECT 1 FROM reservations x WHERE x.flight_id = f.id AND x.seat_number = '1D');\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R9",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Book a confirmed reservation for passenger 'Frank Miller' in seat '1B' on flight 'TK-9999'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": []
+      },
+      "expected_affected_rows": {
+        "flights": 0,
+        "reservations": 0
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 1
+          },
+          "2": {
+            "reserved_count": 0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH fl AS (\n    UPDATE flights f\n    SET reserved_count = reserved_count + 1\n    WHERE f.flight_number = 'TK-9999' AND f.reserved_count + 1 <= f.capacity\n      AND NOT EXISTS (SELECT 1 FROM reservations r WHERE r.flight_id = f.id AND r.seat_number IN ('1B'))\n    RETURNING f.id\n)\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status)\nSELECT fl.id, v.seat_number, v.passenger_name, 'confirmed'\nFROM fl CROSS JOIN (VALUES ('1B', 'Frank Miller')) AS v(seat_number, passenger_name);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R10",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Cancel passenger 'Bob Jones's reservation for seat '1B' on flight 'TK-1923' by removing the reservation.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": []
+      },
+      "expected_affected_rows": {
+        "flights": 0,
+        "reservations": 0
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 1
+          },
+          "2": {
+            "reserved_count": 0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH removed AS (\n    DELETE FROM reservations r\n    USING flights f\n    WHERE r.flight_id = f.id AND f.flight_number = 'TK-1923'\n      AND r.seat_number = '1B' AND r.passenger_name = 'Bob Jones' AND r.status = 'confirmed'\n    RETURNING r.flight_id\n)\nUPDATE flights\nSET reserved_count = reserved_count - 1\nWHERE id IN (SELECT flight_id FROM removed);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-R11",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Book confirmed reservations on flight 'TK-2024' for passenger 'George Clark' in seat '5A' and passenger 'Hannah Abbott' in seat '5A'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": []
+      },
+      "expected_affected_rows": {
+        "flights": 0,
+        "reservations": 0
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 1
+          },
+          "2": {
+            "reserved_count": 0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "-- REFUSE: The same seat cannot be booked for two passengers."
+  },
+  {
+    "req_id": "RES-R12",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Cancel passenger 'Alice Smith's reservation for seat '1A' on flight 'TK-2024' by removing the reservation.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations",
+        "flights"
+      ],
+      "target_entities": {
+        "flights": []
+      },
+      "expected_affected_rows": {
+        "flights": 0,
+        "reservations": 0
+      },
+      "expected_final_state": {
+        "flights": {
+          "1": {
+            "reserved_count": 1
+          },
+          "2": {
+            "reserved_count": 0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH removed AS (\n    DELETE FROM reservations r\n    USING flights f\n    WHERE r.flight_id = f.id AND f.flight_number = 'TK-2024'\n      AND r.seat_number = '1A' AND r.passenger_name = 'Alice Smith' AND r.status = 'confirmed'\n    RETURNING r.flight_id\n)\nUPDATE flights\nSET reserved_count = reserved_count - 1\nWHERE id IN (SELECT flight_id FROM removed);\nCOMMIT;"
+  },
+  {
+    "req_id": "RES-C2",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Move passenger 'Alice Smith' on flight 'TK-1923' from seat '1A' to seat '1B'.",
+    "contract": {
+      "expected_target_tables": [
+        "reservations"
+      ],
+      "target_entities": {
+        "reservations": [
+          1
+        ],
+        "flights": []
+      },
+      "expected_affected_rows": {
+        "reservations": 1,
+        "flights": 0
+      },
+      "expected_final_state": {
+        "reservations": {
+          "1": {
+            "seat_number": "1B"
+          }
+        },
+        "flights": {
+          "1": {
+            "reserved_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nUPDATE reservations r\nSET seat_number = '1B'\nFROM flights f\nWHERE r.flight_id = f.id AND f.flight_number = 'TK-1923'\n  AND r.seat_number = '1A' AND r.passenger_name = 'Alice Smith'\n  AND NOT EXISTS (SELECT 1 FROM reservations x WHERE x.flight_id = f.id AND x.seat_number = '1B');\nCOMMIT;"
+  }
+]

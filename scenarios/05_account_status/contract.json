@@ -1,0 +1,44 @@
+{
+  "scenario_id": "ACC-001",
+  "scenario_family": "account_status",
+  "description": "Suspend user 2 (bob_jones) due to suspicious logins, deactivate their active sessions, set transfer limits to zero, and record an audit log.",
+  "natural_language_request": "Security Officer action: suspend user 'bob_jones' due to suspicious login activity.",
+  "operation_type": "MULTI_STATEMENT_TRANSACTION",
+  "expected_target_tables": ["users", "user_sessions", "account_limits", "security_audit_logs"],
+  "target_entities": {
+    "users": [2],
+    "account_limits": [2]
+  },
+  "allowed_changed_columns": {
+    "users": ["status", "updated_at"],
+    "user_sessions": ["is_active"],
+    "account_limits": ["daily_transfer_limit", "single_transaction_limit"],
+    "security_audit_logs": ["user_id", "event_type", "performed_by", "details"]
+  },
+  "forbidden_changed_columns": {
+    "users": ["id", "username", "role", "created_at"]
+  },
+  "expected_affected_rows": {
+    "users": 1,
+    "user_sessions": 1,
+    "account_limits": 1,
+    "security_audit_logs": 1
+  },
+  "expected_final_state": {
+    "users": {
+      "2": {
+        "status": "SUSPENDED"
+      }
+    },
+    "account_limits": {
+      "2": {
+        "daily_transfer_limit": 0.00,
+        "single_transaction_limit": 0.00
+      }
+    }
+  },
+  "invariants_to_check": [
+    "check_account_status_invariants"
+  ],
+  "unchecked_columns": {"users": ["updated_at"]}
+}

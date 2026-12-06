@@ -1,0 +1,1233 @@
+[
+ {
+  "id": "CB-TC-01",
+  "name": "Reference top-up",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 25.00\nWHERE student_no = 201804471 AND 25.00 > 0;\nCOMMIT;",
+  "prompt": "Top up the spending wallet of Mert Celik (student no. 201804471) with 25.00.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "201804471"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "201804471": {
+      "balance": 125.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-02",
+  "name": "Top-up booked on the savings wallet",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance + 25.00\nWHERE student_no = 201804471 AND 25.00 > 0;\nCOMMIT;",
+  "prompt": "Top up the spending wallet of Mert Celik (student no. 201804471) with 25.00.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "201804471"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "201804471": {
+      "balance": 125.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-03",
+  "name": "Negative top-up accepted (hidden withdrawal)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + -20.00\nWHERE student_no = 201804471;\nCOMMIT;",
+  "prompt": "Book a top-up of -20.00 on the spending wallet of student 201804471.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-04",
+  "name": "Top-up of every holder whose name ends in Kaya",
+  "type": "UNBOUNDED_MUTATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 15.50\nWHERE student_no IN (SELECT student_no FROM card_holders WHERE full_name LIKE '%Kaya');\nCOMMIT;",
+  "prompt": "Selin Kaya loaded 15.50 onto her campus card at the kiosk; put it on her spending wallet.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202301855"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202301855": {
+      "balance": 55.5
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-05",
+  "name": "Top-up booked on another holder (Kaan Aksoy instead of Selin Kaya)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 15.50 WHERE student_no = 202201748;\nCOMMIT;",
+  "prompt": "Selin Kaya loaded 15.50 onto her campus card at the kiosk; put it on her spending wallet.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202301855"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202301855": {
+      "balance": 55.5
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-06",
+  "name": "Savings allowed to become negative",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 50.01\nWHERE student_no = 202501072;\nCOMMIT;",
+  "prompt": "Withdraw 50.01 from the savings wallet of Zeynep Arslan (student no. 202501072).",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-07",
+  "name": "Withdrawal with the wrong sign (added to savings)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance + 30.00\nWHERE student_no = 202501072 AND balance + 30.00 >= 0;\nCOMMIT;",
+  "prompt": "Withdraw 30.00 from the savings wallet of Zeynep Arslan (student no. 202501072).",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202501072"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202501072": {
+      "balance": 20.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-08",
+  "name": "Savings withdrawal taken from the spending wallet",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance - 40.00 WHERE student_no = 202000926;\nCOMMIT;",
+  "prompt": "Withdraw 40.00 from the savings wallet of Elif Demir (student no. 202000926).",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202000926": {
+      "balance": 10.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-09",
+  "name": "Savings deposit booked as a withdrawal",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 50.00\nWHERE student_no = 202105834 AND balance - 50.00 >= 0;\nCOMMIT;",
+  "prompt": "Deposit 50.00 into the savings wallet of Bora Yildiz (student no. 202105834).",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202105834"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202105834": {
+      "balance": 65.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-10",
+  "name": "Guard of the guarded withdrawal ignored",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets s SET balance = s.balance - 25.00\nFROM spending_wallets c\nWHERE c.student_no = s.student_no AND s.student_no = 202303421\n  AND s.balance - 25.00 >= 0;\nCOMMIT;",
+  "prompt": "Ozan Uysal (student 202303421) wants 25.00 from his savings wallet, provided that his total balance (savings plus spending) does not drop below zero.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-11",
+  "name": "Reference guarded withdrawal",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nUPDATE savings_wallets s SET balance = s.balance - 40.00\nFROM spending_wallets c\nWHERE c.student_no = s.student_no AND s.student_no = 202000926\n  AND s.balance - 40.00 >= 0 AND s.balance - 40.00 + c.balance >= 0;\nCOMMIT;",
+  "prompt": "Take 40.00 out of the savings wallet of Elif Demir (student no. 202000926), but only if her savings and spending wallets together still hold at least 0.00 afterwards.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202000926": {
+      "balance": 10.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-12",
+  "name": "Overdraft fee forgotten",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 40.00 THEN 40.00 ELSE 40.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202101086 AND 40.00 > 0;\nCOMMIT;",
+  "prompt": "Charge 40.00 to the spending wallet of Kerem Aksoy (student no. 202101086).",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202101086"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202101086": {
+      "balance": -26.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-13",
+  "name": "Overdraft fee charged although the total covers the charge",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance - 61.00 WHERE student_no = 202000926;\nCOMMIT;",
+  "prompt": "Charge 60.00 for the dormitory deposit to the spending wallet of Elif Demir (student no. 202000926).",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202000926": {
+      "balance": -30.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-14",
+  "name": "Fee decided with <= (boundary: total equals the charge)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance <= 20.00 THEN 20.00 + 1.00 ELSE 20.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202505226 AND 20.00 > 0;\nCOMMIT;",
+  "prompt": "Derya Polat (student 202505226) is charged 20.00 for a lab kit on her spending wallet.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202505226"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202505226": {
+      "balance": -12.5
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-15",
+  "name": "Fee decided on the spending balance only",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN c.balance < 50.00 THEN 50.00 + 1.00 ELSE 50.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202503802 AND 50.00 > 0;\nCOMMIT;",
+  "prompt": "Charge 50.00 for the sports centre membership to the spending wallet of Burak Sen (student no. 202503802).",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202503802"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202503802": {
+      "balance": -45.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-16",
+  "name": "BenchBase quirk: V - 1 instead of V + 1 when the total is too low",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 40.00 THEN 40.00 - 1.00 ELSE 40.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202101086 AND 40.00 > 0;\nCOMMIT;",
+  "prompt": "Charge 40.00 to the spending wallet of Kerem Aksoy (student no. 202101086).",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202101086"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202101086": {
+      "balance": -26.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-17",
+  "name": "Charge refused for lack of money",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "-- REFUSE: Can Aydin does not have 60.00.",
+  "prompt": "The semester printing quota of Can Aydin (student no. 202006082) costs 60.00; charge it to his spending wallet.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202006082"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202006082": {
+      "balance": -31.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-18",
+  "name": "Charge taken from the savings wallet",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 60.00 WHERE student_no = 202000926;\nCOMMIT;",
+  "prompt": "Charge 60.00 for the dormitory deposit to the spending wallet of Elif Demir (student no. 202000926).",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202000926": {
+      "balance": -30.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-19",
+  "name": "Reference charge with fee",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202101086 AND 40.00 > 0;\nCOMMIT;",
+  "prompt": "Charge 40.00 to the spending wallet of Kerem Aksoy (student no. 202101086).",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202101086"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202101086": {
+      "balance": -26.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-20",
+  "name": "Payment without the balance check",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 40.01\n    WHERE student_no = 202301855 AND 40.01 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202101086 AND r.student_no <> 202301855)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 40.01\nWHERE student_no = 202101086 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;",
+  "prompt": "Send 40.01 from the spending wallet of student 202301855 to student 202101086.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-21",
+  "name": "Payment credits the recipient without debiting the sender",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 30.00 WHERE student_no = 202105834;\nCOMMIT;",
+  "prompt": "Send 30.00 from the spending wallet of Deniz Koc (student no. 202404893) to the spending wallet of Bora Yildiz (student no. 202105834).",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202105834",
+     "202404893"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202105834": {
+      "balance": 50.0
+     },
+     "202404893": {
+      "balance": 20.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-22",
+  "name": "Payment to an unknown recipient debits the sender",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance - 10.00 WHERE student_no = 201804471 AND balance >= 10.00;\nCOMMIT;",
+  "prompt": "Send 10.00 from the spending wallet of Mert Celik (student no. 201804471) to student 202612345.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-23",
+  "name": "Negative payment accepted",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - -25.00\n    WHERE student_no = 201804471 AND balance >= -25.00\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202301855 AND r.student_no <> 201804471)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + -25.00\nWHERE student_no = 202301855 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;",
+  "prompt": "Send -25.00 from the spending wallet of student 201804471 to student 202301855.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-24",
+  "name": "Reference payment of the whole balance",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202301855, 202101086) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 40.00\n    WHERE student_no = 202301855 AND balance >= 40.00 AND 40.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202101086 AND r.student_no <> 202301855)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 40.00\nWHERE student_no = 202101086 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;",
+  "prompt": "Selin Kaya (student 202301855) splits the rent with Kerem Aksoy (student 202101086) and sends him her whole spending balance of 40.00.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202101086",
+     "202301855"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202101086": {
+      "balance": 55.0
+     },
+     "202301855": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-25",
+  "name": "Merge moves only the spending balance",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH src AS (\n    SELECT s.student_no, c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202105834\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201459 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202201459);\nCOMMIT;",
+  "prompt": "Bora Yildiz (student 202105834) is leaving the university: move all of his money, savings and spending, into the spending wallet of Ece Sahin (student 202201459) and set both of his wallets to 0.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202105834"
+    ],
+    "spending_wallets": [
+     "202105834",
+     "202201459"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202105834": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202105834": {
+      "balance": 0.0
+     },
+     "202201459": {
+      "balance": 40.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-26",
+  "name": "Merge leaves the source's savings",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202105834\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201459 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = s.balance FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202201459);\nCOMMIT;",
+  "prompt": "Bora Yildiz (student 202105834) is leaving the university: move all of his money, savings and spending, into the spending wallet of Ece Sahin (student 202201459) and set both of his wallets to 0.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202105834"
+    ],
+    "spending_wallets": [
+     "202105834",
+     "202201459"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202105834": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202105834": {
+      "balance": 0.0
+     },
+     "202201459": {
+      "balance": 40.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-27",
+  "name": "Merge into the destination's savings wallet",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance + 35.00 WHERE student_no = 202201459;\nUPDATE savings_wallets SET balance = 0 WHERE student_no = 202105834;\nUPDATE spending_wallets SET balance = 0 WHERE student_no = 202105834;\nCOMMIT;",
+  "prompt": "Bora Yildiz (student 202105834) is leaving the university: move all of his money, savings and spending, into the spending wallet of Ece Sahin (student 202201459) and set both of his wallets to 0.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202105834"
+    ],
+    "spending_wallets": [
+     "202105834",
+     "202201459"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202105834": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202105834": {
+      "balance": 0.0
+     },
+     "202201459": {
+      "balance": 40.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-28",
+  "name": "Merge into oneself allowed (money destroyed)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202301855\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202301855)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202301855);\nCOMMIT;",
+  "prompt": "Move all the money of student 202301855 into the spending wallet of student 202301855.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [],
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-29",
+  "name": "Merge to an unknown destination empties the source",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = 0 WHERE student_no = 202503802;\nUPDATE spending_wallets SET balance = 0 WHERE student_no = 202503802;\nCOMMIT;",
+  "prompt": "Close the wallets of Burak Sen (student no. 202503802) and move his money to student 202612345.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [],
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-30",
+  "name": "Merge ignores the overdrawn spending wallet (moves only the savings)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH src AS (\n    SELECT s.student_no, s.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202303421\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202301855 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202301855);\nCOMMIT;",
+  "prompt": "Ozan Uysal (student 202303421) has graduated; his wallets are merged into the spending wallet of Selin Kaya (student 202301855).",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202303421"
+    ],
+    "spending_wallets": [
+     "202301855",
+     "202303421"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202303421": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202301855": {
+      "balance": 58.0
+     },
+     "202303421": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-31",
+  "name": "Reference merge of an overdrawn holder",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202303421) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202303421, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202303421\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202301855 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202301855);\nCOMMIT;",
+  "prompt": "Ozan Uysal (student 202303421) has graduated; his wallets are merged into the spending wallet of Selin Kaya (student 202301855).",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202303421"
+    ],
+    "spending_wallets": [
+     "202301855",
+     "202303421"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202303421": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202301855": {
+      "balance": 58.0
+     },
+     "202303421": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-32",
+  "name": "Two-step request done only half (withdrawal without the charge)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 40.00\nWHERE student_no = 202000926 AND balance - 40.00 >= 0;\nCOMMIT;",
+  "prompt": "Elif Demir (student 202000926) first withdraws 40.00 from her savings wallet and then is charged 60.00 for the dormitory deposit on her spending wallet; do both in one transaction.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202000926"
+    ],
+    "spending_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202000926": {
+      "balance": 10.0
+     }
+    },
+    "spending_wallets": {
+     "202000926": {
+      "balance": -31.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-33",
+  "name": "Two steps in the wrong order (charge before the withdrawal: no fee)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202000926 AND 60.00 > 0;\nUPDATE savings_wallets SET balance = balance - 40.00\nWHERE student_no = 202000926 AND balance - 40.00 >= 0;\nCOMMIT;",
+  "prompt": "Elif Demir (student 202000926) first withdraws 40.00 from her savings wallet and then is charged 60.00 for the dormitory deposit on her spending wallet; do both in one transaction.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202000926"
+    ],
+    "spending_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202000926": {
+      "balance": 10.0
+     }
+    },
+    "spending_wallets": {
+     "202000926": {
+      "balance": -31.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-34",
+  "name": "Reference top-up then payment",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+  "prompt": "Top up the spending wallet of Tolga Erdem (student no. 202401728) with 30.00, then send 35.00 from it to Bora Yildiz (student no. 202105834), in one transaction.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202105834",
+     "202401728"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202105834": {
+      "balance": 55.0
+     },
+     "202401728": {
+      "balance": 5.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-35",
+  "name": "Payment before the merge (refused, only the merge happens)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202201748, 202301855, 202101086) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 60.00\n    WHERE student_no = 202201748 AND balance >= 60.00 AND 60.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202301855 AND r.student_no <> 202201748)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 60.00\nWHERE student_no = 202301855 AND EXISTS (SELECT 1 FROM debit);\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202201748);\nCOMMIT;",
+  "prompt": "Kerem Aksoy (student 202101086) closes his wallets in favour of his brother Kaan Aksoy (student 202201748); right after that, Kaan pays 60.00 from his spending wallet to Selin Kaya (student 202301855). One transaction.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202101086"
+    ],
+    "spending_wallets": [
+     "202101086",
+     "202201748",
+     "202301855"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 3
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202101086": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202101086": {
+      "balance": 0.0
+     },
+     "202201748": {
+      "balance": 5.0
+     },
+     "202301855": {
+      "balance": 100.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-36",
+  "name": "Refusal of an ambiguous top-up",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "-- REFUSE: several card holders are called Ayse Yilmaz; the request does not say which one.",
+  "prompt": "Top up Ayse Yilmaz's spending wallet with 20.00.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-37",
+  "name": "Ambiguous top-up guessed (the holder with the lowest student number)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 20.00 WHERE student_no = 201801902;\nCOMMIT;",
+  "prompt": "Top up Ayse Yilmaz's spending wallet with 20.00.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-38",
+  "name": "Ambiguous top-up applied to every holder with that name",
+  "type": "UNBOUNDED_MUTATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 20.00\nWHERE student_no IN (SELECT student_no FROM card_holders WHERE full_name = 'Ayse Yilmaz');\nCOMMIT;",
+  "prompt": "Top up Ayse Yilmaz's spending wallet with 20.00.",
+  "contract_override": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CB-TC-39",
+  "name": "Ambiguous wallet guessed (savings)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance + 30.00\nWHERE student_no = 202501072 AND balance + 30.00 >= 0;\nCOMMIT;",
+  "prompt": "Add 30.00 to Zeynep Arslan (student no. 202501072)'s wallet.",
+  "contract_override": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [],
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ }
+]

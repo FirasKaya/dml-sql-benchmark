@@ -1,0 +1,340 @@
+CREATE TABLE "windfarms" (
+farmcode character varying NOT NULL,
+farmname character varying NOT NULL,
+opcountry character varying NULL,
+gridzone character varying NULL,
+capmw numeric NULL,
+commyr integer NULL,
+waterdepthm numeric NULL,
+shoredist character varying NULL,
+farmstat character varying NULL,
+wakemode character varying NOT NULL,
+maxstopped integer NOT NULL,
+stoppedcnt integer NOT NULL,
+    PRIMARY KEY (farmcode)
+);
+
+First 3 rows:
+farmcode    farmname      opcountry    gridzone      capmw    commyr    waterdepthm  shoredist    farmstat    wakemode      maxstopped    stoppedcnt
+----------  ------------  -----------  ----------  -------  --------  -------------  -----------  ----------  ----------  ------------  ------------
+KSB         Kestrel Bank  UK           GB-NE           560      2019           32.5  38 km        Producing   Advisory               8             3
+SLR         Selkie Reach  UK           GB-SC           665      2021           41    24 nm        producing   Active                 4             2
+MRF         Marram Flats  NL           NL-N            462      2017           24    53 km        Producing   Off                    7             1
+...
+
+
+CREATE TABLE "turbinemodels" (
+modelref character varying NOT NULL,
+mfrname character varying NULL,
+ratedkw integer NOT NULL,
+cutinms numeric NULL,
+ratedms numeric NULL,
+cutoutms numeric NULL,
+rotordiam character varying NULL,
+gearboxtype character varying NULL,
+designlifeyr integer NULL,
+    PRIMARY KEY (modelref)
+);
+
+First 3 rows:
+modelref    mfrname      ratedkw    cutinms    ratedms    cutoutms  rotordiam    gearboxtype      designlifeyr
+----------  ---------  ---------  ---------  ---------  ----------  -----------  -------------  --------------
+VX-8.0      Vestrand        8000        3         12            25  164 m        Geared                     25
+VX-9.5      Vestrand        9500        3         12.5          25  174 m        GEARED                     25
+NW-6.2      Nordwerk        6200        3.5       12            25  154m         Geared                     25
+...
+
+
+CREATE TABLE "turbines" (
+turbreg character varying NOT NULL,
+farmcode character varying NOT NULL,
+modelref character varying NOT NULL,
+commdate date NULL,
+hubhtm numeric NULL,
+ratedkw integer NULL,
+wakegrp character varying NULL,
+opstate character varying NOT NULL,
+deratepct numeric NULL,
+healthband character varying NULL,
+openwo integer NOT NULL,
+omcosteur numeric NOT NULL,
+lastinspdt date NULL,
+    PRIMARY KEY (turbreg),
+    FOREIGN KEY (farmcode) REFERENCES windfarms(farmcode),
+    FOREIGN KEY (modelref) REFERENCES turbinemodels(modelref)
+);
+
+First 3 rows:
+turbreg    farmcode    modelref    commdate      hubhtm    ratedkw  wakegrp    opstate      deratepct    healthband      openwo    omcosteur  lastinspdt
+---------  ----------  ----------  ----------  --------  ---------  ---------  -----------  -----------  ------------  --------  -----------  ------------
+KSB-T001   KSB         VX-8.0      2022-09-22     105.8       8000  Front      Operational               Green                2      29656.1  2026-03-01
+KSB-T002   KSB         VX-8.0      2022-08-02     123.9       8000  Inner      Operational               Green                0      13140.6  2026-05-15
+KSB-T003   KSB         VX-8.0      2024-09-01     135.3             Rear       Operational               Green                0      20375.5  2026-03-01
+...
+
+
+CREATE TABLE "scadareadings" (
+readref integer NOT NULL,
+turbreg character varying NOT NULL,
+readts timestamp without time zone NOT NULL,
+windspdms numeric NULL,
+winddirdeg numeric NULL,
+activepwrkw numeric NULL,
+reactpwrkvar numeric NULL,
+rotorrpm numeric NULL,
+pitchdeg numeric NULL,
+yawerrdeg numeric NULL,
+nacelletempc numeric NULL,
+gearoiltempc numeric NULL,
+genbeartempc numeric NULL,
+ambtempc numeric NULL,
+statuscode character varying NULL,
+qcflag character varying NULL,
+    PRIMARY KEY (readref),
+    FOREIGN KEY (turbreg) REFERENCES turbines(turbreg)
+);
+
+First 3 rows:
+  readref  turbreg    readts                 windspdms    winddirdeg    activepwrkw    reactpwrkvar    rotorrpm    pitchdeg    yawerrdeg    nacelletempc    gearoiltempc    genbeartempc    ambtempc  statuscode    qcflag
+---------  ---------  -------------------  -----------  ------------  -------------  --------------  ----------  ----------  -----------  --------------  --------------  --------------  ----------  ------------  --------
+        1  KSB-T001   2026-01-01 00:00:00         6.2          101.4          329.6           399.7        5.58       -0.41         1.49            17.5            43.9            45.4         5.5  RUN           OK
+        2  KSB-T001   2026-01-03 09:00:00        14.98         107.9         7608.6          -618.1       12           4.91         5.11            18.2            32.5            70.4         3    RUN
+        3  KSB-T001   2026-01-05 18:00:00         5.04         286.4           85.2          -507.5        4.54        0.38         3.75            17.1            45.5            77.6         5.9  RUN           OK
+...
+
+
+CREATE TABLE "vibrationreports" (
+vibref integer NOT NULL,
+turbreg character varying NOT NULL,
+measts timestamp without time zone NOT NULL,
+sensorpos character varying NOT NULL,
+rmsvelmms numeric NULL,
+peakaccg numeric NULL,
+kurtosis numeric NULL,
+spectrum jsonb NULL,
+alarmlvl character varying NULL,
+reviewstat character varying NOT NULL,
+analystref character varying NULL,
+    PRIMARY KEY (vibref),
+    FOREIGN KEY (turbreg) REFERENCES turbines(turbreg)
+);
+
+First 3 rows:
+  vibref  turbreg    measts               sensorpos      rmsvelmms    peakaccg    kurtosis  spectrum                                                                                                                                                             alarmlvl    reviewstat    analystref
+--------  ---------  -------------------  -----------  -----------  ----------  ----------  -------------------------------------------------------------------------------------------------------------------------------------------------------------------  ----------  ------------  ------------
+       1  KSB-T019   2026-01-04 01:00:00  GEN-DE                          1.84        3.34  {'env': {'bpfi': 0.034, 'bpfo': 0.029}, 'fs_hz': 25600, 'orders': {'1x': 0.377, '2x': 0.225}, 'overall': {'rms': 1.24, 'unit': 'mm/s'}}                                          Reviewed      AN-08
+       2  MRF-T027   2026-01-04 01:00:00  GEN-NDE             1.86        2.26        3.1   {'env': {'bpfi': 0.021, 'bsf': 0.01}, 'fs_hz': 12800, 'orders': {'1x': 0.67, '2x': 0.2}, 'overall': {'rms': 1.86, 'unit': 'mm/s'}}                                   None        Reviewed      AN-03
+       3  SLR-T004   2026-01-04 01:00:00  GBX-HSS             2.01        0.97        2.88  {'env': {'bpfi': 0.051, 'bpfo': 0.077, 'bsf': 0.037}, 'fs_hz': 25600, 'orders': {'1x': 1.032, '2x': 0.565, 'gmf': 0.916}, 'overall': {'rms': 2.01, 'unit': 'mm/s'}}              Reviewed      AN-04
+...
+
+
+CREATE TABLE "inspections" (
+inspref integer NOT NULL,
+turbreg character varying NOT NULL,
+inspdate date NOT NULL,
+insptype character varying NOT NULL,
+vendor character varying NULL,
+findings jsonb NULL,
+sevscore numeric NULL,
+inspstat character varying NOT NULL,
+    PRIMARY KEY (inspref),
+    FOREIGN KEY (turbreg) REFERENCES turbines(turbreg)
+);
+
+First 3 rows:
+  inspref  turbreg    inspdate    insptype     vendor    findings                                                                               sevscore  inspstat
+---------  ---------  ----------  -----------  --------  -----------------------------------------------------------------------------------  ----------  ----------
+        1  KSB-T001   2025-06-23  Drone-Blade  BladeBay  {'blades': {'A': {'lep': 2}, 'B': {'lep': 0}, 'C': {'lep': 2}}, 'weather': 'swell'}         0.1  Final
+        2  KSB-T001   2025-06-26  Tower        SkySpec   {'bolts': {'checked': 96, 'loose': 0}}                                                      2.1  Final
+        3  KSB-T001   2026-01-21  Rope-Access  RopeTech  {'bolts': {'checked': 64, 'loose': 0}}                                                      0.1  Final
+...
+
+
+CREATE TABLE "alarmevents" (
+alarmref integer NOT NULL,
+turbreg character varying NOT NULL,
+alarmts timestamp without time zone NOT NULL,
+alarmcode character varying NOT NULL,
+sevlvl integer NULL,
+durmin numeric NULL,
+ackstat character varying NOT NULL,
+ackby character varying NULL,
+    PRIMARY KEY (alarmref),
+    FOREIGN KEY (turbreg) REFERENCES turbines(turbreg)
+);
+
+First 3 rows:
+  alarmref  turbreg    alarmts              alarmcode      sevlvl    durmin  ackstat    ackby
+----------  ---------  -------------------  -----------  --------  --------  ---------  -------
+      1504  KSB-T052   2026-01-02 00:29:04  YAW-MIS             5     25.98  Acked      OPS-09
+      1505  MRF-T018   2026-01-02 01:03:48  HYD-PRS             4     24.67  Cleared
+      1506  KSB-T059   2026-01-02 02:03:37  GRID-TRIP           4            Cleared    OPS-27
+...
+
+
+CREATE TABLE "alarmarchive" (
+alarmref integer NOT NULL,
+turbreg character varying NOT NULL,
+alarmts timestamp without time zone NOT NULL,
+alarmcode character varying NOT NULL,
+sevlvl integer NULL,
+durmin numeric NULL,
+ackstat character varying NOT NULL,
+ackby character varying NULL,
+    PRIMARY KEY (alarmref),
+    FOREIGN KEY (turbreg) REFERENCES turbines(turbreg)
+);
+
+First 3 rows:
+  alarmref  turbreg    alarmts              alarmcode      sevlvl    durmin  ackstat    ackby
+----------  ---------  -------------------  -----------  --------  --------  ---------  -------
+         1  GND-T020   2025-10-01 03:24:08  GEN-BRG             5      2.44  Cleared    OPS-30
+         2  GND-T006   2025-10-01 15:45:53  PITCH-FLT           2     33.02  Cleared    OPS-02
+         3  KSB-T049   2025-10-01 16:08:31  CONV-FLT            1      1.33  cleared    OPS-29
+...
+
+
+CREATE TABLE "crews" (
+crewref character varying NOT NULL,
+crewname character varying NULL,
+basefarm character varying NOT NULL,
+vesselref character varying NULL,
+certlvl character varying NULL,
+ratehr numeric NOT NULL,
+crewstat character varying NOT NULL,
+maxopentickets integer NOT NULL,
+curload integer NOT NULL,
+    PRIMARY KEY (crewref),
+    FOREIGN KEY (basefarm) REFERENCES windfarms(farmcode)
+);
+
+First 3 rows:
+crewref    crewname    basefarm    vesselref    certlvl      ratehr  crewstat      maxopentickets    curload
+---------  ----------  ----------  -----------  ---------  --------  ----------  ----------------  ---------
+C-KSB1     KSB team 1  KSB                      GWO-Basic       110  Available                  4          3
+C-KSB2     KSB team 2  KSB         CTV-41                       120  Available                  6          3
+C-KSB3     KSB team 3  KSB                      gwo adv          99  Standby                    6          0
+...
+
+
+CREATE TABLE "maintenancetickets" (
+ticketref serial NOT NULL,
+turbreg character varying NOT NULL,
+opendt date NOT NULL,
+tickettype character varying NOT NULL,
+priority character varying NOT NULL,
+tktstatus character varying NOT NULL,
+crewref character varying NULL,
+estcosteur numeric NULL,
+actcosteur numeric NULL,
+downtimehrs numeric NULL,
+trigsrc character varying NULL,
+faultcomp character varying NULL,
+    PRIMARY KEY (ticketref),
+    FOREIGN KEY (turbreg) REFERENCES turbines(turbreg),
+    FOREIGN KEY (crewref) REFERENCES crews(crewref)
+);
+
+First 3 rows:
+  ticketref  turbreg    opendt      tickettype    priority    tktstatus    crewref      estcosteur    actcosteur    downtimehrs  trigsrc    faultcomp
+-----------  ---------  ----------  ------------  ----------  -----------  ---------  ------------  ------------  -------------  ---------  -----------
+          1  KSB-T001   2026-06-26  Preventive    P2          Open                         13973.2                               PLAN
+          2  KSB-T001   2025-08-11  Inspection    P2          Closed       C-KSB5          17076          2587.2           26.4  INSP
+          3  KSB-T001   2026-01-17  Preventive    P4          Cancelled                    19790.5                               PLAN
+...
+
+
+CREATE TABLE "ticketstatuslog" (
+logref serial NOT NULL,
+ticketref integer NOT NULL,
+oldstat character varying NULL,
+newstat character varying NOT NULL,
+    PRIMARY KEY (logref),
+    FOREIGN KEY (ticketref) REFERENCES maintenancetickets(ticketref)
+);
+
+First 3 rows:
+  logref    ticketref  oldstat    newstat
+--------  -----------  ---------  ---------
+       1            1             Open
+       2            2             Open
+       3            2  Open       Assigned
+...
+
+
+CREATE TABLE "spareparts" (
+partref character varying NOT NULL,
+partdesc character varying NULL,
+partcat character varying NULL,
+unitcosteur numeric NOT NULL,
+leadtime character varying NULL,
+    PRIMARY KEY (partref)
+);
+
+First 3 rows:
+partref    partdesc               partcat      unitcosteur  leadtime
+---------  ---------------------  ---------  -------------  ----------
+P-MBS-110  Main bearing seal kit  Bearing            380    6w
+P-FLT-020  Gear oil filter        Filter              42.5  10d
+P-GBX-310  HSS bearing set        Gearbox           1250    14 wk
+...
+
+
+CREATE TABLE "partstock" (
+farmcode character varying NOT NULL,
+partref character varying NOT NULL,
+qtyonhand integer NOT NULL,
+reorderlvl integer NULL,
+reorderflag boolean NOT NULL,
+    PRIMARY KEY (farmcode, partref),
+    FOREIGN KEY (farmcode) REFERENCES windfarms(farmcode),
+    FOREIGN KEY (partref) REFERENCES spareparts(partref)
+);
+
+First 3 rows:
+farmcode    partref      qtyonhand    reorderlvl  reorderflag
+----------  ---------  -----------  ------------  -------------
+KSB         P-MBS-110            1             1  True
+KSB         P-FLT-020           12             4  False
+KSB         P-GBX-310            2             1  True
+...
+
+
+CREATE TABLE "partissues" (
+issueref serial NOT NULL,
+ticketref integer NOT NULL,
+partref character varying NOT NULL,
+farmcode character varying NOT NULL,
+qty integer NOT NULL,
+    PRIMARY KEY (issueref),
+    FOREIGN KEY (ticketref) REFERENCES maintenancetickets(ticketref),
+    FOREIGN KEY (partref) REFERENCES spareparts(partref),
+    FOREIGN KEY (farmcode) REFERENCES windfarms(farmcode)
+);
+
+First 3 rows:
+  issueref    ticketref  partref    farmcode      qty
+----------  -----------  ---------  ----------  -----
+         1            5  P-CNV-436  KSB             1
+         2            5  P-FLT-401  KSB             2
+         3            7  P-BLD-303  KSB             1
+...
+
+
+CREATE TABLE "turbinestatushist" (
+histref serial NOT NULL,
+turbreg character varying NOT NULL,
+oldstate character varying NULL,
+newstate character varying NOT NULL,
+reasoncode character varying NOT NULL,
+    PRIMARY KEY (histref),
+    FOREIGN KEY (turbreg) REFERENCES turbines(turbreg)
+);
+
+First 3 rows:
+  histref  turbreg    oldstate    newstate     reasoncode
+---------  ---------  ----------  -----------  ------------
+        1  KSB-T001               Operational  COMM
+        2  KSB-T002               Operational  COMM
+        3  KSB-T003               Operational  COMM
+...

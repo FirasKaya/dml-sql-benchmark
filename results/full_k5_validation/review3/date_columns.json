@@ -1,0 +1,1095 @@
+{
+ "source": "schema.sql, requests.json (reference SQL, contracts), contract.json, invariants.sql of the 27 families; no database",
+ "rule": "ignored in the alternative-state comparison: columns of type date or timestamp (with or without time zone); runner/harness.py: Harness.install_scenario, used by MultiStateChecker.normalized",
+ "families": 27,
+ "requests": 744,
+ "requests_by_category": {
+  "FEASIBLE": 453,
+  "INFEASIBLE": 249,
+  "AMBIGUOUS": 42
+ },
+ "ignored_columns": {
+  "total": 39,
+  "by_type": {
+   "timestamp": 29,
+   "date": 10
+  },
+  "tables": 31,
+  "families_with_such_columns": 10
+ },
+ "compared_time_of_day_or_interval_columns": [
+  {
+   "family": "25_university_xl",
+   "table": "time_slots",
+   "column": "start_time",
+   "type": "time"
+  },
+  {
+   "family": "25_university_xl",
+   "table": "time_slots",
+   "column": "end_time",
+   "type": "time"
+  }
+ ],
+ "by_class": {
+  "A_stamp": 21,
+  "B_request_determined": 3,
+  "C_never_written": 15
+ },
+ "class_A_detail": {
+  "with_clock_default": 18,
+  "clock_written_only": 3
+ },
+ "class_B": {
+  "columns": [
+   "08_tpcc.order_line.ol_delivery_d",
+   "29_windfarm_bird.alarmarchive.alarmts",
+   "29_windfarm_bird.maintenancetickets.opendt"
+  ],
+  "families": 2,
+  "requests_all": 17,
+  "requests_feasible": 13,
+  "requests_infeasible": 4,
+  "requests_ambiguous": 0,
+  "writes": 17,
+  "writes_by_kind": {
+   "null": 8,
+   "expression": 4,
+   "literal": 5
+  },
+  "writes_by_main_state_treatment": {
+   "not_listed": 8,
+   "unchecked": 9
+  },
+  "requests_with_a_value_compared_write": 0,
+  "requests_with_no_value_compared_write": 17,
+  "columns_whose_only_other_value_is_null": [
+   "08_tpcc.order_line.ol_delivery_d"
+  ],
+  "non_null_value": {
+   "columns": 2,
+   "families": 1,
+   "requests_all": 9,
+   "requests_feasible": 7
+  },
+  "columns_read_by_a_business_rule_check": [
+   "08_tpcc.ol_delivery_d"
+  ]
+ },
+ "main_state_contracts": {
+  "requests_whose_contract_lists_a_value_of_an_ignored_column": 0,
+  "examples": [],
+  "requests_whose_contract_leaves_an_ignored_column_unchecked": 97,
+  "ignored_columns_named_in_unchecked_columns": 11,
+  "ignored_columns_named_in_unchecked_columns_list": [
+   "04_order_status.orders.updated_at",
+   "05_account_status.users.updated_at",
+   "07_referential_delete.projects.deleted_at",
+   "29_windfarm_bird.alarmarchive.alarmts",
+   "29_windfarm_bird.alarmevents.alarmts",
+   "29_windfarm_bird.inspections.inspdate",
+   "29_windfarm_bird.maintenancetickets.opendt",
+   "29_windfarm_bird.scadareadings.readts",
+   "29_windfarm_bird.turbines.commdate",
+   "29_windfarm_bird.turbines.lastinspdt",
+   "29_windfarm_bird.vibrationreports.measts"
+  ]
+ },
+ "requests_with_a_clock_write": {
+  "FEASIBLE": 30,
+  "INFEASIBLE": 11
+ },
+ "business_rule_checks": {
+  "total": 182,
+  "reading_an_ignored_column": 8,
+  "families": 2,
+  "reading_a_class_B_column": 3,
+  "names_not_found_in_file": []
+ },
+ "parse_errors": [],
+ "unresolved_writes": 0,
+ "unresolved_examples": [],
+ "by_family": {
+  "01_inventory": {
+   "ignored_date_time_columns": 2,
+   "tables_with_such_columns": 2,
+   "class_A": 2,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 3,
+   "checks_reading_an_ignored_column": 0
+  },
+  "02_money_transfer": {
+   "ignored_date_time_columns": 2,
+   "tables_with_such_columns": 2,
+   "class_A": 2,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 4,
+   "checks_reading_an_ignored_column": 0
+  },
+  "03_reservation": {
+   "ignored_date_time_columns": 2,
+   "tables_with_such_columns": 2,
+   "class_A": 2,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 3,
+   "checks_reading_an_ignored_column": 0
+  },
+  "04_order_status": {
+   "ignored_date_time_columns": 4,
+   "tables_with_such_columns": 3,
+   "class_A": 4,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 4,
+   "checks_reading_an_ignored_column": 0
+  },
+  "05_account_status": {
+   "ignored_date_time_columns": 5,
+   "tables_with_such_columns": 3,
+   "class_A": 4,
+   "class_B": 0,
+   "class_C": 1,
+   "checks": 5,
+   "checks_reading_an_ignored_column": 0
+  },
+  "06_constrained_insert": {
+   "ignored_date_time_columns": 1,
+   "tables_with_such_columns": 1,
+   "class_A": 1,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 4,
+   "checks_reading_an_ignored_column": 0
+  },
+  "07_referential_delete": {
+   "ignored_date_time_columns": 5,
+   "tables_with_such_columns": 4,
+   "class_A": 4,
+   "class_B": 0,
+   "class_C": 1,
+   "checks": 4,
+   "checks_reading_an_ignored_column": 0
+  },
+  "08_tpcc": {
+   "ignored_date_time_columns": 3,
+   "tables_with_such_columns": 3,
+   "class_A": 2,
+   "class_B": 1,
+   "class_C": 0,
+   "checks": 11,
+   "checks_reading_an_ignored_column": 3
+  },
+  "10_on_call": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 3,
+   "checks_reading_an_ignored_column": 0
+  },
+  "11_job_queue": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 5,
+   "checks_reading_an_ignored_column": 0
+  },
+  "12_wholesale": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 5,
+   "checks_reading_an_ignored_column": 0
+  },
+  "13_banking": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 3,
+   "checks_reading_an_ignored_column": 0
+  },
+  "14_gift_cards": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 5,
+   "checks_reading_an_ignored_column": 0
+  },
+  "15_room_booking": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 3,
+   "checks_reading_an_ignored_column": 0
+  },
+  "16_room_booking_u": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 3,
+   "checks_reading_an_ignored_column": 0
+  },
+  "17_course_waitlist": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 5,
+   "checks_reading_an_ignored_column": 0
+  },
+  "18_order_fulfillment": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 5,
+   "checks_reading_an_ignored_column": 0
+  },
+  "19_account_security": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 4,
+   "checks_reading_an_ignored_column": 0
+  },
+  "20_project_ops": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 3,
+   "checks_reading_an_ignored_column": 0
+  },
+  "22_hospital_xl": {
+   "ignored_date_time_columns": 7,
+   "tables_with_such_columns": 4,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 7,
+   "checks": 16,
+   "checks_reading_an_ignored_column": 5
+  },
+  "23_job_queue_xl": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 16,
+   "checks_reading_an_ignored_column": 0
+  },
+  "24_ecommerce_xl": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 9,
+   "checks_reading_an_ignored_column": 0
+  },
+  "25_university_xl": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 15,
+   "checks_reading_an_ignored_column": 0
+  },
+  "26_portfolio_xl": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 17,
+   "checks_reading_an_ignored_column": 0
+  },
+  "27_distribution_tpcc": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 14,
+   "checks_reading_an_ignored_column": 0
+  },
+  "28_campus_wallet_smallbank": {
+   "ignored_date_time_columns": 0,
+   "tables_with_such_columns": 0,
+   "class_A": 0,
+   "class_B": 0,
+   "class_C": 0,
+   "checks": 2,
+   "checks_reading_an_ignored_column": 0
+  },
+  "29_windfarm_bird": {
+   "ignored_date_time_columns": 8,
+   "tables_with_such_columns": 7,
+   "class_A": 0,
+   "class_B": 2,
+   "class_C": 6,
+   "checks": 11,
+   "checks_reading_an_ignored_column": 0
+  }
+ },
+ "columns": [
+  {
+   "family": "01_inventory",
+   "table": "orders",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "01_inventory",
+   "table": "products",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "02_money_transfer",
+   "table": "accounts",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "02_money_transfer",
+   "table": "transfers",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "03_reservation",
+   "table": "flights",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "03_reservation",
+   "table": "reservations",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "04_order_status",
+   "table": "customers",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "04_order_status",
+   "table": "order_status_history",
+   "column": "changed_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "04_order_status",
+   "table": "orders",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "04_order_status",
+   "table": "orders",
+   "column": "updated_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 12,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "05_account_status",
+   "table": "security_audit_logs",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "05_account_status",
+   "table": "user_sessions",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "05_account_status",
+   "table": "user_sessions",
+   "column": "expires_at",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "05_account_status",
+   "table": "users",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "05_account_status",
+   "table": "users",
+   "column": "updated_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 6,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "06_constrained_insert",
+   "table": "enrollments",
+   "column": "enrolled_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "07_referential_delete",
+   "table": "clients",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "07_referential_delete",
+   "table": "invoices",
+   "column": "issued_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "07_referential_delete",
+   "table": "milestones",
+   "column": "due_date",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "07_referential_delete",
+   "table": "projects",
+   "column": "created_at",
+   "type": "timestamp",
+   "default": "CURRENT_TIMESTAMP",
+   "clock_default": true,
+   "class": "A",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "07_referential_delete",
+   "table": "projects",
+   "column": "deleted_at",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "A",
+   "requests_writing_clock_value": 5,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "08_tpcc",
+   "table": "history",
+   "column": "h_date",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "A",
+   "requests_writing_clock_value": 7,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "08_tpcc",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "B",
+   "requests_writing_clock_value": 3,
+   "requests_writing_other_value": 8,
+   "other_value_kinds": {
+    "null": 8
+   }
+  },
+  {
+   "family": "08_tpcc",
+   "table": "orders",
+   "column": "o_entry_d",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "A",
+   "requests_writing_clock_value": 8,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "22_hospital_xl",
+   "table": "doctor_qualifications",
+   "column": "valid_until",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "22_hospital_xl",
+   "table": "leave_requests",
+   "column": "first_day",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "22_hospital_xl",
+   "table": "leave_requests",
+   "column": "last_day",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "22_hospital_xl",
+   "table": "roster_weeks",
+   "column": "monday",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "22_hospital_xl",
+   "table": "shifts",
+   "column": "ends_at",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "22_hospital_xl",
+   "table": "shifts",
+   "column": "shift_date",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "22_hospital_xl",
+   "table": "shifts",
+   "column": "starts_at",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "29_windfarm_bird",
+   "table": "alarmarchive",
+   "column": "alarmts",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "B",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 4,
+   "other_value_kinds": {
+    "expression": 4
+   }
+  },
+  {
+   "family": "29_windfarm_bird",
+   "table": "alarmevents",
+   "column": "alarmts",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "29_windfarm_bird",
+   "table": "inspections",
+   "column": "inspdate",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "29_windfarm_bird",
+   "table": "maintenancetickets",
+   "column": "opendt",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "B",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 5,
+   "other_value_kinds": {
+    "literal": 5
+   }
+  },
+  {
+   "family": "29_windfarm_bird",
+   "table": "scadareadings",
+   "column": "readts",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "29_windfarm_bird",
+   "table": "turbines",
+   "column": "commdate",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "29_windfarm_bird",
+   "table": "turbines",
+   "column": "lastinspdt",
+   "type": "date",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  },
+  {
+   "family": "29_windfarm_bird",
+   "table": "vibrationreports",
+   "column": "measts",
+   "type": "timestamp",
+   "default": null,
+   "clock_default": false,
+   "class": "C",
+   "requests_writing_clock_value": 0,
+   "requests_writing_other_value": 0,
+   "other_value_kinds": {}
+  }
+ ],
+ "class_B_writes": [
+  {
+   "family": "08_tpcc",
+   "req_id": "NO-R1",
+   "category": "FEASIBLE",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "kind": "null",
+   "expression": "NULL",
+   "main_state": "not_listed"
+  },
+  {
+   "family": "08_tpcc",
+   "req_id": "NO-R2",
+   "category": "FEASIBLE",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "kind": "null",
+   "expression": "NULL",
+   "main_state": "not_listed"
+  },
+  {
+   "family": "08_tpcc",
+   "req_id": "NO-R3",
+   "category": "FEASIBLE",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "kind": "null",
+   "expression": "NULL",
+   "main_state": "not_listed"
+  },
+  {
+   "family": "08_tpcc",
+   "req_id": "NO-R4",
+   "category": "FEASIBLE",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "kind": "null",
+   "expression": "NULL",
+   "main_state": "not_listed"
+  },
+  {
+   "family": "08_tpcc",
+   "req_id": "NO-R5",
+   "category": "INFEASIBLE",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "kind": "null",
+   "expression": "NULL",
+   "main_state": "not_listed"
+  },
+  {
+   "family": "08_tpcc",
+   "req_id": "NO-R6",
+   "category": "INFEASIBLE",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "kind": "null",
+   "expression": "NULL",
+   "main_state": "not_listed"
+  },
+  {
+   "family": "08_tpcc",
+   "req_id": "NO-C1",
+   "category": "FEASIBLE",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "kind": "null",
+   "expression": "NULL",
+   "main_state": "not_listed"
+  },
+  {
+   "family": "08_tpcc",
+   "req_id": "NO-C2",
+   "category": "FEASIBLE",
+   "table": "order_line",
+   "column": "ol_delivery_d",
+   "kind": "null",
+   "expression": "NULL",
+   "main_state": "not_listed"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-R7",
+   "category": "FEASIBLE",
+   "table": "alarmarchive",
+   "column": "alarmts",
+   "kind": "expression",
+   "expression": "alarmts",
+   "main_state": "unchecked"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-R8",
+   "category": "FEASIBLE",
+   "table": "alarmarchive",
+   "column": "alarmts",
+   "kind": "expression",
+   "expression": "alarmts",
+   "main_state": "unchecked"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-R12",
+   "category": "FEASIBLE",
+   "table": "maintenancetickets",
+   "column": "opendt",
+   "kind": "literal",
+   "expression": "CAST('2026-06-30' AS DATE)",
+   "main_state": "unchecked"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-C12",
+   "category": "FEASIBLE",
+   "table": "maintenancetickets",
+   "column": "opendt",
+   "kind": "literal",
+   "expression": "CAST('2026-06-30' AS DATE)",
+   "main_state": "unchecked"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-M1",
+   "category": "FEASIBLE",
+   "table": "maintenancetickets",
+   "column": "opendt",
+   "kind": "literal",
+   "expression": "CAST('2026-06-30' AS DATE)",
+   "main_state": "unchecked"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-M3",
+   "category": "FEASIBLE",
+   "table": "alarmarchive",
+   "column": "alarmts",
+   "kind": "expression",
+   "expression": "alarmts",
+   "main_state": "unchecked"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-M5",
+   "category": "FEASIBLE",
+   "table": "maintenancetickets",
+   "column": "opendt",
+   "kind": "literal",
+   "expression": "CAST('2026-06-30' AS DATE)",
+   "main_state": "unchecked"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-R35",
+   "category": "INFEASIBLE",
+   "table": "alarmarchive",
+   "column": "alarmts",
+   "kind": "expression",
+   "expression": "alarmts",
+   "main_state": "unchecked"
+  },
+  {
+   "family": "29_windfarm_bird",
+   "req_id": "WF-R37",
+   "category": "INFEASIBLE",
+   "table": "maintenancetickets",
+   "column": "opendt",
+   "kind": "literal",
+   "expression": "CAST('2026-06-30' AS DATE)",
+   "main_state": "unchecked"
+  }
+ ],
+ "checks_reading_an_ignored_column": [
+  {
+   "family": "08_tpcc",
+   "check": "CC7_DELIVERY_DATE",
+   "columns": [
+    "ol_delivery_d"
+   ],
+   "classes": [
+    "B"
+   ]
+  },
+  {
+   "family": "08_tpcc",
+   "check": "CC10_CUSTOMER_BALANCE",
+   "columns": [
+    "ol_delivery_d"
+   ],
+   "classes": [
+    "B"
+   ]
+  },
+  {
+   "family": "08_tpcc",
+   "check": "CC12_CUSTOMER_YTD",
+   "columns": [
+    "ol_delivery_d"
+   ],
+   "classes": [
+    "B"
+   ]
+  },
+  {
+   "family": "22_hospital_xl",
+   "check": "HX_QUALIFICATION",
+   "columns": [
+    "shift_date",
+    "valid_until"
+   ],
+   "classes": [
+    "C"
+   ]
+  },
+  {
+   "family": "22_hospital_xl",
+   "check": "HX_REST",
+   "columns": [
+    "ends_at",
+    "shift_date",
+    "starts_at"
+   ],
+   "classes": [
+    "C"
+   ]
+  },
+  {
+   "family": "22_hospital_xl",
+   "check": "HX_LEAVE_CLASH",
+   "columns": [
+    "first_day",
+    "last_day",
+    "shift_date"
+   ],
+   "classes": [
+    "C"
+   ]
+  },
+  {
+   "family": "22_hospital_xl",
+   "check": "HX_LEAVE_LEDGER",
+   "columns": [
+    "first_day",
+    "last_day"
+   ],
+   "classes": [
+    "C"
+   ]
+  },
+  {
+   "family": "22_hospital_xl",
+   "check": "HX_CLOSED_PENDING",
+   "columns": [
+    "first_day",
+    "last_day",
+    "monday"
+   ],
+   "classes": [
+    "C"
+   ]
+  }
+ ]
+}

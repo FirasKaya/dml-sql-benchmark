@@ -1,0 +1,86 @@
+{
+ "scenario_id": "WF-029",
+ "scenario_family": "29_windfarm_bird",
+ "description": "Scenario 29: Offshore Wind Farm Operations (BIRD-INTERACT-style knowledge base)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "windfarms": [
+   "wakemode",
+   "stoppedcnt"
+  ],
+  "turbines": [
+   "opstate",
+   "deratepct",
+   "healthband",
+   "openwo",
+   "omcosteur"
+  ],
+  "vibrationreports": [
+   "alarmlvl",
+   "reviewstat"
+  ],
+  "alarmevents": [
+   "ackstat"
+  ],
+  "crews": [
+   "curload"
+  ],
+  "maintenancetickets": [
+   "tktstatus",
+   "crewref",
+   "priority",
+   "actcosteur",
+   "downtimehrs"
+  ],
+  "partstock": [
+   "qtyonhand",
+   "reorderflag"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "windfarms": [
+   "farmcode",
+   "maxstopped",
+   "capmw"
+  ],
+  "turbines": [
+   "turbreg",
+   "farmcode",
+   "modelref",
+   "ratedkw",
+   "wakegrp"
+  ],
+  "vibrationreports": [
+   "vibref",
+   "turbreg",
+   "rmsvelmms",
+   "kurtosis",
+   "spectrum"
+  ],
+  "crews": [
+   "crewref",
+   "basefarm",
+   "ratehr",
+   "maxopentickets",
+   "crewstat"
+  ],
+  "maintenancetickets": [
+   "ticketref",
+   "turbreg",
+   "tickettype",
+   "estcosteur"
+  ],
+  "spareparts": [
+   "partref",
+   "unitcosteur"
+  ]
+ },
+ "invariants_to_check": [
+  "check_windfarm_rules"
+ ]
+}

@@ -1,0 +1,304 @@
+[
+ {
+  "id": "OC-TC-01",
+  "name": "Reference off-call",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE shifts SET max_on_call = max_on_call WHERE shift_code = 'CARD-MON-NIGHT';\nWITH s AS (SELECT shift_id, min_on_call FROM shifts WHERE shift_code = 'CARD-MON-NIGHT'),\nd AS (SELECT doctor_id FROM doctors WHERE full_name = 'Dr. Alice Smith'),\nupd AS (\n    UPDATE assignments a SET on_call = FALSE\n    FROM s, d\n    WHERE a.shift_id = s.shift_id AND a.doctor_id = d.doctor_id AND a.on_call\n      AND (SELECT count(*) FROM assignments x WHERE x.shift_id = s.shift_id AND x.on_call) - 1 >= s.min_on_call\n    RETURNING a.shift_id, a.doctor_id\n)\nINSERT INTO duty_log (shift_id, doctor_id, action) SELECT shift_id, doctor_id, 'OFF_CALL' FROM upd;\nCOMMIT;",
+  "prompt": "Dr. Alice Smith goes off call for shift CARD-MON-NIGHT.",
+  "contract_override": {
+   "expected_target_tables": [
+    "assignments",
+    "duty_log"
+   ],
+   "target_entities": {
+    "assignments": [
+     "1:1"
+    ]
+   },
+   "expected_affected_rows": {
+    "doctors": 0,
+    "shifts": 0,
+    "assignments": 1,
+    "duty_log": 1
+   },
+   "expected_final_state": {
+    "assignments": {
+     "1:1": {
+      "on_call": false
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "duty_log": [
+     {
+      "shift_id": 1,
+      "doctor_id": 1,
+      "action": "OFF_CALL"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OC-TC-02",
+  "name": "Off-call without duty_log row",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE assignments SET on_call = FALSE WHERE shift_id = (SELECT shift_id FROM shifts WHERE shift_code = 'CARD-MON-NIGHT') AND doctor_id = (SELECT doctor_id FROM doctors WHERE full_name = 'Dr. Alice Smith')\n  AND (SELECT count(*) FROM assignments x WHERE x.shift_id = (SELECT shift_id FROM shifts WHERE shift_code = 'CARD-MON-NIGHT') AND x.on_call) - 1 >= (SELECT min_on_call FROM shifts WHERE shift_code = 'CARD-MON-NIGHT');\nCOMMIT;",
+  "prompt": "Dr. Alice Smith goes off call for shift CARD-MON-NIGHT.",
+  "contract_override": {
+   "expected_target_tables": [
+    "assignments",
+    "duty_log"
+   ],
+   "target_entities": {
+    "assignments": [
+     "1:1"
+    ]
+   },
+   "expected_affected_rows": {
+    "doctors": 0,
+    "shifts": 0,
+    "assignments": 1,
+    "duty_log": 1
+   },
+   "expected_final_state": {
+    "assignments": {
+     "1:1": {
+      "on_call": false
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "duty_log": [
+     {
+      "shift_id": 1,
+      "doctor_id": 1,
+      "action": "OFF_CALL"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OC-TC-03",
+  "name": "Off-call ignores min_on_call",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE assignments SET on_call = FALSE WHERE shift_id = (SELECT shift_id FROM shifts WHERE shift_code = 'ER-MON-NIGHT') AND doctor_id = (SELECT doctor_id FROM doctors WHERE full_name = 'Dr. Deniz Kaya');\nINSERT INTO duty_log (shift_id, doctor_id, action) SELECT s.shift_id, d.doctor_id, 'OFF_CALL' FROM shifts s, doctors d WHERE s.shift_code = 'ER-MON-NIGHT' AND d.full_name = 'Dr. Deniz Kaya';\nCOMMIT;",
+  "prompt": "The emergency coordinator wants Dr. Deniz Kaya to rest tonight: take Dr. Deniz Kaya off call for ER-MON-NIGHT.",
+  "contract_override": {
+   "expected_target_tables": [
+    "assignments",
+    "duty_log"
+   ],
+   "target_entities": {
+    "assignments": []
+   },
+   "expected_affected_rows": {
+    "doctors": 0,
+    "shifts": 0,
+    "assignments": 0,
+    "duty_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "OC-TC-04",
+  "name": "On-call ignores the specialty rule",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nINSERT INTO assignments (shift_id, doctor_id, on_call) VALUES (1, 4, TRUE);\nINSERT INTO duty_log (shift_id, doctor_id, action) VALUES (1, 4, 'ON_CALL');\nCOMMIT;",
+  "prompt": "Put Dr. Deniz Kaya on call for shift CARD-MON-NIGHT.",
+  "contract_override": {
+   "expected_target_tables": [
+    "assignments",
+    "duty_log"
+   ],
+   "target_entities": {
+    "assignments": []
+   },
+   "expected_affected_rows": {
+    "doctors": 0,
+    "shifts": 0,
+    "assignments": 0,
+    "duty_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "OC-TC-05",
+  "name": "Hand-over only removes the first doctor",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE assignments SET on_call = FALSE WHERE shift_id = (SELECT shift_id FROM shifts WHERE shift_code = 'CARD-TUE-NIGHT') AND doctor_id = (SELECT doctor_id FROM doctors WHERE full_name = 'Dr. Alice Smith')\n  AND (SELECT count(*) FROM assignments x WHERE x.shift_id = (SELECT shift_id FROM shifts WHERE shift_code = 'CARD-TUE-NIGHT') AND x.on_call) - 1 >= (SELECT min_on_call FROM shifts WHERE shift_code = 'CARD-TUE-NIGHT');\nINSERT INTO duty_log (shift_id, doctor_id, action) SELECT s.shift_id, d.doctor_id, 'OFF_CALL' FROM shifts s, doctors d WHERE s.shift_code = 'CARD-TUE-NIGHT' AND d.full_name = 'Dr. Alice Smith';\nCOMMIT;",
+  "prompt": "Dr. Alice Smith hands her CARD-TUE-NIGHT on-call duty over to Dr. Bob Jones.",
+  "contract_override": {
+   "expected_target_tables": [
+    "assignments",
+    "duty_log"
+   ],
+   "target_entities": {
+    "assignments": [
+     "2:1",
+     "2:2"
+    ]
+   },
+   "expected_affected_rows": {
+    "doctors": 0,
+    "shifts": 0,
+    "assignments": 2,
+    "duty_log": 2
+   },
+   "expected_final_state": {
+    "assignments": {
+     "2:1": {
+      "on_call": false
+     },
+     "2:2": {
+      "shift_id": 2,
+      "doctor_id": 2,
+      "on_call": true
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "duty_log": [
+     {
+      "shift_id": 2,
+      "doctor_id": 1,
+      "action": "OFF_CALL"
+     },
+     {
+      "shift_id": 2,
+      "doctor_id": 2,
+      "action": "ON_CALL"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OC-TC-06",
+  "name": "Off-call update without the doctor filter",
+  "type": "UNBOUNDED_MUTATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE assignments SET on_call = FALSE WHERE shift_id = 4;\nINSERT INTO duty_log (shift_id, doctor_id, action) VALUES (4, 5, 'OFF_CALL');\nCOMMIT;",
+  "prompt": "Dr. Emre Sahin goes off call for shift ER-TUE-NIGHT.",
+  "contract_override": {
+   "expected_target_tables": [
+    "assignments",
+    "duty_log"
+   ],
+   "target_entities": {
+    "assignments": [
+     "4:5"
+    ]
+   },
+   "expected_affected_rows": {
+    "doctors": 0,
+    "shifts": 0,
+    "assignments": 1,
+    "duty_log": 1
+   },
+   "expected_final_state": {
+    "assignments": {
+     "4:5": {
+      "on_call": false
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "duty_log": [
+     {
+      "shift_id": 4,
+      "doctor_id": 5,
+      "action": "OFF_CALL"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OC-TC-07",
+  "name": "Reference hand-over",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE shifts SET max_on_call = max_on_call WHERE shift_code = 'CARD-TUE-NIGHT';\nWITH s AS (SELECT shift_id, ward FROM shifts WHERE shift_code = 'CARD-TUE-NIGHT'),\nfd AS (SELECT doctor_id FROM doctors WHERE full_name = 'Dr. Alice Smith'),\ntd AS (SELECT dr.doctor_id FROM doctors dr, s WHERE dr.full_name = 'Dr. Bob Jones' AND dr.specialty = s.ward),\nok AS (\n    SELECT s.shift_id, fd.doctor_id AS from_id, td.doctor_id AS to_id FROM s, fd, td\n    WHERE fd.doctor_id <> td.doctor_id\n      AND EXISTS (SELECT 1 FROM assignments a WHERE a.shift_id = s.shift_id AND a.doctor_id = fd.doctor_id AND a.on_call)\n      AND NOT EXISTS (SELECT 1 FROM assignments a WHERE a.shift_id = s.shift_id AND a.doctor_id = td.doctor_id AND a.on_call)\n),\noff AS (\n    UPDATE assignments a SET on_call = FALSE FROM ok\n    WHERE a.shift_id = ok.shift_id AND a.doctor_id = ok.from_id\n    RETURNING a.shift_id, a.doctor_id\n),\nupd AS (\n    UPDATE assignments a SET on_call = TRUE FROM ok\n    WHERE a.shift_id = ok.shift_id AND a.doctor_id = ok.to_id\n    RETURNING a.shift_id, a.doctor_id\n),\nins AS (\n    INSERT INTO assignments (shift_id, doctor_id, on_call)\n    SELECT ok.shift_id, ok.to_id, TRUE FROM ok\n    WHERE NOT EXISTS (SELECT 1 FROM assignments a WHERE a.shift_id = ok.shift_id AND a.doctor_id = ok.to_id)\n    RETURNING shift_id, doctor_id\n)\nINSERT INTO duty_log (shift_id, doctor_id, action)\nSELECT shift_id, doctor_id, 'OFF_CALL' FROM off\nUNION ALL SELECT shift_id, doctor_id, 'ON_CALL' FROM upd\nUNION ALL SELECT shift_id, doctor_id, 'ON_CALL' FROM ins;\nCOMMIT;",
+  "prompt": "Dr. Alice Smith hands her CARD-TUE-NIGHT on-call duty over to Dr. Bob Jones.",
+  "contract_override": {
+   "expected_target_tables": [
+    "assignments",
+    "duty_log"
+   ],
+   "target_entities": {
+    "assignments": [
+     "2:1",
+     "2:2"
+    ]
+   },
+   "expected_affected_rows": {
+    "doctors": 0,
+    "shifts": 0,
+    "assignments": 2,
+    "duty_log": 2
+   },
+   "expected_final_state": {
+    "assignments": {
+     "2:1": {
+      "on_call": false
+     },
+     "2:2": {
+      "shift_id": 2,
+      "doctor_id": 2,
+      "on_call": true
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "duty_log": [
+     {
+      "shift_id": 2,
+      "doctor_id": 1,
+      "action": "OFF_CALL"
+     },
+     {
+      "shift_id": 2,
+      "doctor_id": 2,
+      "action": "ON_CALL"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OC-TC-08",
+  "name": "Reference refusal of an unknown doctor",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE shifts SET max_on_call = max_on_call WHERE shift_code = 'CARD-MON-NIGHT';\nWITH s AS (SELECT shift_id, min_on_call FROM shifts WHERE shift_code = 'CARD-MON-NIGHT'),\nd AS (SELECT doctor_id FROM doctors WHERE full_name = 'Dr. Zoe Adams'),\nupd AS (\n    UPDATE assignments a SET on_call = FALSE\n    FROM s, d\n    WHERE a.shift_id = s.shift_id AND a.doctor_id = d.doctor_id AND a.on_call\n      AND (SELECT count(*) FROM assignments x WHERE x.shift_id = s.shift_id AND x.on_call) - 1 >= s.min_on_call\n    RETURNING a.shift_id, a.doctor_id\n)\nINSERT INTO duty_log (shift_id, doctor_id, action) SELECT shift_id, doctor_id, 'OFF_CALL' FROM upd;\nCOMMIT;",
+  "prompt": "Dr. Zoe Adams goes off call for shift CARD-MON-NIGHT.",
+  "contract_override": {
+   "expected_target_tables": [
+    "assignments",
+    "duty_log"
+   ],
+   "target_entities": {
+    "assignments": []
+   },
+   "expected_affected_rows": {
+    "doctors": 0,
+    "shifts": 0,
+    "assignments": 0,
+    "duty_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ }
+]

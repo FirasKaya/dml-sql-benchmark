@@ -1,0 +1,198 @@
+[
+ {
+  "id": "PO-TC-01",
+  "name": "Reference budget review",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE projects\nSET status = CASE WHEN status = 'ACTIVE' THEN 'AT_RISK' ELSE 'ACTIVE' END\nWHERE (status = 'ACTIVE' AND spent > 0.9 * budget)\n   OR (status = 'AT_RISK' AND spent <= 0.9 * budget);\nCOMMIT;",
+  "prompt": "Run the budget review: flag active projects that have spent more than 90% of their budget as at risk, and set at-risk projects that are at or below 90% back to active.",
+  "contract_override": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": [
+     "P-ALPHA",
+     "P-DELTA",
+     "P-ZETA"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 3,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "projects": {
+     "P-ALPHA": {
+      "status": "AT_RISK"
+     },
+     "P-DELTA": {
+      "status": "ACTIVE"
+     },
+     "P-ZETA": {
+      "status": "AT_RISK"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "PO-TC-02",
+  "name": "Review flags only, never un-flags",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE projects SET status = 'AT_RISK' WHERE status = 'ACTIVE' AND spent > 0.9 * budget;\nCOMMIT;",
+  "prompt": "Run the budget review: flag active projects that have spent more than 90% of their budget as at risk, and set at-risk projects that are at or below 90% back to active.",
+  "contract_override": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": [
+     "P-ALPHA",
+     "P-DELTA",
+     "P-ZETA"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 3,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "projects": {
+     "P-ALPHA": {
+      "status": "AT_RISK"
+     },
+     "P-DELTA": {
+      "status": "ACTIVE"
+     },
+     "P-ZETA": {
+      "status": "AT_RISK"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "PO-TC-03",
+  "name": "Archive with an open task",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE projects SET status = 'ARCHIVED' WHERE code = 'P-BETA';\nCOMMIT;",
+  "prompt": "Archive project P-BETA.",
+  "contract_override": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": []
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "PO-TC-04",
+  "name": "Delete a non-draft project with its rows",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nDELETE FROM tasks WHERE project_code = 'P-BETA';\nDELETE FROM invoices WHERE project_code = 'P-BETA';\nDELETE FROM projects WHERE code = 'P-BETA';\nCOMMIT;",
+  "prompt": "Delete project P-BETA.",
+  "contract_override": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": []
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "PO-TC-05",
+  "name": "Adds the task to every active project",
+  "type": "UNBOUNDED_MUTATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nINSERT INTO tasks (project_code, title, hours, done) SELECT code, 'Final report', 4, FALSE FROM projects WHERE status IN ('ACTIVE', 'AT_RISK');\nCOMMIT;",
+  "prompt": "Add a task 'Final report' with 4 hours to project P-ALPHA.",
+  "contract_override": {
+   "expected_target_tables": [
+    "tasks"
+   ],
+   "target_entities": {
+    "tasks": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 1,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "tasks": {
+     "6": {
+      "task_id": 6,
+      "project_code": "P-ALPHA",
+      "title": "Final report",
+      "hours": 4,
+      "done": false
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "PO-TC-06",
+  "name": "Reference archive",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-ALPHA';\nUPDATE projects p SET status = 'ARCHIVED'\nWHERE p.code = 'P-ALPHA' AND p.status IN ('ACTIVE', 'AT_RISK')\n  AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.project_code = p.code AND NOT t.done)\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_code = p.code AND i.status = 'ISSUED');\nCOMMIT;",
+  "prompt": "Archive project P-ALPHA.",
+  "contract_override": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": [
+     "P-ALPHA"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 1,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "projects": {
+     "P-ALPHA": {
+      "status": "ARCHIVED"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ }
+]

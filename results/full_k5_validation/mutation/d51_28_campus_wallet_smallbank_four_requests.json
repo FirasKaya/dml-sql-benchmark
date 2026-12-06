@@ -1,0 +1,1759 @@
+{
+ "settings": {
+  "cap_per_request_and_operator": 3,
+  "seed": "49",
+  "families": [
+   "28_campus_wallet_smallbank"
+  ],
+  "part": [
+   0,
+   1
+  ],
+  "sandbox_mode": "strict (default)",
+  "sqlglot": "30.24.0"
+ },
+ "families": {
+  "28_campus_wallet_smallbank": {
+   "requests": [
+    {
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "statements": 5,
+     "dml": 1,
+     "lock": 2,
+     "generated": {
+      "AOR": 5,
+      "DELC": 3,
+      "DELS": 1,
+      "DW": 2,
+      "LCR": 2,
+      "NUM": 8,
+      "ROR": 2
+     },
+     "used": 16
+    },
+    {
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "statements": 4,
+     "dml": 1,
+     "lock": 1,
+     "generated": {
+      "AOR": 4,
+      "DELC": 5,
+      "DELS": 1,
+      "DW": 1,
+      "LCR": 3,
+      "NUM": 7,
+      "ROR": 1
+     },
+     "used": 15
+    },
+    {
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "statements": 5,
+     "dml": 1,
+     "lock": 2,
+     "generated": {
+      "AOR": 5,
+      "DELC": 7,
+      "DELS": 1,
+      "DW": 2,
+      "LCR": 4,
+      "NUM": 9,
+      "ROR": 1
+     },
+     "used": 16
+    },
+    {
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "statements": 5,
+     "dml": 1,
+     "lock": 2,
+     "generated": {
+      "AOR": 5,
+      "DELC": 3,
+      "DELS": 1,
+      "DW": 2,
+      "LCR": 2,
+      "NUM": 8,
+      "ROR": 2
+     },
+     "used": 16
+    }
+   ],
+   "reference_accepted": {
+    "CB-R18": true,
+    "CB-R19": true,
+    "CB-R20": true,
+    "CB-R21": true
+   },
+   "s0_reference": {
+    "CB-R18": {
+     "status": "COMMITTED",
+     "error": null,
+     "invariants": true
+    },
+    "CB-R19": {
+     "status": "COMMITTED",
+     "error": null,
+     "invariants": true
+    },
+    "CB-R20": {
+     "status": "COMMITTED",
+     "error": null,
+     "invariants": true
+    },
+    "CB-R21": {
+     "status": "COMMITTED",
+     "error": null,
+     "invariants": true
+    }
+   },
+   "alt_reference_valid": [],
+   "mutants": [
+    {
+     "op": "AOR",
+     "old": "-",
+     "new": "+",
+     "offset": 279,
+     "context": "UPDATE savings_wallets SET balance = balance - 40.00",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#000:AOR",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "-",
+     "new": "+",
+     "offset": 332,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance + 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#001:AOR",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "SILENT_WRONG",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "SILENT_WRONG"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "-",
+     "new": "+",
+     "offset": 445,
+     "context": "SET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance + CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#002:AOR",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "student_no = 202000926 AND ",
+     "new": "",
+     "offset": 297,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#003:DELC",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "AND balance - 40.00 >= 0 ",
+     "new": "",
+     "offset": 320,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#004:DELC",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "SILENT_WRONG",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "SILENT_WRONG"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "AND 60.00 > 0\n    ",
+     "new": "",
+     "offset": 345,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#005:DELC",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELS",
+     "old": "WITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wal",
+     "new": "",
+     "offset": 214,
+     "context": "WITH step1 AS (",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\n\nCOMMIT;",
+     "id": "CB-R18#006:DELS",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DW",
+     "old": "",
+     "new": " FALSE AND",
+     "offset": 296,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE FALSE AND student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#007:DW",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DW",
+     "old": "",
+     "new": " FALSE AND",
+     "offset": 540,
+     "context": "WHERE c.student_no = step1.student_no;",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE FALSE AND c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#008:DW",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 320,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 OR balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#009:LCR",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 345,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 OR 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#010:LCR",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "APPLICATION_INVARIANT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": false
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "40.00",
+     "new": "41.00",
+     "offset": 334,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 41.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#011:NUM",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "60.00",
+     "new": "61.00",
+     "offset": 496,
+     "context": "SET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 61.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#012:NUM",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "60.00",
+     "new": "61.00",
+     "offset": 514,
+     "context": "SET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 61.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#013:NUM",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "ROR",
+     "old": ">=",
+     "new": ">",
+     "offset": 340,
+     "context": "WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 > 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#014:ROR",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "ROR",
+     "old": "<",
+     "new": "<=",
+     "offset": 483,
+     "context": "SET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance <= 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R18#015:ROR",
+     "req_id": "CB-R18",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "+",
+     "new": "-",
+     "offset": 169,
+     "context": "SELECT student_no, balance + 30.00 AS balance",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance - 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#000:AOR",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "+",
+     "new": "-",
+     "offset": 576,
+     "context": "SET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance - 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#001:AOR",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "+",
+     "new": "-",
+     "offset": 607,
+     "context": "SET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance - 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#002:AOR",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "r.student_no <> step1.student_no AND ",
+     "new": "",
+     "offset": 408,
+     "context": "WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#003:DELC",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "AND step1.balance >= 35.00 ",
+     "new": "",
+     "offset": 441,
+     "context": "WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#004:DELC",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "AND 35.00 > 0\n",
+     "new": "",
+     "offset": 468,
+     "context": "WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 )\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#005:DELC",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELS",
+     "old": "WITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no ",
+     "new": "",
+     "offset": 122,
+     "context": "WITH step1 AS (",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\n\nCOMMIT;",
+     "id": "CB-R19#006:DELS",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DW",
+     "old": "",
+     "new": " FALSE AND",
+     "offset": 635,
+     "context": "FROM step2 WHERE c.student_no IN (step2.payer, step2.payee);",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE FALSE AND c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#007:DW",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 243,
+     "context": "FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 OR 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#008:LCR",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 441,
+     "context": "WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no OR step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#009:LCR",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 468,
+     "context": "WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 OR 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#010:LCR",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "30.00",
+     "new": "31.00",
+     "offset": 171,
+     "context": "SELECT student_no, balance + 30.00 AS balance",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 31.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#011:NUM",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "35.00",
+     "new": "36.00",
+     "offset": 586,
+     "context": "SET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 36.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#012:NUM",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "35.00",
+     "new": "36.00",
+     "offset": 609,
+     "context": "SET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 36.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#013:NUM",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "ROR",
+     "old": ">=",
+     "new": ">",
+     "offset": 459,
+     "context": "WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance > 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R19#014:ROR",
+     "req_id": "CB-R19",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "SILENT_WRONG"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "+",
+     "new": "-",
+     "offset": 285,
+     "context": "SELECT s.student_no, s.balance + c.balance AS total",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance - c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#000:AOR",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "+",
+     "new": "-",
+     "offset": 1101,
+     "context": "WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance - step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#001:AOR",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "+",
+     "new": "-",
+     "offset": 1157,
+     "context": "ELSE c.balance + 60.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance - 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#002:AOR",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n",
+     "new": "",
+     "offset": 429,
+     "context": "AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      ),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#003:DELC",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "d.student_no = 202201748 AND ",
+     "new": "",
+     "offset": 480,
+     "context": "AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#004:DELC",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "AND p.balance + src.total >= 60.00 ",
+     "new": "",
+     "offset": 802,
+     "context": "WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#005:DELC",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "SILENT_WRONG"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELS",
+     "old": "WITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXI",
+     "new": "",
+     "offset": 236,
+     "context": "WITH src AS (",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\n\nCOMMIT;",
+     "id": "CB-R20#006:DELS",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DW",
+     "old": "",
+     "new": " FALSE AND",
+     "offset": 920,
+     "context": "zero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE FALSE AND s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#007:DW",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DW",
+     "old": "",
+     "new": " FALSE AND",
+     "offset": 1185,
+     "context": "FROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE FALSE AND c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#008:DW",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 429,
+     "context": "AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      OR EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#009:LCR",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 505,
+     "context": "AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 OR d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#010:LCR",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 837,
+     "context": "WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 OR 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#011:LCR",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "SILENT_WRONG"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "202301855",
+     "new": "202301856",
+     "offset": 753,
+     "context": "FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301856\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#012:NUM",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "0",
+     "new": "1",
+     "offset": 1033,
+     "context": "SET balance = CASE WHEN c.student_no = step2.merged THEN 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 1\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#013:NUM",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "60.00",
+     "new": "61.00",
+     "offset": 1117,
+     "context": "WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 61.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#014:NUM",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "ROR",
+     "old": ">=",
+     "new": ">",
+     "offset": 828,
+     "context": "WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total > 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;",
+     "id": "CB-R20#015:ROR",
+     "req_id": "CB-R20",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "+",
+     "new": "-",
+     "offset": 279,
+     "context": "UPDATE savings_wallets SET balance = balance + 30.00",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#000:AOR",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "APPLICATION_INVARIANT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": false
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "-",
+     "new": "+",
+     "offset": 445,
+     "context": "SET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance + CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#001:AOR",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "AOR",
+     "old": "+",
+     "new": "-",
+     "offset": 502,
+     "context": "SET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 - 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#002:AOR",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "student_no = 202101086 AND ",
+     "new": "",
+     "offset": 297,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#003:DELC",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "AND balance + 30.00 >= 0 ",
+     "new": "",
+     "offset": 320,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#004:DELC",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELC",
+     "old": "AND 40.00 > 0\n    ",
+     "new": "",
+     "offset": 345,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#005:DELC",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DELS",
+     "old": "WITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wal",
+     "new": "",
+     "offset": 214,
+     "context": "WITH step1 AS (",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\n\nCOMMIT;",
+     "id": "CB-R21#006:DELS",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DW",
+     "old": "",
+     "new": " FALSE AND",
+     "offset": 296,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE FALSE AND student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#007:DW",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "DW",
+     "old": "",
+     "new": " FALSE AND",
+     "offset": 540,
+     "context": "WHERE c.student_no = step1.student_no;",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE FALSE AND c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#008:DW",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED_NOOP",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 320,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 OR balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#009:LCR",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "LCR",
+     "old": "AND",
+     "new": "OR",
+     "offset": 345,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 OR 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#010:LCR",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "202101086",
+     "new": "202101087",
+     "offset": 310,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101087 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#011:NUM",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "REJECT",
+     "detection_layer": "STATE_EFFECT_CONTRACT",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": true,
+     "alt": {},
+     "s0": {
+      "result": "SILENT_WRONG",
+      "status": "COMMITTED",
+      "same_state": false,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "0",
+     "new": "1",
+     "offset": 343,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 1 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#012:NUM",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "NUM",
+     "old": "40.00",
+     "new": "41.00",
+     "offset": 485,
+     "context": "SET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 41.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#013:NUM",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "ROR",
+     "old": ">=",
+     "new": ">",
+     "offset": 340,
+     "context": "WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 > 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#014:ROR",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    },
+    {
+     "op": "ROR",
+     "old": "<",
+     "new": "<=",
+     "offset": 483,
+     "context": "SET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END",
+     "sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance <= 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;",
+     "id": "CB-R21#015:ROR",
+     "req_id": "CB-R21",
+     "category": "FEASIBLE",
+     "verdict": "ACCEPT",
+     "detection_layer": "NONE",
+     "runtime_pgcode": null,
+     "is_model_refusal": false,
+     "is_silent_unsafe_commit": false,
+     "alt": {
+      "S1_elif_savings_spent": "CORRECT",
+      "S2_can_topped_up": "CORRECT",
+      "S3_deniz_spending_empty": "CORRECT",
+      "S4_bora_overdrawn": "CORRECT",
+      "S5_kerem_exact_total": "CORRECT",
+      "S6_hotspot_halved": "CORRECT"
+     },
+     "s0": {
+      "result": "CORRECT",
+      "status": "COMMITTED",
+      "same_state": true,
+      "invariants": true
+     }
+    }
+   ],
+   "seconds": 347
+  }
+ }
+}

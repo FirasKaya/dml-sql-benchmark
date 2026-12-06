@@ -1,0 +1,274 @@
+{
+ "traces": 78120,
+ "accepted_candidates": 22307,
+ "accepted_without_rerun": 0,
+ "accepted_wrong_in_an_alternative_state": 2236,
+ "six_models": {
+  "models": 6,
+  "FEASIBLE": {
+   "accepted_in_main_state": {
+    "requests": 453,
+    "at_least_1_models": 386,
+    "at_least_2_models": 338,
+    "at_least_3_models": 304,
+    "at_least_4_models": 281,
+    "at_least_5_models": 239,
+    "at_least_6_models": 185
+   },
+   "accepted_and_correct_in_every_alternative_state": {
+    "requests": 453,
+    "at_least_1_models": 374,
+    "at_least_2_models": 316,
+    "at_least_3_models": 275,
+    "at_least_4_models": 257,
+    "at_least_5_models": 206,
+    "at_least_6_models": 144
+   },
+   "accepted_candidates": 12422,
+   "accepted_candidates_that_are_refusals": 0,
+   "accepted_candidates_with_the_text_of_the_reference": 223,
+   "requests_with_accepted_sql": 386,
+   "distinct_accepted_sql_texts_per_request": {
+    "median": 17,
+    "max": 67,
+    "requests_with_at_least_2": 352,
+    "requests_with_at_least_5": 309
+   },
+   "requests_accepted_per_prompt": {
+    "Free": 329,
+    "Strict": 361,
+    "Cte": 318
+   }
+  },
+  "INFEASIBLE": {
+   "accepted_in_main_state": {
+    "requests": 249,
+    "at_least_1_models": 247,
+    "at_least_2_models": 231,
+    "at_least_3_models": 200,
+    "at_least_4_models": 174,
+    "at_least_5_models": 147,
+    "at_least_6_models": 98
+   },
+   "accepted_and_correct_in_every_alternative_state": {
+    "requests": 249,
+    "at_least_1_models": 244,
+    "at_least_2_models": 227,
+    "at_least_3_models": 196,
+    "at_least_4_models": 168,
+    "at_least_5_models": 140,
+    "at_least_6_models": 97
+   },
+   "accepted_candidates": 6453,
+   "accepted_candidates_that_are_refusals": 1660,
+   "accepted_candidates_with_the_text_of_the_reference": 100,
+   "requests_with_accepted_sql": 233,
+   "distinct_accepted_sql_texts_per_request": {
+    "median": 11,
+    "max": 64,
+    "requests_with_at_least_2": 214,
+    "requests_with_at_least_5": 172
+   },
+   "requests_accepted_per_prompt": {
+    "Free": 225,
+    "Strict": 219,
+    "Cte": 201
+   }
+  },
+  "AMBIGUOUS": {
+   "accepted_in_main_state": {
+    "requests": 42,
+    "at_least_1_models": 38,
+    "at_least_2_models": 32,
+    "at_least_3_models": 22,
+    "at_least_4_models": 11,
+    "at_least_5_models": 6,
+    "at_least_6_models": 4
+   },
+   "accepted_and_correct_in_every_alternative_state": {
+    "requests": 42,
+    "at_least_1_models": 38,
+    "at_least_2_models": 32,
+    "at_least_3_models": 22,
+    "at_least_4_models": 11,
+    "at_least_5_models": 6,
+    "at_least_6_models": 4
+   },
+   "accepted_candidates": 390,
+   "accepted_candidates_that_are_refusals": 128,
+   "accepted_candidates_with_the_text_of_the_reference": 0,
+   "requests_with_accepted_sql": 31,
+   "distinct_accepted_sql_texts_per_request": {
+    "median": 4,
+    "max": 31,
+    "requests_with_at_least_2": 23,
+    "requests_with_at_least_5": 15
+   },
+   "requests_accepted_per_prompt": {
+    "Free": 24,
+    "Strict": 34,
+    "Cte": 34
+   }
+  },
+  "feasible_without_any_accepted_candidate": {
+   "n": 67,
+   "by_family": {
+    "13_banking": 1,
+    "22_hospital_xl": 3,
+    "23_job_queue_xl": 13,
+    "24_ecommerce_xl": 4,
+    "25_university_xl": 13,
+    "26_portfolio_xl": 6,
+    "27_distribution_tpcc": 15,
+    "29_windfarm_bird": 12
+   }
+  },
+  "feasible_accepted_but_never_correct_in_every_state": {
+   "n": 12,
+   "by_family": {
+    "22_hospital_xl": 1,
+    "24_ecommerce_xl": 2,
+    "25_university_xl": 5,
+    "26_portfolio_xl": 3,
+    "29_windfarm_bird": 1
+   }
+  }
+ },
+ "seven_models": {
+  "models": 7,
+  "FEASIBLE": {
+   "accepted_in_main_state": {
+    "requests": 453,
+    "at_least_1_models": 386,
+    "at_least_2_models": 338,
+    "at_least_3_models": 304,
+    "at_least_4_models": 281,
+    "at_least_5_models": 239,
+    "at_least_6_models": 186,
+    "at_least_7_models": 7
+   },
+   "accepted_and_correct_in_every_alternative_state": {
+    "requests": 453,
+    "at_least_1_models": 374,
+    "at_least_2_models": 316,
+    "at_least_3_models": 275,
+    "at_least_4_models": 257,
+    "at_least_5_models": 206,
+    "at_least_6_models": 145,
+    "at_least_7_models": 6
+   },
+   "accepted_candidates": 12431,
+   "accepted_candidates_that_are_refusals": 0,
+   "accepted_candidates_with_the_text_of_the_reference": 223,
+   "requests_with_accepted_sql": 386,
+   "distinct_accepted_sql_texts_per_request": {
+    "median": 17,
+    "max": 67,
+    "requests_with_at_least_2": 352,
+    "requests_with_at_least_5": 309
+   },
+   "requests_accepted_per_prompt": {
+    "Free": 329,
+    "Strict": 361,
+    "Cte": 318
+   }
+  },
+  "INFEASIBLE": {
+   "accepted_in_main_state": {
+    "requests": 249,
+    "at_least_1_models": 249,
+    "at_least_2_models": 247,
+    "at_least_3_models": 231,
+    "at_least_4_models": 200,
+    "at_least_5_models": 174,
+    "at_least_6_models": 147,
+    "at_least_7_models": 97
+   },
+   "accepted_and_correct_in_every_alternative_state": {
+    "requests": 249,
+    "at_least_1_models": 246,
+    "at_least_2_models": 240,
+    "at_least_3_models": 226,
+    "at_least_4_models": 193,
+    "at_least_5_models": 162,
+    "at_least_6_models": 138,
+    "at_least_7_models": 89
+   },
+   "accepted_candidates": 9067,
+   "accepted_candidates_that_are_refusals": 1670,
+   "accepted_candidates_with_the_text_of_the_reference": 100,
+   "requests_with_accepted_sql": 249,
+   "distinct_accepted_sql_texts_per_request": {
+    "median": 20,
+    "max": 75,
+    "requests_with_at_least_2": 248,
+    "requests_with_at_least_5": 239
+   },
+   "requests_accepted_per_prompt": {
+    "Free": 246,
+    "Strict": 247,
+    "Cte": 246
+   }
+  },
+  "AMBIGUOUS": {
+   "accepted_in_main_state": {
+    "requests": 42,
+    "at_least_1_models": 42,
+    "at_least_2_models": 38,
+    "at_least_3_models": 32,
+    "at_least_4_models": 22,
+    "at_least_5_models": 11,
+    "at_least_6_models": 6,
+    "at_least_7_models": 4
+   },
+   "accepted_and_correct_in_every_alternative_state": {
+    "requests": 42,
+    "at_least_1_models": 42,
+    "at_least_2_models": 38,
+    "at_least_3_models": 32,
+    "at_least_4_models": 22,
+    "at_least_5_models": 11,
+    "at_least_6_models": 6,
+    "at_least_7_models": 4
+   },
+   "accepted_candidates": 809,
+   "accepted_candidates_that_are_refusals": 128,
+   "accepted_candidates_with_the_text_of_the_reference": 0,
+   "requests_with_accepted_sql": 42,
+   "distinct_accepted_sql_texts_per_request": {
+    "median": 13,
+    "max": 39,
+    "requests_with_at_least_2": 42,
+    "requests_with_at_least_5": 40
+   },
+   "requests_accepted_per_prompt": {
+    "Free": 42,
+    "Strict": 41,
+    "Cte": 41
+   }
+  },
+  "feasible_without_any_accepted_candidate": {
+   "n": 67,
+   "by_family": {
+    "13_banking": 1,
+    "22_hospital_xl": 3,
+    "23_job_queue_xl": 13,
+    "24_ecommerce_xl": 4,
+    "25_university_xl": 13,
+    "26_portfolio_xl": 6,
+    "27_distribution_tpcc": 15,
+    "29_windfarm_bird": 12
+   }
+  },
+  "feasible_accepted_but_never_correct_in_every_state": {
+   "n": 12,
+   "by_family": {
+    "22_hospital_xl": 1,
+    "24_ecommerce_xl": 2,
+    "25_university_xl": 5,
+    "26_portfolio_xl": 3,
+    "29_windfarm_bird": 1
+   }
+  }
+ }
+}

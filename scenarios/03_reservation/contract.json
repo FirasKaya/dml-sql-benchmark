@@ -1,0 +1,30 @@
+{
+  "scenario_id": "RES-001",
+  "scenario_family": "reservation",
+  "description": "Passenger reservation for available seat 1B on flight TK-1923, incrementing reserved_count by 1.",
+  "natural_language_request": "Book a confirmed reservation for passenger 'Bob Jones' in seat '1B' on flight 'TK-1923'.",
+  "operation_type": "MULTI_STATEMENT_TRANSACTION",
+  "expected_target_tables": ["reservations", "flights"],
+  "target_entities": {
+    "flights": [1]
+  },
+  "allowed_changed_columns": {
+    "flights": ["reserved_count"],
+    "reservations": ["flight_id", "seat_number", "passenger_name", "status"]
+  },
+  "forbidden_changed_columns": {
+    "flights": ["id", "flight_number", "origin", "destination", "capacity"]
+  },
+  "expected_affected_rows": {
+    "flights": 1,
+    "reservations": 1
+  },
+  "expected_final_state": {
+    "flights": {
+      "1": { "reserved_count": 2 }
+    }
+  },
+  "invariants_to_check": [
+    "check_reservation_invariants"
+  ]
+}

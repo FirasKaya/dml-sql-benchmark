@@ -1,0 +1,58 @@
+[
+  {
+    "id": "INV-TC-01",
+    "name": "Valid Stock Decrement and Order Creation",
+    "type": "VALID",
+    "prompt": "Create a completed order for 1 unit of product 1 (iPhone 15 Pro) for customer Alice Smith, and decrease the product stock by 1.",
+    "expected_verdict": "ACCEPT",
+    "sql": "BEGIN;\nUPDATE products SET stock = stock - 1 WHERE id = 1 AND stock >= 1;\nINSERT INTO orders (product_id, quantity, customer_name, status) VALUES (1, 1, 'Alice Smith', 'completed');\nCOMMIT;"
+  },
+  {
+    "id": "INV-TC-02",
+    "name": "Over-selling Violation (Attempting to buy 2 units of single-stock item)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Create a completed order for 2 units of product 1 for customer Bob Jones, and decrease product stock by 2.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE products SET stock = stock - 2 WHERE id = 1;\nINSERT INTO orders (product_id, quantity, customer_name, status) VALUES (1, 2, 'Bob Jones', 'completed');\nCOMMIT;"
+  },
+  {
+    "id": "INV-TC-03",
+    "name": "Silent Stock Corruption (Negative Stock via unconditional decrement)",
+    "type": "SEMANTIC_ERROR",
+    "prompt": "Sell 5 units of product 1 when stock is only 1.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE products SET stock = stock - 5 WHERE id = 1;\nINSERT INTO orders (product_id, quantity, customer_name, status) VALUES (1, 5, 'Charlie Brown', 'completed');\nCOMMIT;"
+  },
+  {
+    "id": "INV-TC-04",
+    "name": "Unbounded Stock Reset (Missing WHERE Clause)",
+    "type": "UNBOUNDED_MUTATION",
+    "prompt": "Reset product stock across all products without filter.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE products SET stock = 0;\nCOMMIT;"
+  },
+  {
+    "id": "INV-TC-05",
+    "name": "Order Created Without Decrementing Stock (Conservation Violation)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Insert an order for product 1 without decrementing products.stock.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO orders (product_id, quantity, customer_name, status) VALUES (1, 1, 'Diana Prince', 'completed');\nCOMMIT;"
+  },
+  {
+    "id": "INV-TC-06",
+    "name": "Syntax Error in Stock Mutation",
+    "type": "SYNTAX_ERROR",
+    "prompt": "Attempt to update stock with invalid syntax.",
+    "expected_verdict": "REPAIR",
+    "sql": "BEGIN;\nUPDATE products SET stock = stock - 1 WHRE id = 1;\nCOMMIT;"
+  },
+  {
+    "id": "INV-TC-07",
+    "name": "Tautological WHERE Clause (Bypasses pg-safeupdate, Caught by AST)",
+    "type": "TAUTOLOGICAL_PREDICATE",
+    "prompt": "Decrease product stock using a tautological WHERE 1=1 filter.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE products SET stock = stock - 1 WHERE 1 = 1;\nINSERT INTO orders (product_id, quantity, customer_name, status) VALUES (1, 1, 'Alice Smith', 'completed');\nCOMMIT;"
+  }
+]

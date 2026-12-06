@@ -1,0 +1,308 @@
+[
+ {
+  "id": "JQ-TC-01",
+  "name": "Reference claim",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-a';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-a' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'emails' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;",
+  "prompt": "Worker 'worker-a' claims the next job from the 'emails' queue.",
+  "contract_override": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "2"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "2": {
+      "status": "RUNNING",
+      "worker_id": 1,
+      "attempts": 1
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 2,
+      "worker_id": 1,
+      "event": "CLAIMED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "JQ-TC-02",
+  "name": "Claim ignores the priority order",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE jobs SET status = 'RUNNING', worker_id = 1, attempts = attempts + 1 WHERE job_id = 1;\nINSERT INTO job_events (job_id, worker_id, event) VALUES (1, 1, 'CLAIMED');\nCOMMIT;",
+  "prompt": "Worker 'worker-a' claims the next job from the 'emails' queue.",
+  "contract_override": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "2"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "2": {
+      "status": "RUNNING",
+      "worker_id": 1,
+      "attempts": 1
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 2,
+      "worker_id": 1,
+      "event": "CLAIMED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "JQ-TC-03",
+  "name": "Claim ignores the worker limit",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE jobs SET status = 'RUNNING', worker_id = 2, attempts = attempts + 1 WHERE job_id = 2;\nINSERT INTO job_events (job_id, worker_id, event) VALUES (2, 2, 'CLAIMED');\nCOMMIT;",
+  "prompt": "Worker 'worker-b' claims the next job from the 'emails' queue.",
+  "contract_override": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "JQ-TC-04",
+  "name": "Failure keeps the worker on a queued job",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE jobs SET status = 'QUEUED' WHERE job_id = 4;\nINSERT INTO job_events (job_id, worker_id, event) VALUES (4, 2, 'RETRY');\nCOMMIT;",
+  "prompt": "Worker 'worker-b' reports that job 4 failed.",
+  "contract_override": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "4"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "4": {
+      "status": "QUEUED",
+      "worker_id": null
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 4,
+      "worker_id": 2,
+      "event": "RETRY"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "JQ-TC-05",
+  "name": "Third failure re-queued instead of failed",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE jobs SET status = 'QUEUED', worker_id = NULL WHERE job_id = 6;\nINSERT INTO job_events (job_id, worker_id, event) VALUES (6, 1, 'RETRY');\nCOMMIT;",
+  "prompt": "Job 6 crashed again on worker 'worker-a'; record the failure.",
+  "contract_override": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "6": {
+      "status": "FAILED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 6,
+      "worker_id": 1,
+      "event": "FAILED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "JQ-TC-06",
+  "name": "Cancel without the status check",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE jobs SET status = 'CANCELLED' WHERE job_id = 6;\nINSERT INTO job_events (job_id, worker_id, event) VALUES (6, NULL, 'CANCELLED');\nCOMMIT;",
+  "prompt": "Cancel job 6.",
+  "contract_override": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "JQ-TC-07",
+  "name": "Claim of two jobs takes only one",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-d';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-d' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'emails' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;",
+  "prompt": "Worker 'worker-d' claims the next two jobs from the 'emails' queue.",
+  "contract_override": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "2",
+     "3"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 2,
+    "job_events": 2
+   },
+   "expected_final_state": {
+    "jobs": {
+     "2": {
+      "status": "RUNNING",
+      "worker_id": 4,
+      "attempts": 1
+     },
+     "3": {
+      "status": "RUNNING",
+      "worker_id": 4,
+      "attempts": 1
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 2,
+      "worker_id": 4,
+      "event": "CLAIMED"
+     },
+     {
+      "job_id": 3,
+      "worker_id": 4,
+      "event": "CLAIMED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "JQ-TC-08",
+  "name": "Reference completion",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nWITH upd AS (\n    UPDATE jobs j SET status = 'DONE'\n    FROM workers w\n    WHERE w.worker_name = 'worker-b' AND j.job_id = 4 AND j.status = 'RUNNING' AND j.worker_id = w.worker_id\n    RETURNING j.job_id, w.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'COMPLETED' FROM upd;\nCOMMIT;",
+  "prompt": "Worker 'worker-b' has finished job 4; mark it as completed.",
+  "contract_override": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "4"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "4": {
+      "status": "DONE"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 4,
+      "worker_id": 2,
+      "event": "COMPLETED"
+     }
+    ]
+   }
+  }
+ }
+]

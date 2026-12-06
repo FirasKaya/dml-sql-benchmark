@@ -1,0 +1,18 @@
+{
+ "id": "OF-018",
+ "name": "18_order_fulfillment",
+ "title": "Scenario 18: Order Fulfillment",
+ "catalog_family": "A04",
+ "opt_in": true,
+ "patterns": [
+  "K08",
+  "K09",
+  "K01",
+  "K03",
+  "K07",
+  "K12"
+ ],
+ "sources": [
+  "04_order_status (own) and TPC-C Rev. 5.11 Clause 2.7 (process the oldest pending order)"
+ ]
+}

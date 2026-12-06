@@ -1,0 +1,278 @@
+[
+ {
+  "id": "OF-TC-01",
+  "name": "Reference payment",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nSELECT order_no FROM orders WHERE order_no = 'O-3' FOR UPDATE;\nSELECT sku FROM inventory WHERE sku IN (SELECT sku FROM order_items WHERE order_no = 'O-3') ORDER BY sku FOR UPDATE;\nWITH ok AS (\n    SELECT o.order_no FROM orders o\n    WHERE o.order_no = 'O-3' AND o.status = 'PENDING'\n      AND NOT EXISTS (SELECT 1 FROM order_items oi JOIN inventory i ON i.sku = oi.sku\n                      WHERE oi.order_no = o.order_no AND i.on_hand - i.reserved < oi.qty)\n),\nres AS (\n    UPDATE inventory i SET reserved = i.reserved + oi.qty\n    FROM order_items oi, ok\n    WHERE oi.order_no = ok.order_no AND i.sku = oi.sku\n    RETURNING i.sku\n),\nupd AS (\n    UPDATE orders o SET status = 'PAID',\n        paid_seq = (SELECT COALESCE(max(paid_seq), 0) + 1 FROM orders)\n    FROM ok WHERE o.order_no = ok.order_no\n    RETURNING o.order_no\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PENDING', 'PAID' FROM upd;\nCOMMIT;",
+  "prompt": "Carol has paid order O-3.",
+  "contract_override": {
+   "expected_target_tables": [
+    "inventory",
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [
+     "DESK"
+    ],
+    "orders": [
+     "O-3"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 1,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "inventory": {
+     "DESK": {
+      "reserved": 1
+     }
+    },
+    "orders": {
+     "O-3": {
+      "status": "PAID",
+      "paid_seq": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-3",
+      "old_status": "PENDING",
+      "new_status": "PAID"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OF-TC-02",
+  "name": "Payment without reserving the items",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE orders SET status = 'PAID', paid_seq = 4 WHERE order_no = 'O-3';\nINSERT INTO status_history (order_no, old_status, new_status) VALUES ('O-3', 'PENDING', 'PAID');\nCOMMIT;",
+  "prompt": "Carol has paid order O-3.",
+  "contract_override": {
+   "expected_target_tables": [
+    "inventory",
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [
+     "DESK"
+    ],
+    "orders": [
+     "O-3"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 1,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "inventory": {
+     "DESK": {
+      "reserved": 1
+     }
+    },
+    "orders": {
+     "O-3": {
+      "status": "PAID",
+      "paid_seq": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-3",
+      "old_status": "PENDING",
+      "new_status": "PAID"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OF-TC-03",
+  "name": "Packs the order paid last",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH nxt AS (\n    SELECT order_no FROM orders WHERE status = 'PAID' ORDER BY paid_seq DESC LIMIT 1 FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE orders o SET status = 'PACKED' FROM nxt WHERE o.order_no = nxt.order_no AND o.status = 'PAID'\n    RETURNING o.order_no\n)\nINSERT INTO status_history (order_no, old_status, new_status) SELECT order_no, 'PAID', 'PACKED' FROM upd;\nCOMMIT;",
+  "prompt": "Pack the next paid order, i.e. the one that was paid first.",
+  "contract_override": {
+   "expected_target_tables": [
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "orders": [
+     "O-1"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "orders": {
+     "O-1": {
+      "status": "PACKED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-1",
+      "old_status": "PAID",
+      "new_status": "PACKED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OF-TC-04",
+  "name": "Ships an order that is not packed",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE orders SET status = 'SHIPPED', tracking_no = 'TRK-502' WHERE order_no = 'O-2';\nINSERT INTO status_history (order_no, old_status, new_status) VALUES ('O-2', 'PAID', 'SHIPPED');\nCOMMIT;",
+  "prompt": "Ship order O-2 with tracking number TRK-502.",
+  "contract_override": {
+   "expected_target_tables": [
+    "orders",
+    "inventory",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [],
+    "orders": []
+   },
+   "expected_affected_rows": {
+    "inventory": 0,
+    "orders": 0,
+    "order_items": 0,
+    "status_history": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "OF-TC-05",
+  "name": "Cancel keeps the reservation",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE orders SET status = 'CANCELLED' WHERE order_no = 'O-2';\nINSERT INTO status_history (order_no, old_status, new_status) VALUES ('O-2', 'PAID', 'CANCELLED');\nCOMMIT;",
+  "prompt": "Bob changed his mind: cancel order O-2.",
+  "contract_override": {
+   "expected_target_tables": [
+    "inventory",
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [
+     "BOOK",
+     "LAMP"
+    ],
+    "orders": [
+     "O-2"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 2,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "inventory": {
+     "BOOK": {
+      "reserved": 2
+     },
+     "LAMP": {
+      "reserved": 1
+     }
+    },
+    "orders": {
+     "O-2": {
+      "status": "CANCELLED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-2",
+      "old_status": "PAID",
+      "new_status": "CANCELLED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "OF-TC-06",
+  "name": "Shipping without the history row",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE orders SET status = 'SHIPPED', tracking_no = 'TRK-501' WHERE order_no = 'O-5';\nUPDATE inventory SET on_hand = on_hand - 1, reserved = reserved - 1 WHERE sku = 'LAMP';\nCOMMIT;",
+  "prompt": "Ship order O-5 with tracking number TRK-501.",
+  "contract_override": {
+   "expected_target_tables": [
+    "inventory",
+    "orders",
+    "status_history"
+   ],
+   "target_entities": {
+    "inventory": [
+     "LAMP"
+    ],
+    "orders": [
+     "O-5"
+    ]
+   },
+   "expected_affected_rows": {
+    "inventory": 1,
+    "orders": 1,
+    "order_items": 0,
+    "status_history": 1
+   },
+   "expected_final_state": {
+    "inventory": {
+     "LAMP": {
+      "on_hand": 2,
+      "reserved": 1
+     }
+    },
+    "orders": {
+     "O-5": {
+      "status": "SHIPPED",
+      "tracking_no": "TRK-501"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "status_history": [
+     {
+      "order_no": "O-5",
+      "old_status": "PACKED",
+      "new_status": "SHIPPED"
+     }
+    ]
+   }
+  }
+ }
+]

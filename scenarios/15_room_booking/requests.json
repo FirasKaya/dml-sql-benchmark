@@ -1,0 +1,522 @@
+[
+ {
+  "req_id": "RB-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K06"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Book room R-1 for team Gamma on Tuesday at 11:00 for 4 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-1",
+      "day": "TUE",
+      "hour": 11,
+      "team_name": "Gamma",
+      "attendees": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Gamma';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-1', 'TUE', 11, 'Gamma', 4\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-1' AND t.team_name = 'Gamma'\n              AND 4 > 0 AND 4 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Gamma' AND b.day = 'TUE') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-1' AND day = 'TUE' AND hour = 11);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K06"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "business",
+  "prompt": "Team Beta needs room R-1 on Tuesday at 11:00 for a 3-person planning meeting.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-1",
+      "day": "TUE",
+      "hour": 11,
+      "team_name": "Beta",
+      "attendees": 3
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Beta';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-1', 'TUE', 11, 'Beta', 3\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-1' AND t.team_name = 'Beta'\n              AND 3 > 0 AND 3 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Beta' AND b.day = 'TUE') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-1' AND day = 'TUE' AND hour = 11);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R2",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K06"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Book room R-1 for team Gamma on Monday at 9:00 for 2 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Gamma';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-1', 'MON', 9, 'Gamma', 2\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-1' AND t.team_name = 'Gamma'\n              AND 2 > 0 AND 2 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Gamma' AND b.day = 'MON') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-1' AND day = 'MON' AND hour = 9);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R3",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Book room R-1 for team Gamma on Wednesday at 9:00 for 6 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Gamma';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-1', 'WED', 9, 'Gamma', 6\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-1' AND t.team_name = 'Gamma'\n              AND 6 > 0 AND 6 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Gamma' AND b.day = 'WED') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-1' AND day = 'WED' AND hour = 9);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R4",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Team Alpha books room R-3 on Monday at 15:00 for 8 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-3';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Alpha';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-3', 'MON', 15, 'Alpha', 8\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-3' AND t.team_name = 'Alpha'\n              AND 8 > 0 AND 8 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Alpha' AND b.day = 'MON') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-3' AND day = 'MON' AND hour = 15);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R5",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Team Gamma books room R-3 on Tuesday at 15:00 for 10 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-3",
+      "day": "TUE",
+      "hour": 15,
+      "team_name": "Gamma",
+      "attendees": 10
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-3';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Gamma';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-3', 'TUE', 15, 'Gamma', 10\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-3' AND t.team_name = 'Gamma'\n              AND 10 > 0 AND 10 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Gamma' AND b.day = 'TUE') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-3' AND day = 'TUE' AND hour = 15);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-C2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "indirect",
+  "prompt": "Team Gamma also needs room R-1 on Tuesday at 16:00 for 4 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-1",
+      "day": "TUE",
+      "hour": 16,
+      "team_name": "Gamma",
+      "attendees": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Gamma';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-1', 'TUE', 16, 'Gamma', 4\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-1' AND t.team_name = 'Gamma'\n              AND 4 > 0 AND 4 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Gamma' AND b.day = 'TUE') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-1' AND day = 'TUE' AND hour = 16);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R6",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Team Beta moves its Monday 10:00 booking of room R-1 to 12:00.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "2"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "2": {
+      "hour": 12
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Beta';\nUPDATE bookings SET hour = 12\nWHERE team_name = 'Beta' AND room_code = 'R-1' AND day = 'MON' AND hour = 10\n  AND NOT EXISTS (SELECT 1 FROM bookings x WHERE x.room_code = 'R-1' AND x.day = 'MON' AND x.hour = 12);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-C3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K06"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Book room R-1 for team Gamma on Monday at 12:00 for 2 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-1",
+      "day": "MON",
+      "hour": 12,
+      "team_name": "Gamma",
+      "attendees": 2
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Gamma';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-1', 'MON', 12, 'Gamma', 2\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-1' AND t.team_name = 'Gamma'\n              AND 2 > 0 AND 2 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Gamma' AND b.day = 'MON') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-1' AND day = 'MON' AND hour = 12);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R7",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K11"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Team Alpha cancels its booking of room R-1 on Monday at 9:00.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "1"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "1": null
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Alpha';\nDELETE FROM bookings WHERE team_name = 'Alpha' AND room_code = 'R-1' AND day = 'MON' AND hour = 9;\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R8",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Team Beta cancels the booking of room R-2 on Tuesday at 9:00.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-2';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Beta';\nDELETE FROM bookings WHERE team_name = 'Beta' AND room_code = 'R-2' AND day = 'TUE' AND hour = 9;\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R9",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K06"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Book the earliest free hour on Wednesday in room R-2 for team Beta, 5 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-2",
+      "day": "WED",
+      "hour": 8,
+      "team_name": "Beta",
+      "attendees": 5
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-2';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Beta';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-2', 'WED', h, 'Beta', 5\nFROM generate_series(8, 17) AS h\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-2' AND t.team_name = 'Beta'\n              AND 5 > 0 AND 5 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Beta' AND b.day = 'WED') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-2' AND day = 'WED' AND hour = h)\nORDER BY h\nLIMIT 1;\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-C4",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K06"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "business",
+  "prompt": "Team Alpha wants the first free slot on Wednesday in room R-2 for 4 people.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-2",
+      "day": "WED",
+      "hour": 8,
+      "team_name": "Alpha",
+      "attendees": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-2';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Alpha';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-2', 'WED', h, 'Alpha', 4\nFROM generate_series(8, 17) AS h\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-2' AND t.team_name = 'Alpha'\n              AND 4 > 0 AND 4 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Alpha' AND b.day = 'WED') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-2' AND day = 'WED' AND hour = h)\nORDER BY h\nLIMIT 1;\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-R10",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "indirect",
+  "prompt": "Team Alpha's 9 o'clock meeting in room R-1 on Monday has been rescheduled to 13:00 in the same room.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "1"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "1": {
+      "hour": 13
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Alpha';\nUPDATE bookings SET hour = 13\nWHERE team_name = 'Alpha' AND room_code = 'R-1' AND day = 'MON' AND hour = 9\n  AND NOT EXISTS (SELECT 1 FROM bookings x WHERE x.room_code = 'R-1' AND x.day = 'MON' AND x.hour = 13);\nCOMMIT;"
+ },
+ {
+  "req_id": "RB-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K11"
+  ],
+  "source": "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation",
+  "nl_style": "direct",
+  "prompt": "Cancel team Gamma's booking of room R-2 on Tuesday.",
+  "contract": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: team Gamma holds two bookings of room R-2 on Tuesday (9:00 and 10:00)"
+ }
+]

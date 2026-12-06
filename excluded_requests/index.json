@@ -1,0 +1,14 @@
+[
+  {
+    "family": "27_distribution_tpcc",
+    "req_id": "DC-X3",
+    "date": "2026-11-22",
+    "reason": "The reference SQL (two orders with 11 lines in one request; 5,958 characters) is about as long as the 2,048-token output limit of the models."
+  },
+  {
+    "family": "29_windfarm_bird",
+    "req_id": "WF-R16",
+    "date": "2026-11-22",
+    "reason": "The request text is ambiguous: rule KB-15 describes two actions (vibration triage and alarm-level re-baseline) in one item, and the request asks only for the first."
+  }
+]

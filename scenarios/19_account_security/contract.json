@@ -1,0 +1,27 @@
+{
+ "scenario_id": "AS-019",
+ "scenario_family": "19_account_security",
+ "description": "Scenario 19: Account Security",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "users": [
+   "role",
+   "status",
+   "failed_logins"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "users": [
+   "username",
+   "kyc_tier"
+  ]
+ },
+ "invariants_to_check": [
+  "check_security_rules"
+ ]
+}

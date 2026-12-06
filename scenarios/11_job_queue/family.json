@@ -1,0 +1,17 @@
+{
+ "id": "JQ-011",
+ "name": "11_job_queue",
+ "title": "Scenario 11: Background Job Queue",
+ "catalog_family": "A13",
+ "opt_in": true,
+ "patterns": [
+  "K09",
+  "K08",
+  "K04",
+  "K07",
+  "K12"
+ ],
+ "sources": [
+  "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)"
+ ]
+}

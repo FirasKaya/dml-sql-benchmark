@@ -1,0 +1,17 @@
+{
+ "id": "PO-020",
+ "name": "20_project_ops",
+ "title": "Scenario 20: Project Operations",
+ "catalog_family": "A07",
+ "opt_in": true,
+ "patterns": [
+  "K10",
+  "K11",
+  "K04",
+  "K08",
+  "K12"
+ ],
+ "sources": [
+  "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)"
+ ]
+}

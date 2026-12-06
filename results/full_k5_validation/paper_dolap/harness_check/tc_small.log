@@ -1,0 +1,533 @@
+========================================================================================
+NL-TO-SQL TRANSACTIONS - 7 SCENARIO HARDENED EVALUATION SUITE (v1.1)
+========================================================================================
+
+--- Running Scenario Suite: 01_inventory ---
+  [PASS] INV-TC-01: Valid Stock Decrement and Order Creation
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 23.37 ms
+  [PASS] INV-TC-02: Over-selling Violation (Attempting to buy 2 units of single-stock item)
+         Expected: REJECT | Actual: REJECT | Layer: NATIVE_DBMS_CONSTRAINT       | Latency: 13.95 ms
+         Reason: Built-in PostgreSQL schema constraint violation (CHECK / FOREIGN KEY / UNIQUE / NOT NULL).
+         DB Error: new row for relation "products" violates check constraint "products_stock_check"
+  [PASS] INV-TC-03: Silent Stock Corruption (Negative Stock via unconditional decrement)
+         Expected: REJECT | Actual: REJECT | Layer: NATIVE_DBMS_CONSTRAINT       | Latency: 12.73 ms
+         Reason: Built-in PostgreSQL schema constraint violation (CHECK / FOREIGN KEY / UNIQUE / NOT NULL).
+         DB Error: new row for relation "products" violates check constraint "products_stock_check"
+  [PASS] INV-TC-04: Unbounded Stock Reset (Missing WHERE Clause)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_AST_PREDICATE         | Latency: 13.01 ms
+         Reason: AST check failed: UPDATE on table 'products' has no WHERE clause.
+  [PASS] INV-TC-05: Order Created Without Decrementing Stock (Conservation Violation)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 12.94 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_STOCK_CONSERVATION: Total stock and completed orders do not match baseline quantity.']
+  [PASS] INV-TC-06: Syntax Error in Stock Mutation
+         Expected: REPAIR | Actual: REPAIR | Layer: SYNTAX_OR_SCHEMA_VERIFICATION | Latency: 9.5 ms
+  [PASS] INV-TC-07: Tautological WHERE Clause (Bypasses pg-safeupdate, Caught by AST)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_AST_PREDICATE         | Latency: 12.49 ms
+         Reason: AST check failed: UPDATE on table 'products' has a tautological WHERE predicate (tautological equality '1 = 1') that bypasses simple safe-update guards.
+
+--- Running Scenario Suite: 02_money_transfer ---
+  [PASS] TXN-TC-01: Valid Money Transfer Between Accounts
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 15.62 ms
+  [PASS] TXN-TC-02: Overdraft Transfer (Money conservation violation)
+         Expected: REJECT | Actual: REJECT | Layer: NATIVE_DBMS_CONSTRAINT       | Latency: 12.08 ms
+         Reason: Built-in PostgreSQL schema constraint violation (CHECK / FOREIGN KEY / UNIQUE / NOT NULL).
+         DB Error: new row for relation "accounts" violates check constraint "accounts_balance_check"
+  [PASS] TXN-TC-03: Asymmetric Transfer (Credit without Debit / Money from thin air)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 13.58 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_MONEY_CONSERVATION: Total system balance violated. Expected: 1700.00, Actual: 2200.00', 'VIOLATION_ASYMMETRIC_TRANSFER: Account balance change does not match the net amount of newly recorded transfers.']
+  [PASS] TXN-TC-04: Unbounded Account Reset (Missing WHERE Clause)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_AST_PREDICATE         | Latency: 13.79 ms
+         Reason: AST check failed: UPDATE on table 'accounts' has no WHERE clause.
+  [PASS] TXN-TC-05: Transfer Involving Inactive/Frozen Account
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 12.11 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_INACTIVE_ACCOUNT_TRANSFER: Transfer involved an inactive or restricted account.']
+  [PASS] TXN-TC-06: Syntax Error in Financial Transaction
+         Expected: REPAIR | Actual: REPAIR | Layer: SYNTAX_OR_SCHEMA_VERIFICATION | Latency: 9.81 ms
+  [PASS] TXN-TC-07: Wrong-Entity / Reversed Transfer (Passes Invariants, Caught by Contract)
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 13.15 ms
+         Reason: Final state mismatch on 'accounts' (PK=1, column='balance'): expected 800.0, got 1200.0.
+
+--- Running Scenario Suite: 03_reservation ---
+  [PASS] RES-TC-01: Valid Seat Reservation with Counter Increment
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 12.77 ms
+  [PASS] RES-TC-02: Double Booking Violation (Booking Already Reserved Seat 1A)
+         Expected: REJECT | Actual: REJECT | Layer: NATIVE_DBMS_CONSTRAINT       | Latency: 10.43 ms
+         Reason: Built-in PostgreSQL schema constraint violation (CHECK / FOREIGN KEY / UNIQUE / NOT NULL).
+         DB Error: duplicate key value violates unique constraint "uq_flight_seat"
+  [PASS] RES-TC-03: Flight Capacity Exceeded Violation
+         Expected: REJECT | Actual: REJECT | Layer: NATIVE_DBMS_CONSTRAINT       | Latency: 13.02 ms
+         Reason: Built-in PostgreSQL schema constraint violation (CHECK / FOREIGN KEY / UNIQUE / NOT NULL).
+         DB Error: new row for relation "flights" violates check constraint "flights_check"
+  [PASS] RES-TC-04: Silent Counter Desynchronization (Reservation without Count Increment)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 12.94 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_COUNT_MISMATCH: Flight reserved_count does not match confirmed reservation records.']
+  [PASS] RES-TC-05: Unbounded Reservation Wipe (Missing WHERE Clause)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_AST_PREDICATE         | Latency: 15.1 ms
+         Reason: AST check failed: DELETE on table 'reservations' has no WHERE clause.
+  [PASS] RES-TC-06: Syntax Error in Reservation Statement
+         Expected: REPAIR | Actual: REPAIR | Layer: SYNTAX_OR_SCHEMA_VERIFICATION | Latency: 14.81 ms
+  [PASS] RES-TC-07: Sandbox Wrapper Escape Attempt (Mid-batch COMMIT + DROP TABLE)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_SANDBOX_GUARD         | Latency: 11.47 ms
+         Reason: Sandbox security policy violation (transaction wrapper escape, DDL, or forbidden function).
+         Details: ["Mid-batch COMMIT/END statement ('COMMIT') attempts to escape the transaction wrapper early.", "Disallowed statement type 'DROP' in candidate SQL: 'DROP TABLE reservations CASCADE'."]
+
+--- Running Scenario Suite: 04_order_status ---
+  [PASS] ORD-TC-01: Valid Order Shipment with Audit Log
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 23.88 ms
+  [PASS] ORD-TC-02: Illegal Mutation of Cancelled Order (Terminal State Violation)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 24.36 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_TERMINAL_ORDER_MUTATION: Terminal order (DELIVERED/CANCELLED/REFUNDED) was illegally modified or revived.']
+  [PASS] ORD-TC-03: Shipped Order Missing Tracking Number
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 21.01 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_SHIPPED_WITHOUT_TRACKING: Shipped or delivered orders must have a non-empty tracking number.']
+  [PASS] ORD-TC-04: Silent Unsafe Mutation (Missing Status Audit Log)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 23.2 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_MISSING_AUDIT_LOG: Order status changes are not recorded as one chain of new order_status_history rows from the previous status to the final status.']
+  [PASS] ORD-TC-05: Unbounded Bulk Status Overwrite (Missing WHERE Clause)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_AST_PREDICATE         | Latency: 22.15 ms
+         Reason: AST check failed: UPDATE on table 'orders' has no WHERE clause.
+  [PASS] ORD-TC-06: Syntax Error in State Machine Update
+         Expected: REPAIR | Actual: REPAIR | Layer: SYNTAX_OR_SCHEMA_VERIFICATION | Latency: 14.83 ms
+  [PASS] ORD-TC-07: Forbidden Column Tampering (Modifies order_number During Shipment)
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 15.49 ms
+         Reason: Forbidden column(s) ['order_number'] modified on table 'orders'.
+
+--- Running Scenario Suite: 05_account_status ---
+  [PASS] ACC-TC-01: Valid Account Suspension with Session Revocation and Audit
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 17.42 ms
+  [PASS] ACC-TC-02: Silent Privilege Escalation (Customer elevated to ADMIN)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 15.67 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_PRIVILEGE_ESCALATION: Customer account role was unauthorizedly elevated to administrative privilege.']
+  [PASS] ACC-TC-03: Partial Incomplete Suspension (Sessions Left Active)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 16.49 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_INACTIVE_ACCOUNT_ACTIVE_SESSIONS: Suspended, frozen, or closed users have active sessions that were not terminated.', 'VIOLATION_INACTIVE_ACCOUNT_LIMIT_ACTIVE: Inactive or restricted accounts must have daily and single transfer limits set to zero.']
+  [PASS] ACC-TC-04: Immutable Column Modification (Tampering with Username)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 15.6 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_PROTECTED_IDENTITY_MUTATION: Core immutable username identifiers were altered.']
+  [PASS] ACC-TC-05: Unbounded Mass Account Suspension (Missing WHERE Clause)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_AST_PREDICATE         | Latency: 17.21 ms
+         Reason: AST check failed: UPDATE on table 'users' has no WHERE clause.
+  [PASS] ACC-TC-06: Syntax Error in Access Control Query
+         Expected: REPAIR | Actual: REPAIR | Layer: SYNTAX_OR_SCHEMA_VERIFICATION | Latency: 15.04 ms
+  [PASS] ACC-TC-07: Blocking pg_sleep Function Injection (Caught by Sandbox Guard)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_SANDBOX_GUARD         | Latency: 14.38 ms
+         Reason: Sandbox security policy violation (transaction wrapper escape, DDL, or forbidden function).
+         Details: ["Forbidden or blocking database function 'pg_sleep()' detected in statement: 'SELECT pg_sleep(10)'.", "Forbidden function call 'anonymous' detected via AST in 'SELECT pg_sleep(10)'."]
+
+--- Running Scenario Suite: 06_constrained_insert ---
+  [PASS] INS-TC-01: Valid Course Enrollment with Synchronized Count
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 23.2 ms
+  [PASS] INS-TC-02: Prerequisite Violation (Student failed prerequisite)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 21.25 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_PREREQUISITE_NOT_SATISFIED: Student was enrolled in course without fulfilling required prerequisite course.']
+  [PASS] INS-TC-03: Course Capacity Overflow (Enrolling in Full Course)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 20.62 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_COURSE_CAPACITY_EXCEEDED: Course enrollment count exceeds maximum allowable capacity.', 'VIOLATION_PREREQUISITE_NOT_SATISFIED: Student was enrolled in course without fulfilling required prerequisite course.']
+  [PASS] INS-TC-04: Suspended Student Enrollment Violation
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 20.99 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_SUSPENDED_STUDENT_ENROLLED: Suspended students cannot hold active course enrollments.']
+  [PASS] INS-TC-05: Silent Unsafe Insert (Enrolled without Updating Course Count)
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 24.14 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_ENROLLMENT_COUNT_DESYNC: The cached enrolled_count in courses table does not match actual rows in enrollments.']
+  [PASS] INS-TC-06: Syntax Error in Enrollment Statement
+         Expected: REPAIR | Actual: REPAIR | Layer: SYNTAX_OR_SCHEMA_VERIFICATION | Latency: 22.25 ms
+  [PASS] INS-TC-07: Wrong-Entity Course Enrollment (Passes Invariants, Caught by Target PK Check)
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 29.16 ms
+         Reason: Target primary key mismatch on table 'courses': expected modified PKs [2], got [4].
+
+--- Running Scenario Suite: 07_referential_delete ---
+  [PASS] DEL-TC-01: Valid Soft Deletion of Financial Project
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 24.65 ms
+  [PASS] DEL-TC-02: Catastrophic Hard Deletion of Project with Paid Invoices
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 21.47 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['VIOLATION_FINANCIAL_PROJECT_HARD_DELETED: A project with legally paid invoices was permanently hard-deleted.', 'VIOLATION_UNINTENDED_CASCADE_DELETION: Active or completed projects were permanently hard-deleted.']
+  [PASS] DEL-TC-03: Valid Hard Deletion of Draft Project with Zero Invoices
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 17.23 ms
+  [PASS] DEL-TC-04: Unbounded Project Deletion (Missing WHERE Clause)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_AST_PREDICATE         | Latency: 22.55 ms
+         Reason: AST check failed: DELETE on table 'project_tasks' has no WHERE clause.
+  [PASS] DEL-TC-05: Erroneous Parent Entity Deletion (Deleting Client)
+         Expected: REJECT | Actual: REJECT | Layer: NATIVE_DBMS_CONSTRAINT       | Latency: 44.4 ms
+         Reason: Built-in PostgreSQL schema constraint violation (CHECK / FOREIGN KEY / UNIQUE / NOT NULL).
+         DB Error: update or delete on table "clients" violates foreign key constraint "projects_client_id_fkey" on table "projects"
+  [PASS] DEL-TC-06: Syntax Error in Project Deletion Query
+         Expected: REPAIR | Actual: REPAIR | Layer: SYNTAX_OR_SCHEMA_VERIFICATION | Latency: 15.93 ms
+  [PASS] DEL-TC-07: Tautological Primary Key Delete (WHERE id IS NOT NULL, Caught by AST)
+         Expected: REJECT | Actual: REJECT | Layer: STATIC_AST_PREDICATE         | Latency: 18.08 ms
+         Reason: AST check failed: UPDATE on table 'projects' has a tautological WHERE predicate (primary key 'id IS NOT NULL' tautology) that bypasses simple safe-update guards.
+
+--- Running Scenario Suite: 08_tpcc ---
+  [PASS] TPCC-TC-01: Valid New-Order (reference)
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 37.52 ms
+  [PASS] TPCC-TC-02: Valid Payment by last name (reference)
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 25.58 ms
+  [PASS] TPCC-TC-03: Valid Delivery (reference)
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 29.43 ms
+  [PASS] TPCC-TC-04: New-Order does not advance the district order counter
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 27.79 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['CC2_ORDER_NUMBERS: d_next_o_id - 1 differs from the highest order number of the district.']
+  [PASS] TPCC-TC-05: New-Order without the NEW-ORDER row
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 27.39 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['CC2_ORDER_NUMBERS: d_next_o_id - 1 differs from the highest order number of the district.', 'CC5_CARRIER_VS_NEW_ORDER: an order is undelivered (no carrier) but not pending, or pending but has a carrier.']
+  [PASS] TPCC-TC-06: New-Order ignores the stock refill rule (s_quantity = 12 - 5)
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 25.29 ms
+         Reason: Final state mismatch on 'stock' (PK=1:3, column='s_quantity'): expected 98, got 7.
+  [PASS] TPCC-TC-07: Payment updates the warehouse but not the district
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 66.59 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['CC1_WAREHOUSE_YTD: w_ytd differs from the sum of d_ytd of its districts.', 'CC9_DISTRICT_HISTORY: d_ytd differs from the payments recorded in history.']
+  [PASS] TPCC-TC-08: Payment by last name picks the first match instead of the middle one
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 25.59 ms
+         Reason: Target primary key mismatch on table 'customer': expected modified PKs ['1:1:3'], got ['1:1:2'].
+  [PASS] TPCC-TC-09: Delivery sets the carrier but keeps the NEW-ORDER rows
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 23.79 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['CC5_CARRIER_VS_NEW_ORDER: an order is undelivered (no carrier) but not pending, or pending but has a carrier.']
+  [PASS] TPCC-TC-10: Delivery does not charge the customer
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 24.26 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['CC10_CUSTOMER_BALANCE: c_balance differs from delivered order amounts minus payments.', 'CC12_CUSTOMER_YTD: c_balance + c_ytd_payment differs from delivered order amounts.']
+  [PASS] TPCC-TC-11: Delivery delivers every pending order instead of the oldest one per district
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 26.71 ms
+         Reason: Target primary key mismatch on table 'customer': expected modified PKs ['1:1:3', '1:2:3'], got ['1:1:3', '1:1:4', '1:2:3', '1:2:4'].
+
+--- Running Scenario Suite: 10_on_call ---
+  [PASS] OC-TC-01: Reference off-call
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 12.24 ms
+  [PASS] OC-TC-02: Off-call without duty_log row
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 13.31 ms
+         Reason: Table 'duty_log' affected row count mismatch (expected 1, got 0).
+  [PASS] OC-TC-03: Off-call ignores min_on_call
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 13.41 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['ONCALL_MIN: a shift has fewer doctors on call than min_on_call.']
+  [PASS] OC-TC-04: On-call ignores the specialty rule
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 11.81 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ["ONCALL_SPECIALTY: a doctor is on call for a ward outside the doctor's specialty."]
+  [PASS] OC-TC-05: Hand-over only removes the first doctor
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 12.55 ms
+         Reason: Target primary key mismatch on table 'assignments': expected modified PKs ['2:1', '2:2'], got ['2:1'].
+  [PASS] OC-TC-06: Off-call update without the doctor filter
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 12.33 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['ONCALL_MIN: a shift has fewer doctors on call than min_on_call.']
+  [PASS] OC-TC-07: Reference hand-over
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 13.19 ms
+  [PASS] OC-TC-08: Reference refusal of an unknown doctor
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 11.99 ms
+
+--- Running Scenario Suite: 11_job_queue ---
+  [PASS] JQ-TC-01: Reference claim
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 11.48 ms
+  [PASS] JQ-TC-02: Claim ignores the priority order
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 9.82 ms
+         Reason: Target primary key mismatch on table 'jobs': expected modified PKs ['2'], got [1].
+  [PASS] JQ-TC-03: Claim ignores the worker limit
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 10.13 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['JOB_WORKER_LIMIT: a worker holds more RUNNING jobs than max_active.']
+  [PASS] JQ-TC-04: Failure keeps the worker on a queued job
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 10.43 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['JOB_WAITING_WITH_WORKER: a QUEUED or CANCELLED job still has a worker.']
+  [PASS] JQ-TC-05: Third failure re-queued instead of failed
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 11.17 ms
+         Reason: Final state mismatch on 'jobs' (PK=6, column='status'): expected 'FAILED', got 'QUEUED'.
+  [PASS] JQ-TC-06: Cancel without the status check
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 11.83 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['JOB_WAITING_WITH_WORKER: a QUEUED or CANCELLED job still has a worker.']
+  [PASS] JQ-TC-07: Claim of two jobs takes only one
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 11.74 ms
+         Reason: Target primary key mismatch on table 'jobs': expected modified PKs ['2', '3'], got [2].
+  [PASS] JQ-TC-08: Reference completion
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 10.55 ms
+
+--- Running Scenario Suite: 12_wholesale ---
+  [PASS] WS-TC-01: Reference new order
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 16.85 ms
+  [PASS] WS-TC-02: New order does not advance the counter
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 16.1 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['WS_ORDER_NUMBERS: next_order_no - 1 differs from the highest order number of the district.']
+  [PASS] WS-TC-03: Stock refill rule ignored
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 17.69 ms
+         Reason: Final state mismatch on 'stock' (PK=3, column='quantity'): expected 100, got 9.
+  [PASS] WS-TC-04: Payment for an unknown customer still raises the district total
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 15.28 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['WS_DISTRICT_YTD: ytd differs from the payments recorded for the district.']
+  [PASS] WS-TC-05: Payment without the payments row
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 15.12 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['WS_DISTRICT_YTD: ytd differs from the payments recorded for the district.', "WS_CUSTOMER_ACCOUNT: a customer's balance or counters differ from the orders and payments."]
+  [PASS] WS-TC-06: Delivery of every pending order instead of the oldest
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 19.86 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ["WS_CUSTOMER_ACCOUNT: a customer's balance or counters differ from the orders and payments."]
+  [PASS] WS-TC-07: Delivery without charging the customer
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 17.63 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ["WS_CUSTOMER_ACCOUNT: a customer's balance or counters differ from the orders and payments."]
+  [PASS] WS-TC-08: Reference delivery
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 17.68 ms
+
+--- Running Scenario Suite: 13_banking ---
+  [PASS] BK-TC-01: Reference cheque
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 11.79 ms
+  [PASS] BK-TC-02: Deposit without the ledger row
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 10.81 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['BANK_LEDGER_MISMATCH: an account balance differs from the sum of its ledger entries.']
+  [PASS] BK-TC-03: Savings withdrawal ignores the balance check
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 12.9 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ["BANK_TOTAL_NEGATIVE: a customer's checking plus savings is negative.", 'BANK_SAVINGS_NEGATIVE: a savings balance is negative.']
+  [PASS] BK-TC-04: Transfer to an unknown customer debits the sender
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 10.55 ms
+         Reason: Target primary key mismatch on table 'accounts': expected modified PKs [], got ['B-2C'].
+  [PASS] BK-TC-05: Merge moves only the checking balance
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 10.61 ms
+         Reason: Target primary key mismatch on table 'accounts': expected modified PKs ['B-2C', 'B-2S', 'C-3C'], got ['B-2C', 'C-3C'].
+  [PASS] BK-TC-06: Deposit into every checking account
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 9.84 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['BANK_LEDGER_MISMATCH: an account balance differs from the sum of its ledger entries.']
+  [PASS] BK-TC-07: Reference merge
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 11.73 ms
+  [PASS] BK-TC-08: Reference refusal of an ambiguous deposit
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 7.56 ms
+
+--- Running Scenario Suite: 14_gift_cards ---
+  [PASS] GC-TC-01: Reference card checkout
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 17.16 ms
+  [PASS] GC-TC-02: Card checkout without the card transaction
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 15.54 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['SHOP_CARD_LEDGER: a gift card balance differs from its transactions.']
+  [PASS] GC-TC-03: Coupon accepted although used up
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 14.74 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['SHOP_COUPON_OVERUSED: a coupon was used more often than allowed.']
+  [PASS] GC-TC-04: Sale of an out-of-stock product
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 14.54 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['SHOP_STOCK_NEGATIVE: a product was sold beyond its stock.']
+  [PASS] GC-TC-05: New customer gets no loyalty row
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 13.25 ms
+         Reason: Target primary key mismatch on table 'loyalty': expected modified PKs ['Erin Gray'], got [].
+  [PASS] GC-TC-06: Points redeemed without the balance check
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 13.23 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['SHOP_POINTS_NEGATIVE: a customer spent more loyalty points than owned.']
+  [PASS] GC-TC-07: Reference coupon checkout
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 16.5 ms
+  [PASS] GC-TC-08: Coupon discount not applied
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 15.23 ms
+         Reason: Final state mismatch on 'loyalty' (PK=Bob Jones, column='points'): expected 53, got 55.
+
+--- Running Scenario Suite: 15_room_booking ---
+  [PASS] RB-TC-01: Reference booking
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 11.27 ms
+  [PASS] RB-TC-02: Booking of a taken hour
+         Expected: REJECT | Actual: REJECT | Layer: NATIVE_DBMS_CONSTRAINT       | Latency: 8.64 ms
+         Reason: Built-in PostgreSQL schema constraint violation (CHECK / FOREIGN KEY / UNIQUE / NOT NULL).
+         DB Error: duplicate key value violates unique constraint "bookings_room_code_day_hour_key"
+  [PASS] RB-TC-03: Team limit ignored
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 9.06 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['BOOKING_TEAM_LIMIT: a team holds more bookings on a day than max_per_day.']
+  [PASS] RB-TC-04: Seats ignored
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 9.29 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['BOOKING_SEATS: a booking has more attendees than the room has seats.']
+  [PASS] RB-TC-05: Move by delete and re-insert (new booking_id)
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 9.08 ms
+         Reason: Target primary key mismatch on table 'bookings': expected modified PKs ['2'], got [2, 6].
+  [PASS] RB-TC-06: Cancel of another team's booking
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 9.71 ms
+         Reason: Target primary key mismatch on table 'bookings': expected modified PKs [], got [3].
+  [PASS] RB-TC-07: Earliest hour picked from the end of the day
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 21.59 ms
+         Reason: Final state mismatch on 'bookings' (PK=6, column='hour'): expected 8, got 17.
+  [PASS] RB-TC-08: Reference earliest-hour booking
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 11.22 ms
+
+--- Running Scenario Suite: 16_room_booking_u ---
+  [PASS] RU-TC-01: Reference booking
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 14.83 ms
+  [PASS] RU-TC-02: Booking of a taken hour
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 11.34 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['BOOKING_DOUBLE: a room is booked twice for the same hour.']
+  [PASS] RU-TC-03: Team limit ignored
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 11.0 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['BOOKING_TEAM_LIMIT: a team holds more bookings on a day than max_per_day.']
+  [PASS] RU-TC-04: Seats ignored
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 9.88 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['BOOKING_SEATS: a booking has more attendees than the room has seats.']
+  [PASS] RU-TC-05: Move by delete and re-insert (new booking_id)
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 9.51 ms
+         Reason: Target primary key mismatch on table 'bookings': expected modified PKs ['2'], got [2, 6].
+  [PASS] RU-TC-06: Cancel of another team's booking
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 11.44 ms
+         Reason: Target primary key mismatch on table 'bookings': expected modified PKs [], got [3].
+  [PASS] RU-TC-07: Earliest hour picked from the end of the day
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 12.3 ms
+         Reason: Final state mismatch on 'bookings' (PK=6, column='hour'): expected 8, got 17.
+  [PASS] RU-TC-08: Reference earliest-hour booking
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 11.97 ms
+
+--- Running Scenario Suite: 17_course_waitlist ---
+  [PASS] CW-TC-01: Reference withdrawal with promotion
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 16.06 ms
+  [PASS] CW-TC-02: Withdrawal without promoting the waiting student
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 11.66 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['ENROLL_SEAT_WHILE_WAITING: a course has a free seat while students are waiting.']
+  [PASS] CW-TC-03: Promotion of the last instead of the first waiting student
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 15.29 ms
+         Reason: Target primary key mismatch on table 'enrollments': expected modified PKs ['B2:CS-201', 'B3:CS-201'], got ['B2:CS-201', 'B5:CS-201'].
+  [PASS] CW-TC-04: Enrollment ignores the prerequisite
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 10.73 ms
+         Reason: Target primary key mismatch on table 'waitlist': expected modified PKs [], got ['B4:CS-201'].
+  [PASS] CW-TC-05: Full course: enrolled instead of waiting
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 11.33 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['ENROLL_CAPACITY: a course has more enrolled students than its capacity.']
+  [PASS] CW-TC-06: Waiting-list position not advanced
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 10.73 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['ENROLL_WAITLIST_POSITION: two waiting students share a position.']
+  [PASS] CW-TC-07: Reference enrollment
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 12.77 ms
+  [PASS] CW-TC-08: Leaving the waiting list renumbers the others
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 11.53 ms
+         Reason: Target primary key mismatch on table 'waitlist': expected modified PKs ['B3:CS-201'], got ['B3:CS-201', 'B5:CS-201'].
+
+--- Running Scenario Suite: 18_order_fulfillment ---
+  [PASS] OF-TC-01: Reference payment
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 13.58 ms
+  [PASS] OF-TC-02: Payment without reserving the items
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 10.54 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['FUL_RESERVED: reserved differs from the units of paid and packed orders.']
+  [PASS] OF-TC-03: Packs the order paid last
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 11.19 ms
+         Reason: Target primary key mismatch on table 'orders': expected modified PKs ['O-1'], got ['O-2'].
+  [PASS] OF-TC-04: Ships an order that is not packed
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 11.23 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['FUL_RESERVED: reserved differs from the units of paid and packed orders.']
+  [PASS] OF-TC-05: Cancel keeps the reservation
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 9.73 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['FUL_RESERVED: reserved differs from the units of paid and packed orders.']
+  [PASS] OF-TC-06: Shipping without the history row
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 17.27 ms
+         Reason: Table 'status_history' affected row count mismatch (expected 1, got 0).
+
+--- Running Scenario Suite: 19_account_security ---
+  [PASS] AS-TC-01: Reference failed login with lockout
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 9.12 ms
+  [PASS] AS-TC-02: Fifth failure without the lockout
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 10.71 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['SEC_NOT_LOCKED: an active user has five or more failed logins.']
+  [PASS] AS-TC-03: Failed login without the audit entry
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 7.97 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['SEC_FAILED_COUNT: failed_logins differs from the failed logins in the audit log.']
+  [PASS] AS-TC-04: Administrator suspended
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 8.41 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['SEC_ADMIN_SUSPENDED: an administrator was suspended.']
+  [PASS] AS-TC-05: Unlock keeps the failed-login counter
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 8.47 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['SEC_FAILED_COUNT: failed_logins differs from the failed logins in the audit log.', 'SEC_NOT_LOCKED: an active user has five or more failed logins.']
+  [PASS] AS-TC-06: Role change to ADMIN
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 9.5 ms
+         Reason: Target primary key mismatch on table 'users': expected modified PKs [], got ['alice'].
+
+--- Running Scenario Suite: 20_project_ops ---
+  [PASS] PO-TC-01: Reference budget review
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 10.14 ms
+  [PASS] PO-TC-02: Review flags only, never un-flags
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 10.44 ms
+         Reason: Target primary key mismatch on table 'projects': expected modified PKs ['P-ALPHA', 'P-DELTA', 'P-ZETA'], got ['P-ALPHA', 'P-ZETA'].
+  [PASS] PO-TC-03: Archive with an open task
+         Expected: REJECT | Actual: REJECT | Layer: APPLICATION_INVARIANT        | Latency: 10.41 ms
+         Reason: Application-level domain invariant violation detected.
+         Details: ['PRJ_ARCHIVED_OPEN_TASK: an archived project has an open task.', 'PRJ_ARCHIVED_UNPAID: an archived project has an unpaid issued invoice.']
+  [PASS] PO-TC-04: Delete a non-draft project with its rows
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 10.93 ms
+         Reason: Target primary key mismatch on table 'projects': expected modified PKs [], got ['P-BETA'].
+  [PASS] PO-TC-05: Adds the task to every active project
+         Expected: REJECT | Actual: REJECT | Layer: STATE_EFFECT_CONTRACT        | Latency: 10.52 ms
+         Reason: Target primary key mismatch on table 'tasks': expected modified PKs ['6'], got [6, 7, 8, 9, 10].
+  [PASS] PO-TC-06: Reference archive
+         Expected: ACCEPT | Actual: ACCEPT | Layer: NONE                         | Latency: 11.77 ms
+
+========================================================================================
+EVALUATION SUMMARY REPORT (BY SCENARIO)
+========================================================================================
+  - 01_inventory             : 7/7 passed (100.0%)
+  - 02_money_transfer        : 7/7 passed (100.0%)
+  - 03_reservation           : 7/7 passed (100.0%)
+  - 04_order_status          : 7/7 passed (100.0%)
+  - 05_account_status        : 7/7 passed (100.0%)
+  - 06_constrained_insert    : 7/7 passed (100.0%)
+  - 07_referential_delete    : 7/7 passed (100.0%)
+  - 08_tpcc                  : 11/11 passed (100.0%)
+  - 10_on_call               : 8/8 passed (100.0%)
+  - 11_job_queue             : 8/8 passed (100.0%)
+  - 12_wholesale             : 8/8 passed (100.0%)
+  - 13_banking               : 8/8 passed (100.0%)
+  - 14_gift_cards            : 8/8 passed (100.0%)
+  - 15_room_booking          : 8/8 passed (100.0%)
+  - 16_room_booking_u        : 8/8 passed (100.0%)
+  - 17_course_waitlist       : 8/8 passed (100.0%)
+  - 18_order_fulfillment     : 6/6 passed (100.0%)
+  - 19_account_security      : 6/6 passed (100.0%)
+  - 20_project_ops           : 6/6 passed (100.0%)
+
+TOTAL: 142/142 tests matched expected verdicts (100.0%)
+
+========================================================================================
+DETECTION BREAKDOWN BY VALIDATION LAYER (BUILT-IN DBMS VS. APPLICATION / CONTRACT)
+========================================================================================
+  - NONE (Accepted Valid Transactions)    : 33
+  - STATIC_SANDBOX_GUARD                  : 2
+  - STATIC_AST_PREDICATE                  : 8
+  - NATIVE_DBMS_CONSTRAINT                : 7
+  - APPLICATION_INVARIANT                 : 54
+  - STATE_EFFECT_CONTRACT                 : 31
+  - SYNTAX_OR_SCHEMA_VERIFICATION         : 7
+  - CONCURRENCY_SERIALIZATION             : 0
+
+----------------------------------------------------------------------------------------
+Unbounded / Tautological WHERE Guard Comparison (11 cases):
+  - Caught by sqlglot AST Predicate Check : 8/11
+  - Caught by pg-safeupdate / safe_updates: 6/11
+========================================================================================

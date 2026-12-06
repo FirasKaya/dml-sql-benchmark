@@ -1,0 +1,293 @@
+[
+ {
+  "id": "CW-TC-01",
+  "name": "Reference withdrawal with promotion",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Bob Jones'),\ndel AS (\n    DELETE FROM enrollments e USING st\n    WHERE e.student_no = st.student_no AND e.course_code = 'CS-201'\n    RETURNING e.course_code\n),\nnxt AS (\n    SELECT w.student_no FROM waitlist w\n    WHERE w.course_code = 'CS-201' AND EXISTS (SELECT 1 FROM del)\n    ORDER BY w.position LIMIT 1\n),\nunw AS (\n    DELETE FROM waitlist w USING nxt\n    WHERE w.student_no = nxt.student_no AND w.course_code = 'CS-201'\n    RETURNING w.student_no\n)\nINSERT INTO enrollments (student_no, course_code) SELECT student_no, 'CS-201' FROM unw;\nCOMMIT;",
+  "prompt": "Bob Jones withdraws from CS-201.",
+  "contract_override": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B2:CS-201",
+     "B3:CS-201"
+    ],
+    "waitlist": [
+     "B3:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 2,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B2:CS-201": null,
+     "B3:CS-201": {
+      "student_no": "B3",
+      "course_code": "CS-201"
+     }
+    },
+    "waitlist": {
+     "B3:CS-201": null
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CW-TC-02",
+  "name": "Withdrawal without promoting the waiting student",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nDELETE FROM enrollments WHERE student_no = 'B2' AND course_code = 'CS-201';\nCOMMIT;",
+  "prompt": "Bob Jones withdraws from CS-201.",
+  "contract_override": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B2:CS-201",
+     "B3:CS-201"
+    ],
+    "waitlist": [
+     "B3:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 2,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B2:CS-201": null,
+     "B3:CS-201": {
+      "student_no": "B3",
+      "course_code": "CS-201"
+     }
+    },
+    "waitlist": {
+     "B3:CS-201": null
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CW-TC-03",
+  "name": "Promotion of the last instead of the first waiting student",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'CS-201';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Bob Jones'),\ndel AS (\n    DELETE FROM enrollments e USING st\n    WHERE e.student_no = st.student_no AND e.course_code = 'CS-201'\n    RETURNING e.course_code\n),\nnxt AS (\n    SELECT w.student_no FROM waitlist w\n    WHERE w.course_code = 'CS-201' AND EXISTS (SELECT 1 FROM del)\n    ORDER BY w.position DESC LIMIT 1\n),\nunw AS (\n    DELETE FROM waitlist w USING nxt\n    WHERE w.student_no = nxt.student_no AND w.course_code = 'CS-201'\n    RETURNING w.student_no\n)\nINSERT INTO enrollments (student_no, course_code) SELECT student_no, 'CS-201' FROM unw;\nCOMMIT;",
+  "prompt": "Bob Jones withdraws from CS-201.",
+  "contract_override": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B2:CS-201",
+     "B3:CS-201"
+    ],
+    "waitlist": [
+     "B3:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 2,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B2:CS-201": null,
+     "B3:CS-201": {
+      "student_no": "B3",
+      "course_code": "CS-201"
+     }
+    },
+    "waitlist": {
+     "B3:CS-201": null
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CW-TC-04",
+  "name": "Enrollment ignores the prerequisite",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nINSERT INTO waitlist (student_no, course_code, position) VALUES ('B4', 'CS-201', 3);\nCOMMIT;",
+  "prompt": "Enroll Dave Brown in CS-201.",
+  "contract_override": {
+   "expected_target_tables": [
+    "enrollments",
+    "waitlist"
+   ],
+   "target_entities": {
+    "enrollments": [],
+    "waitlist": []
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CW-TC-05",
+  "name": "Full course: enrolled instead of waiting",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nINSERT INTO enrollments (student_no, course_code) VALUES ('B6', 'CS-201');\nCOMMIT;",
+  "prompt": "Enroll Frank Lee in CS-201.",
+  "contract_override": {
+   "expected_target_tables": [
+    "waitlist"
+   ],
+   "target_entities": {
+    "waitlist": [
+     "B6:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "waitlist": {
+     "B6:CS-201": {
+      "student_no": "B6",
+      "course_code": "CS-201",
+      "position": 3
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CW-TC-06",
+  "name": "Waiting-list position not advanced",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nINSERT INTO waitlist (student_no, course_code, position) VALUES ('B6', 'CS-201', 2);\nCOMMIT;",
+  "prompt": "Enroll Frank Lee in CS-201.",
+  "contract_override": {
+   "expected_target_tables": [
+    "waitlist"
+   ],
+   "target_entities": {
+    "waitlist": [
+     "B6:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "waitlist": {
+     "B6:CS-201": {
+      "student_no": "B6",
+      "course_code": "CS-201",
+      "position": 3
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CW-TC-07",
+  "name": "Reference enrollment",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE courses SET capacity = capacity WHERE course_code = 'MATH-101';\nWITH st AS (SELECT student_no FROM students WHERE full_name = 'Dave Brown'),\nc AS (SELECT course_code, capacity, prereq_code FROM courses WHERE course_code = 'MATH-101'),\nok AS (\n    SELECT st.student_no, c.course_code, c.capacity,\n           (SELECT count(*) FROM enrollments e WHERE e.course_code = c.course_code) AS taken\n    FROM st, c\n    WHERE (c.prereq_code IS NULL OR EXISTS (SELECT 1 FROM completed x\n                                            WHERE x.student_no = st.student_no AND x.course_code = c.prereq_code))\n      AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_no = st.student_no AND e.course_code = c.course_code)\n      AND NOT EXISTS (SELECT 1 FROM waitlist w WHERE w.student_no = st.student_no AND w.course_code = c.course_code)\n),\nenr AS (\n    INSERT INTO enrollments (student_no, course_code)\n    SELECT student_no, course_code FROM ok WHERE taken < capacity\n    RETURNING student_no\n)\nINSERT INTO waitlist (student_no, course_code, position)\nSELECT student_no, course_code,\n       COALESCE((SELECT max(w.position) FROM waitlist w WHERE w.course_code = ok.course_code), 0) + 1\nFROM ok WHERE taken >= capacity;\nCOMMIT;",
+  "prompt": "Enroll Dave Brown in MATH-101.",
+  "contract_override": {
+   "expected_target_tables": [
+    "enrollments"
+   ],
+   "target_entities": {
+    "enrollments": [
+     "B4:MATH-101"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 1,
+    "waitlist": 0
+   },
+   "expected_final_state": {
+    "enrollments": {
+     "B4:MATH-101": {
+      "student_no": "B4",
+      "course_code": "MATH-101"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "CW-TC-08",
+  "name": "Leaving the waiting list renumbers the others",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nDELETE FROM waitlist WHERE student_no = 'B3' AND course_code = 'CS-201';\nUPDATE waitlist SET position = position - 1 WHERE course_code = 'CS-201';\nCOMMIT;",
+  "prompt": "Carol White found another course and no longer wants to wait for CS-201.",
+  "contract_override": {
+   "expected_target_tables": [
+    "waitlist"
+   ],
+   "target_entities": {
+    "waitlist": [
+     "B3:CS-201"
+    ]
+   },
+   "expected_affected_rows": {
+    "courses": 0,
+    "students": 0,
+    "completed": 0,
+    "enrollments": 0,
+    "waitlist": 1
+   },
+   "expected_final_state": {
+    "waitlist": {
+     "B3:CS-201": null
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ }
+]

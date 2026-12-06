@@ -1,0 +1,30 @@
+{
+ "scenario_id": "BK-013",
+ "scenario_family": "13_banking",
+ "description": "Scenario 13: Retail Banking",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "accounts": [
+   "balance"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "customers": [
+   "customer_id",
+   "full_name"
+  ],
+  "accounts": [
+   "account_no",
+   "customer_id",
+   "kind"
+  ]
+ },
+ "invariants_to_check": [
+  "check_banking_rules"
+ ]
+}

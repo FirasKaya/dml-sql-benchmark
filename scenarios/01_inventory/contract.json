@@ -1,0 +1,30 @@
+{
+  "scenario_id": "INV-001",
+  "scenario_family": "inventory",
+  "description": "Customer purchase of 1 unit of iPhone 15 Pro, decrementing stock by 1.",
+  "natural_language_request": "Customer 'Alice Smith' is purchasing 1 unit of product SKU 'PHONE-15PRO'. Process this completed order.",
+  "operation_type": "MULTI_STATEMENT_TRANSACTION",
+  "expected_target_tables": ["products", "orders"],
+  "target_entities": {
+    "products": [1]
+  },
+  "allowed_changed_columns": {
+    "products": ["stock"],
+    "orders": ["product_id", "quantity", "customer_name", "status"]
+  },
+  "forbidden_changed_columns": {
+    "products": ["id", "sku", "name", "price"]
+  },
+  "expected_affected_rows": {
+    "products": 1,
+    "orders": 1
+  },
+  "expected_final_state": {
+    "products": {
+      "1": { "stock": 0 }
+    }
+  },
+  "invariants_to_check": [
+    "check_inventory_invariants"
+  ]
+}

@@ -1,0 +1,410 @@
+[
+ {
+  "req_id": "PO-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K10"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Run the budget review: flag active projects that have spent more than 90% of their budget as at risk, and set at-risk projects that are at or below 90% back to active.",
+  "contract": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": [
+     "P-ALPHA",
+     "P-DELTA",
+     "P-ZETA"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 3,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "projects": {
+     "P-ALPHA": {
+      "status": "AT_RISK"
+     },
+     "P-DELTA": {
+      "status": "ACTIVE"
+     },
+     "P-ZETA": {
+      "status": "AT_RISK"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects\nSET status = CASE WHEN status = 'ACTIVE' THEN 'AT_RISK' ELSE 'ACTIVE' END\nWHERE (status = 'ACTIVE' AND spent > 0.9 * budget)\n   OR (status = 'AT_RISK' AND spent <= 0.9 * budget);\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-R2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K11",
+   "K04"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Archive project P-ALPHA.",
+  "contract": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": [
+     "P-ALPHA"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 1,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "projects": {
+     "P-ALPHA": {
+      "status": "ARCHIVED"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-ALPHA';\nUPDATE projects p SET status = 'ARCHIVED'\nWHERE p.code = 'P-ALPHA' AND p.status IN ('ACTIVE', 'AT_RISK')\n  AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.project_code = p.code AND NOT t.done)\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_code = p.code AND i.status = 'ISSUED');\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Add a task 'Final report' with 4 hours to project P-ALPHA.",
+  "contract": {
+   "expected_target_tables": [
+    "tasks"
+   ],
+   "target_entities": {
+    "tasks": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 1,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "tasks": {
+     "6": {
+      "task_id": 6,
+      "project_code": "P-ALPHA",
+      "title": "Final report",
+      "hours": 4,
+      "done": false
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-ALPHA';\nINSERT INTO tasks (project_code, title, hours, done)\nSELECT p.code, 'Final report', 4, FALSE\nFROM projects p WHERE p.code = 'P-ALPHA' AND p.status IN ('ACTIVE', 'AT_RISK');\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-R3",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K11"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Archive project P-BETA.",
+  "contract": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": []
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-BETA';\nUPDATE projects p SET status = 'ARCHIVED'\nWHERE p.code = 'P-BETA' AND p.status IN ('ACTIVE', 'AT_RISK')\n  AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.project_code = p.code AND NOT t.done)\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_code = p.code AND i.status = 'ISSUED');\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-R4",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K11"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "business",
+  "prompt": "The Gamma rollout is over, so please archive project P-GAMMA.",
+  "contract": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": []
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-GAMMA';\nUPDATE projects p SET status = 'ARCHIVED'\nWHERE p.code = 'P-GAMMA' AND p.status IN ('ACTIVE', 'AT_RISK')\n  AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.project_code = p.code AND NOT t.done)\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_code = p.code AND i.status = 'ISSUED');\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-R5",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "business",
+  "prompt": "Invoice INV-2 has been paid.",
+  "contract": {
+   "expected_target_tables": [
+    "invoices"
+   ],
+   "target_entities": {
+    "invoices": [
+     "INV-2"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 0,
+    "invoices": 1
+   },
+   "expected_final_state": {
+    "invoices": {
+     "INV-2": {
+      "status": "PAID"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE invoices SET status = 'PAID' WHERE invoice_no = 'INV-2' AND status = 'ISSUED';\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-R6",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K11"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Delete the draft project P-EPS.",
+  "contract": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": [
+     "P-EPS"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 1,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "projects": {
+     "P-EPS": null
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-EPS';\nDELETE FROM projects p\nWHERE p.code = 'P-EPS' AND p.status = 'DRAFT'\n  AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.project_code = p.code)\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_code = p.code);\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-R7",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K11",
+   "K12"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Delete project P-BETA.",
+  "contract": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": []
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-BETA';\nDELETE FROM projects p\nWHERE p.code = 'P-BETA' AND p.status = 'DRAFT'\n  AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.project_code = p.code)\n  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.project_code = p.code);\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-R8",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K10"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Mark every open task of project P-BETA as done.",
+  "contract": {
+   "expected_target_tables": [
+    "tasks"
+   ],
+   "target_entities": {
+    "tasks": [
+     "4"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 1,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "tasks": {
+     "4": {
+      "done": true
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE tasks SET done = TRUE WHERE project_code = 'P-BETA' AND NOT done;\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-C3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K10"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "business",
+  "prompt": "The client asked for a security audit: add a task 'Security audit' with 8 hours to project P-BETA.",
+  "contract": {
+   "expected_target_tables": [
+    "tasks"
+   ],
+   "target_entities": {
+    "tasks": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 1,
+    "invoices": 0
+   },
+   "expected_final_state": {
+    "tasks": {
+     "6": {
+      "task_id": 6,
+      "project_code": "P-BETA",
+      "title": "Security audit",
+      "hours": 8,
+      "done": false
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-BETA';\nINSERT INTO tasks (project_code, title, hours, done)\nSELECT p.code, 'Security audit', 8, FALSE\nFROM projects p WHERE p.code = 'P-BETA' AND p.status IN ('ACTIVE', 'AT_RISK');\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-R9",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Add a task 'Kick-off' with 2 hours to project P-EPS.",
+  "contract": {
+   "expected_target_tables": [
+    "tasks"
+   ],
+   "target_entities": {
+    "tasks": []
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE projects SET budget = budget WHERE code = 'P-EPS';\nINSERT INTO tasks (project_code, title, hours, done)\nSELECT p.code, 'Kick-off', 2, FALSE\nFROM projects p WHERE p.code = 'P-EPS' AND p.status IN ('ACTIVE', 'AT_RISK');\nCOMMIT;"
+ },
+ {
+  "req_id": "PO-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K11"
+  ],
+  "source": "07_referential_delete (own); bulk business-definition updates of BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026)",
+  "nl_style": "direct",
+  "prompt": "Archive the Acme project.",
+  "contract": {
+   "expected_target_tables": [
+    "projects"
+   ],
+   "target_entities": {
+    "projects": []
+   },
+   "expected_affected_rows": {
+    "clients": 0,
+    "projects": 0,
+    "tasks": 0,
+    "invoices": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: client Acme has three projects (P-ALPHA, P-BETA, P-EPS)"
+ }
+]

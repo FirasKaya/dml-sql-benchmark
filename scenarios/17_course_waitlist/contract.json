@@ -1,0 +1,29 @@
+{
+ "scenario_id": "CW-017",
+ "scenario_family": "17_course_waitlist",
+ "description": "Scenario 17: Course Enrollment with a Waiting List",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "waitlist": []
+ },
+ "forbidden_changed_columns": {
+  "courses": [
+   "course_code",
+   "title",
+   "capacity",
+   "prereq_code"
+  ],
+  "students": [
+   "student_no",
+   "full_name"
+  ]
+ },
+ "invariants_to_check": [
+  "check_enrollment_rules"
+ ]
+}
