@@ -1,0 +1,5 @@
+1. Students are identified by `full_name` and courses by `course_code`. If the student or the course does not exist, nothing may change.
+2. Enrolling: a student may enroll only after completing the course's prerequisite (`prereq_code`, a row in `completed`) and only if not already enrolled in or waiting for the course; otherwise nothing may change. If the course has fewer enrolled students than its `capacity`, the student is enrolled; otherwise the student joins the course's waiting list at the next position (the highest position of that course + 1, or 1 if nobody waits).
+3. Withdrawing: an enrolled student leaves the course (the enrollment row is deleted). If students are waiting for the course, the waiting student with the lowest `position` is removed from the waiting list and enrolled in the same step. A student who is not enrolled cannot withdraw.
+4. Leaving the waiting list: a waiting student's waiting-list row is deleted; the other positions do not change.
+5. A course never has more enrolled students than its capacity, and nobody waits while the course has a free seat. Rows of `courses`, `students` and `completed` never change.

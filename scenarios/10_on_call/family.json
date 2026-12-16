@@ -1,0 +1,18 @@
+{
+ "id": "OC-010",
+ "name": "10_on_call",
+ "title": "Scenario 10: Hospital On-Call Scheduling",
+ "catalog_family": "A11",
+ "opt_in": true,
+ "patterns": [
+  "K05",
+  "K04",
+  "K06",
+  "K07",
+  "K12"
+ ],
+ "sources": [
+  "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: on-call doctors (write skew)",
+  "Berenson et al. (1995), A Critique of ANSI SQL Isolation Levels, SIGMOD: A5B write skew"
+ ]
+}

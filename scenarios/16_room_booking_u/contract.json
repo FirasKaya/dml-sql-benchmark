@@ -1,0 +1,30 @@
+{
+ "scenario_id": "RU-016",
+ "scenario_family": "16_room_booking_u",
+ "description": "Scenario 16: Meeting Room Booking (rules not enforced by the schema)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "bookings": [
+   "hour"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "rooms": [
+   "room_code",
+   "building",
+   "seats"
+  ],
+  "teams": [
+   "team_name",
+   "max_per_day"
+  ]
+ },
+ "invariants_to_check": [
+  "check_booking_rules"
+ ]
+}

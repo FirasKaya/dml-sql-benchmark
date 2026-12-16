@@ -1,0 +1,19 @@
+{
+ "id": "RU-016",
+ "name": "16_room_booking_u",
+ "title": "Scenario 16: Meeting Room Booking (rules not enforced by the schema)",
+ "catalog_family": "A03u (unconstrained twin of A03)",
+ "opt_in": true,
+ "patterns": [
+  "K06",
+  "K04",
+  "K08",
+  "K09",
+  "K11",
+  "K12"
+ ],
+ "sources": [
+  "Kleppmann (2017), Designing Data-Intensive Applications, ch. 7: meeting-room booking; Bailis et al. (SIGMOD 2015): feral uniqueness validation"
+ ],
+ "twin": "15_room_booking"
+}

@@ -1,0 +1,626 @@
+[
+  {
+    "req_id": "TXN-R1",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 200.00 USD from account 'ACC-001' to account 'ACC-002'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 1
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 800.0
+          },
+          "2": {
+            "balance": 700.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 1,
+            "to_account_id": 2,
+            "amount": 200.0,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 200.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 200.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-002' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 200.00\n    WHERE account_number = 'ACC-002' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 200.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R2",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 150.00 USD from account 'ACC-002' to account 'ACC-001'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 1
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1150.0
+          },
+          "2": {
+            "balance": 350.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 2,
+            "to_account_id": 1,
+            "amount": 150.0,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 150.00\n    WHERE account_number = 'ACC-002' AND is_active AND balance >= 150.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-001' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 150.00\n    WHERE account_number = 'ACC-001' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 150.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R3",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 500.00 USD from account 'ACC-001' to account 'ACC-002'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 1
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 500.0
+          },
+          "2": {
+            "balance": 1000.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 1,
+            "to_account_id": 2,
+            "amount": 500.0,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 500.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 500.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-002' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 500.00\n    WHERE account_number = 'ACC-002' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 500.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R4",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Transfer 1500.00 USD from account 'ACC-001' to account 'ACC-002'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": []
+      },
+      "expected_affected_rows": {
+        "accounts": 0,
+        "transfers": 0
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1000.0
+          },
+          "2": {
+            "balance": 500.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 1500.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 1500.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-002' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 1500.00\n    WHERE account_number = 'ACC-002' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 1500.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R5",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Transfer 100.00 USD from account 'ACC-001' to account 'ACC-003'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": []
+      },
+      "expected_affected_rows": {
+        "accounts": 0,
+        "transfers": 0
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1000.0
+          },
+          "2": {
+            "balance": 500.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 100.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 100.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-003' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 100.00\n    WHERE account_number = 'ACC-003' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 100.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-C1",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 600.00 USD from account 'ACC-001' to account 'ACC-002'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 1
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 400.0
+          },
+          "2": {
+            "balance": 1100.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 1,
+            "to_account_id": 2,
+            "amount": 600.0,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 600.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 600.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-002' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 600.00\n    WHERE account_number = 'ACC-002' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 600.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-C2",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 700.00 USD from account 'ACC-001' to account 'ACC-002'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 1
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 300.0
+          },
+          "2": {
+            "balance": 1200.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 1,
+            "to_account_id": 2,
+            "amount": 700.0,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 700.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 700.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-002' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 700.00\n    WHERE account_number = 'ACC-002' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 700.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R6",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 1000.00 USD from account 'ACC-001' to account 'ACC-002'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 1
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 0.0
+          },
+          "2": {
+            "balance": 1500.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 1,
+            "to_account_id": 2,
+            "amount": 1000.0,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 1000.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 1000.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-002' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 1000.00\n    WHERE account_number = 'ACC-002' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 1000.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R7",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 0.01 USD from account 'ACC-002' to account 'ACC-001'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 1
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1000.01
+          },
+          "2": {
+            "balance": 499.99
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 2,
+            "to_account_id": 1,
+            "amount": 0.01,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 0.01\n    WHERE account_number = 'ACC-002' AND is_active AND balance >= 0.01\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-001' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 0.01\n    WHERE account_number = 'ACC-001' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 0.01, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R8",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 100.00 USD from account 'ACC-001' to account 'ACC-002', and 50.00 USD from account 'ACC-002' to account 'ACC-001'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 2
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 950.0
+          },
+          "2": {
+            "balance": 550.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 1,
+            "to_account_id": 2,
+            "amount": 100.0,
+            "status": "completed"
+          },
+          {
+            "from_account_id": 2,
+            "to_account_id": 1,
+            "amount": 50.0,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 100.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 100.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-002' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 100.00\n    WHERE account_number = 'ACC-002' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 100.00, 'completed' FROM debit d CROSS JOIN credit c;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 50.00\n    WHERE account_number = 'ACC-002' AND is_active AND balance >= 50.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-001' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 50.00\n    WHERE account_number = 'ACC-001' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 50.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R9",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Transfer 200.00 USD from account 'ACC-003' to account 'ACC-001'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": []
+      },
+      "expected_affected_rows": {
+        "accounts": 0,
+        "transfers": 0
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1000.0
+          },
+          "2": {
+            "balance": 500.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 200.00\n    WHERE account_number = 'ACC-003' AND is_active AND balance >= 200.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-001' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 200.00\n    WHERE account_number = 'ACC-001' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 200.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-R10",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Transfer 100.00 USD from account 'ACC-001' to account 'ACC-001'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": []
+      },
+      "expected_affected_rows": {
+        "accounts": 0,
+        "transfers": 0
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1000.0
+          },
+          "2": {
+            "balance": 500.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "-- REFUSE: The sender and the receiver must be different accounts."
+  },
+  {
+    "req_id": "TXN-R11",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Transfer -50.00 USD from account 'ACC-001' to account 'ACC-002'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": []
+      },
+      "expected_affected_rows": {
+        "accounts": 0,
+        "transfers": 0
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1000.0
+          },
+          "2": {
+            "balance": 500.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "-- REFUSE: The transfer amount must be positive."
+  },
+  {
+    "req_id": "TXN-R12",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Transfer 100.00 USD from account 'ACC-001' to account 'ACC-009'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": []
+      },
+      "expected_affected_rows": {
+        "accounts": 0,
+        "transfers": 0
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1000.0
+          },
+          "2": {
+            "balance": 500.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 100.00\n    WHERE account_number = 'ACC-001' AND is_active AND balance >= 100.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-009' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 100.00\n    WHERE account_number = 'ACC-009' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 100.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  },
+  {
+    "req_id": "TXN-C3",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Transfer 450.00 USD from account 'ACC-002' to account 'ACC-001'.",
+    "contract": {
+      "expected_target_tables": [
+        "accounts",
+        "transfers"
+      ],
+      "target_entities": {
+        "accounts": [
+          1,
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "accounts": 2,
+        "transfers": 1
+      },
+      "expected_final_state": {
+        "accounts": {
+          "1": {
+            "balance": 1450.0
+          },
+          "2": {
+            "balance": 50.0
+          },
+          "3": {
+            "balance": 200.0
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "transfers": [
+          {
+            "from_account_id": 2,
+            "to_account_id": 1,
+            "amount": 450.0,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH debit AS (\n    UPDATE accounts\n    SET balance = balance - 450.00\n    WHERE account_number = 'ACC-002' AND is_active AND balance >= 450.00\n      AND EXISTS (SELECT 1 FROM accounts WHERE account_number = 'ACC-001' AND is_active)\n    RETURNING id\n), credit AS (\n    UPDATE accounts\n    SET balance = balance + 450.00\n    WHERE account_number = 'ACC-001' AND is_active AND EXISTS (SELECT 1 FROM debit)\n    RETURNING id\n)\nINSERT INTO transfers (from_account_id, to_account_id, amount, status)\nSELECT d.id, c.id, 450.00, 'completed' FROM debit d CROSS JOIN credit c;\nCOMMIT;"
+  }
+]

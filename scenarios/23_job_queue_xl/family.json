@@ -1,0 +1,22 @@
+{
+ "id": "JQX-023",
+ "name": "23_job_queue_xl",
+ "title": "Scenario 23: Multi-Tenant Job Queue (large data set)",
+ "catalog_family": "A13 (large)",
+ "opt_in": true,
+ "patterns": [
+  "K01",
+  "K02",
+  "K03",
+  "K04",
+  "K07",
+  "K08",
+  "K09",
+  "K10",
+  "K11",
+  "K12"
+ ],
+ "sources": [
+  "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order first); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)"
+ ]
+}

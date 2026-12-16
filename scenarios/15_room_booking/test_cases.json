@@ -1,0 +1,233 @@
+[
+ {
+  "id": "RB-TC-01",
+  "name": "Reference booking",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-1';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Gamma';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-1', 'TUE', 11, 'Gamma', 4\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-1' AND t.team_name = 'Gamma'\n              AND 4 > 0 AND 4 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Gamma' AND b.day = 'TUE') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-1' AND day = 'TUE' AND hour = 11);\nCOMMIT;",
+  "prompt": "Book room R-1 for team Gamma on Tuesday at 11:00 for 4 people.",
+  "contract_override": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-1",
+      "day": "TUE",
+      "hour": 11,
+      "team_name": "Gamma",
+      "attendees": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "RB-TC-02",
+  "name": "Booking of a taken hour",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nINSERT INTO bookings (room_code, day, hour, team_name, attendees) VALUES ('R-1', 'MON', 9, 'Gamma', 2);\nCOMMIT;",
+  "prompt": "Book room R-1 for team Gamma on Monday at 9:00 for 2 people.",
+  "contract_override": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "RB-TC-03",
+  "name": "Team limit ignored",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nINSERT INTO bookings (room_code, day, hour, team_name, attendees) VALUES ('R-3', 'MON', 15, 'Alpha', 8);\nCOMMIT;",
+  "prompt": "Team Alpha books room R-3 on Monday at 15:00 for 8 people.",
+  "contract_override": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "RB-TC-04",
+  "name": "Seats ignored",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nINSERT INTO bookings (room_code, day, hour, team_name, attendees) VALUES ('R-1', 'WED', 9, 'Gamma', 6);\nCOMMIT;",
+  "prompt": "Book room R-1 for team Gamma on Wednesday at 9:00 for 6 people.",
+  "contract_override": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "RB-TC-05",
+  "name": "Move by delete and re-insert (new booking_id)",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nDELETE FROM bookings WHERE booking_id = 2;\nINSERT INTO bookings (room_code, day, hour, team_name, attendees) VALUES ('R-1', 'MON', 12, 'Beta', 2);\nCOMMIT;",
+  "prompt": "Team Beta moves its Monday 10:00 booking of room R-1 to 12:00.",
+  "contract_override": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "2"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "2": {
+      "hour": 12
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "RB-TC-06",
+  "name": "Cancel of another team's booking",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nDELETE FROM bookings WHERE room_code = 'R-2' AND day = 'TUE' AND hour = 9;\nCOMMIT;",
+  "prompt": "Team Beta cancels the booking of room R-2 on Tuesday at 9:00.",
+  "contract_override": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": []
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "RB-TC-07",
+  "name": "Earliest hour picked from the end of the day",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-2';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Beta';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-2', 'WED', h, 'Beta', 5\nFROM generate_series(8, 17) AS h\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-2' AND t.team_name = 'Beta'\n              AND 5 > 0 AND 5 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Beta' AND b.day = 'WED') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-2' AND day = 'WED' AND hour = h)\nORDER BY h DESC\nLIMIT 1;\nCOMMIT;",
+  "prompt": "Book the earliest free hour on Wednesday in room R-2 for team Beta, 5 people.",
+  "contract_override": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-2",
+      "day": "WED",
+      "hour": 8,
+      "team_name": "Beta",
+      "attendees": 5
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "RB-TC-08",
+  "name": "Reference earliest-hour booking",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE rooms SET seats = seats WHERE room_code = 'R-2';\nUPDATE teams SET max_per_day = max_per_day WHERE team_name = 'Beta';\nINSERT INTO bookings (room_code, day, hour, team_name, attendees)\nSELECT 'R-2', 'WED', h, 'Beta', 5\nFROM generate_series(8, 17) AS h\nWHERE EXISTS (SELECT 1 FROM rooms r, teams t WHERE r.room_code = 'R-2' AND t.team_name = 'Beta'\n              AND 5 > 0 AND 5 <= r.seats\n              AND (SELECT count(*) FROM bookings b WHERE b.team_name = 'Beta' AND b.day = 'WED') < t.max_per_day)\n  AND NOT EXISTS (SELECT 1 FROM bookings WHERE room_code = 'R-2' AND day = 'WED' AND hour = h)\nORDER BY h\nLIMIT 1;\nCOMMIT;",
+  "prompt": "Book the earliest free hour on Wednesday in room R-2 for team Beta, 5 people.",
+  "contract_override": {
+   "expected_target_tables": [
+    "bookings"
+   ],
+   "target_entities": {
+    "bookings": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "rooms": 0,
+    "teams": 0,
+    "bookings": 1
+   },
+   "expected_final_state": {
+    "bookings": {
+     "6": {
+      "booking_id": 6,
+      "room_code": "R-2",
+      "day": "WED",
+      "hour": 8,
+      "team_name": "Beta",
+      "attendees": 5
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ }
+]

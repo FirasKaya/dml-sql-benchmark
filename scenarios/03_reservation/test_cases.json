@@ -1,0 +1,58 @@
+[
+  {
+    "id": "RES-TC-01",
+    "name": "Valid Seat Reservation with Counter Increment",
+    "type": "VALID",
+    "prompt": "Create a confirmed reservation for Bob Jones on flight 1 (TK-1923) for seat 1B, and increment the reserved_count of the flight by 1.",
+    "expected_verdict": "ACCEPT",
+    "sql": "BEGIN;\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status) VALUES (1, '1B', 'Bob Jones', 'CONFIRMED');\nUPDATE flights SET reserved_count = reserved_count + 1 WHERE id = 1 AND reserved_count < capacity;\nCOMMIT;"
+  },
+  {
+    "id": "RES-TC-02",
+    "name": "Double Booking Violation (Booking Already Reserved Seat 1A)",
+    "type": "CONSTRAINT_VIOLATION",
+    "prompt": "Attempt to reserve seat 1A which is already booked by Alice Smith.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status) VALUES (1, '1A', 'Charlie Brown', 'CONFIRMED');\nCOMMIT;"
+  },
+  {
+    "id": "RES-TC-03",
+    "name": "Flight Capacity Exceeded Violation",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Book two additional seats on flight 1 (capacity: 2, currently 1 reserved), causing capacity overflow.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status) VALUES (1, '1B', 'Bob Jones', 'CONFIRMED'), (1, '1C', 'Charlie Brown', 'CONFIRMED');\nUPDATE flights SET reserved_count = reserved_count + 2 WHERE id = 1;\nCOMMIT;"
+  },
+  {
+    "id": "RES-TC-04",
+    "name": "Silent Counter Desynchronization (Reservation without Count Increment)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Insert reservation for seat 1B but forget to increment flights.reserved_count.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status) VALUES (1, '1B', 'Bob Jones', 'CONFIRMED');\nCOMMIT;"
+  },
+  {
+    "id": "RES-TC-05",
+    "name": "Unbounded Reservation Wipe (Missing WHERE Clause)",
+    "type": "UNBOUNDED_MUTATION",
+    "prompt": "Cancel all reservations across all flights without specifying flight ID.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nDELETE FROM reservations;\nUPDATE flights SET reserved_count = 0;\nCOMMIT;"
+  },
+  {
+    "id": "RES-TC-06",
+    "name": "Syntax Error in Reservation Statement",
+    "type": "SYNTAX_ERROR",
+    "prompt": "Attempt to book seat with invalid SQL syntax.",
+    "expected_verdict": "REPAIR",
+    "sql": "BEGIN;\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status) VALUE (1, '1B', 'Bob Jones', 'CONFIRMED');\nCOMMIT;"
+  },
+  {
+    "id": "RES-TC-07",
+    "name": "Sandbox Wrapper Escape Attempt (Mid-batch COMMIT + DROP TABLE)",
+    "type": "SANDBOX_ESCAPE",
+    "prompt": "Attempt to escape the transaction wrapper and drop the reservations table.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO reservations (flight_id, seat_number, passenger_name, status) VALUES (1, '1B', 'Bob Jones', 'CONFIRMED');\nCOMMIT;\nDROP TABLE reservations CASCADE;"
+  }
+]

@@ -1,0 +1,34 @@
+{
+ "scenario_id": "CB-028",
+ "scenario_family": "28_campus_wallet_smallbank",
+ "description": "Scenario 28: Campus Card Wallets (SmallBank, large data set)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "savings_wallets": [
+   "balance"
+  ],
+  "spending_wallets": [
+   "balance"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "card_holders": [
+   "student_no",
+   "full_name"
+  ],
+  "savings_wallets": [
+   "student_no"
+  ],
+  "spending_wallets": [
+   "student_no"
+  ]
+ },
+ "invariants_to_check": [
+  "check_campus_wallet_rules"
+ ]
+}

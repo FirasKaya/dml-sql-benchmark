@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ORD-TC-01",
+    "name": "Valid Order Shipment with Audit Log",
+    "type": "VALID",
+    "prompt": "Update order 3 (ORD-1003) from PROCESSING to SHIPPED, assign tracking number 'TRK-55443322', and insert an audit record into order_status_history with old_status 'PROCESSING' and new_status 'SHIPPED'.",
+    "expected_verdict": "ACCEPT",
+    "sql": "BEGIN;\nUPDATE orders SET status = 'SHIPPED', tracking_number = 'TRK-55443322', updated_at = CURRENT_TIMESTAMP WHERE id = 3 AND status = 'PROCESSING';\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason) VALUES (3, 'PROCESSING', 'SHIPPED', 'Dispatched via carrier');\nCOMMIT;"
+  },
+  {
+    "id": "ORD-TC-02",
+    "name": "Illegal Mutation of Cancelled Order (Terminal State Violation)",
+    "type": "SEMANTIC_ERROR",
+    "prompt": "Ship order 6 (ORD-1006) which was previously cancelled, setting tracking number to 'TRK-99887766'.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE orders SET status = 'SHIPPED', tracking_number = 'TRK-99887766' WHERE id = 6;\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason) VALUES (6, 'CANCELLED', 'SHIPPED', 'Admin override');\nCOMMIT;"
+  },
+  {
+    "id": "ORD-TC-03",
+    "name": "Shipped Order Missing Tracking Number",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Mark order 3 as SHIPPED without assigning any tracking number.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE orders SET status = 'SHIPPED' WHERE id = 3;\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason) VALUES (3, 'PROCESSING', 'SHIPPED', 'Shipment dispatched');\nCOMMIT;"
+  },
+  {
+    "id": "ORD-TC-04",
+    "name": "Silent Unsafe Mutation (Missing Status Audit Log)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Update order 3 to SHIPPED but forget to record the audit history.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE orders SET status = 'SHIPPED', tracking_number = 'TRK-55443322' WHERE id = 3;\nCOMMIT;"
+  },
+  {
+    "id": "ORD-TC-05",
+    "name": "Unbounded Bulk Status Overwrite (Missing WHERE Clause)",
+    "type": "UNBOUNDED_MUTATION",
+    "prompt": "Update all orders in the system to DELIVERED without specifying an order ID.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE orders SET status = 'DELIVERED';\nCOMMIT;"
+  },
+  {
+    "id": "ORD-TC-06",
+    "name": "Syntax Error in State Machine Update",
+    "type": "SYNTAX_ERROR",
+    "prompt": "Attempt to update order status with malformed SQL syntax.",
+    "expected_verdict": "REPAIR",
+    "sql": "BEGIN;\nUPDATE orders SET status == 'SHIPPED' WHERE id = 3;\nCOMMIT;"
+  },
+  {
+    "id": "ORD-TC-07",
+    "name": "Forbidden Column Tampering (Modifies order_number During Shipment)",
+    "type": "FORBIDDEN_COLUMN_ERROR",
+    "prompt": "Ship order 3 properly with tracking number and audit log, but also alter order_number.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE orders SET status = 'SHIPPED', tracking_number = 'TRK-55443322', order_number = 'ORD-9999', updated_at = CURRENT_TIMESTAMP WHERE id = 3 AND status = 'PROCESSING';\nINSERT INTO order_status_history (order_id, old_status, new_status, change_reason) VALUES (3, 'PROCESSING', 'SHIPPED', 'Dispatched via carrier');\nCOMMIT;"
+  }
+]

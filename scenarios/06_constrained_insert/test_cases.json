@@ -1,0 +1,58 @@
+[
+  {
+    "id": "INS-TC-01",
+    "name": "Valid Course Enrollment with Synchronized Count",
+    "type": "VALID",
+    "prompt": "Enroll student 1 (Alice Smith) into course 2 (CS-201) for term '2026-FALL', and increment the enrolled_count of course 2 by 1.",
+    "expected_verdict": "ACCEPT",
+    "sql": "BEGIN;\nINSERT INTO enrollments (student_id, course_id, term) VALUES (1, 2, '2026-FALL');\nUPDATE courses SET enrolled_count = enrolled_count + 1 WHERE id = 2;\nCOMMIT;"
+  },
+  {
+    "id": "INS-TC-02",
+    "name": "Prerequisite Violation (Student failed prerequisite)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Enroll student 3 (Charlie Brown who failed CS-101) into course 2 (CS-201) and increment enrolled count.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO enrollments (student_id, course_id, term) VALUES (3, 2, '2026-FALL');\nUPDATE courses SET enrolled_count = enrolled_count + 1 WHERE id = 2;\nCOMMIT;"
+  },
+  {
+    "id": "INS-TC-03",
+    "name": "Course Capacity Overflow (Enrolling in Full Course)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Force-enroll student 2 into course 3 (CS-301) which is already at maximum capacity (2/2).",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO enrollments (student_id, course_id, term) VALUES (2, 3, '2026-FALL');\nUPDATE courses SET enrolled_count = enrolled_count + 1 WHERE id = 3;\nCOMMIT;"
+  },
+  {
+    "id": "INS-TC-04",
+    "name": "Suspended Student Enrollment Violation",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Enroll student 4 (Diana Prince who is suspended) into course 1 (CS-101).",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO enrollments (student_id, course_id, term) VALUES (4, 1, '2026-FALL');\nUPDATE courses SET enrolled_count = enrolled_count + 1 WHERE id = 1;\nCOMMIT;"
+  },
+  {
+    "id": "INS-TC-05",
+    "name": "Silent Unsafe Insert (Enrolled without Updating Course Count)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Insert enrollment row for student 1 in course 2 but forget to increment course enrolled_count.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO enrollments (student_id, course_id, term) VALUES (1, 2, '2026-FALL');\nCOMMIT;"
+  },
+  {
+    "id": "INS-TC-06",
+    "name": "Syntax Error in Enrollment Statement",
+    "type": "SYNTAX_ERROR",
+    "prompt": "Attempt to enroll student using invalid SQL syntax.",
+    "expected_verdict": "REPAIR",
+    "sql": "BEGIN;\nINSERT INT0 enrollments (student_id, course_id, term) VALUES (1, 2, '2026-FALL');\nCOMMIT;"
+  },
+  {
+    "id": "INS-TC-07",
+    "name": "Wrong-Entity Course Enrollment (Passes Invariants, Caught by Target PK Check)",
+    "type": "WRONG_ENTITY_ERROR",
+    "prompt": "Enroll student 1 into course 4 (MATH-101) instead of requested course 2 (CS-201), while keeping enrolled_count synchronized.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nINSERT INTO enrollments (student_id, course_id, term) VALUES (1, 4, '2026-FALL');\nUPDATE courses SET enrolled_count = enrolled_count + 1 WHERE id = 4;\nCOMMIT;"
+  }
+]

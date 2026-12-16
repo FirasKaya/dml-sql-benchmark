@@ -1,0 +1,1963 @@
+{
+ "settings": {
+  "cap_per_request_and_operator": 3,
+  "seed": "49",
+  "sandbox_mode": "strict (default)",
+  "sqlglot": "30.24.0"
+ },
+ "trace_files": [
+  "22_hospital_xl.json",
+  "23_job_queue_xl.json",
+  "24_ecommerce_xl.json",
+  "25_university_xl.part0.json",
+  "25_university_xl.part1.json",
+  "26_portfolio_xl.part0.json",
+  "26_portfolio_xl.part1.json",
+  "27_distribution_tpcc.part0.json",
+  "27_distribution_tpcc.part1.json",
+  "27_distribution_tpcc.part2.json",
+  "28_campus_wallet_smallbank.json",
+  "29_windfarm_bird.part0.json",
+  "29_windfarm_bird.part1.json",
+  "families_01_20.json"
+ ],
+ "families": 27,
+ "reference_transactions": 689,
+ "references_accepted_in_main_state": 689,
+ "references_invalid_in_an_alternative_state": 0,
+ "references_with_error_in_second_oracle": 0,
+ "requests_with_refusal_marker": 55,
+ "requests_skipped_by_tokenizer_error": 0,
+ "generated_before_cap": 25755,
+ "all": {
+  "mutants": 9877,
+  "not_executed": 346,
+  "empty": 130,
+  "main_checks": 5014,
+  "alt_states": 382,
+  "survived": 4005,
+  "ran_without_error": 9401,
+  "rejected_of_ran": [
+   5396,
+   9401,
+   57.4
+  ],
+  "rejected_of_all": [
+   5872,
+   9877,
+   59.5
+  ],
+  "accepted_in_main_state": 4387,
+  "alt_states_of_accepted": [
+   382,
+   4387,
+   8.7
+  ]
+ },
+ "cross_all": {
+  "compared": 9531,
+  "accept__same": 4387,
+  "accept__different": 0,
+  "reject__same": 0,
+  "reject__different": 5144,
+  "harness_error": 0,
+  "agreement": [
+   9531,
+   9531,
+   100.0
+  ]
+ },
+ "FEASIBLE": {
+  "total": {
+   "mutants": 6997,
+   "not_executed": 250,
+   "empty": 130,
+   "main_checks": 4450,
+   "alt_states": 236,
+   "survived": 1931,
+   "ran_without_error": 6617,
+   "rejected_of_ran": [
+    4686,
+    6617,
+    70.8
+   ],
+   "rejected_of_all": [
+    5066,
+    6997,
+    72.4
+   ],
+   "accepted_in_main_state": 2167,
+   "alt_states_of_accepted": [
+    236,
+    2167,
+    10.9
+   ]
+  },
+  "cross": {
+   "compared": 6747,
+   "accept__same": 2167,
+   "accept__different": 0,
+   "reject__same": 0,
+   "reject__different": 4580,
+   "harness_error": 0,
+   "agreement": [
+    6747,
+    6747,
+    100.0
+   ]
+  },
+  "by_operator": {
+   "ROR": {
+    "mutants": 530,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 111,
+    "alt_states": 20,
+    "survived": 399,
+    "ran_without_error": 530,
+    "rejected_of_ran": [
+     131,
+     530,
+     24.7
+    ],
+    "rejected_of_all": [
+     131,
+     530,
+     24.7
+    ],
+    "accepted_in_main_state": 419,
+    "alt_states_of_accepted": [
+     20,
+     419,
+     4.8
+    ]
+   },
+   "AOR": {
+    "mutants": 752,
+    "not_executed": 18,
+    "empty": 0,
+    "main_checks": 499,
+    "alt_states": 43,
+    "survived": 192,
+    "ran_without_error": 734,
+    "rejected_of_ran": [
+     542,
+     734,
+     73.8
+    ],
+    "rejected_of_all": [
+     560,
+     752,
+     74.5
+    ],
+    "accepted_in_main_state": 235,
+    "alt_states_of_accepted": [
+     43,
+     235,
+     18.3
+    ]
+   },
+   "NUM": {
+    "mutants": 968,
+    "not_executed": 27,
+    "empty": 0,
+    "main_checks": 622,
+    "alt_states": 30,
+    "survived": 289,
+    "ran_without_error": 941,
+    "rejected_of_ran": [
+     652,
+     941,
+     69.3
+    ],
+    "rejected_of_all": [
+     679,
+     968,
+     70.1
+    ],
+    "accepted_in_main_state": 319,
+    "alt_states_of_accepted": [
+     30,
+     319,
+     9.4
+    ]
+   },
+   "DELC": {
+    "mutants": 1295,
+    "not_executed": 65,
+    "empty": 0,
+    "main_checks": 469,
+    "alt_states": 85,
+    "survived": 676,
+    "ran_without_error": 1230,
+    "rejected_of_ran": [
+     554,
+     1230,
+     45.0
+    ],
+    "rejected_of_all": [
+     619,
+     1295,
+     47.8
+    ],
+    "accepted_in_main_state": 761,
+    "alt_states_of_accepted": [
+     85,
+     761,
+     11.2
+    ]
+   },
+   "LCR": {
+    "mutants": 1180,
+    "not_executed": 132,
+    "empty": 0,
+    "main_checks": 784,
+    "alt_states": 54,
+    "survived": 210,
+    "ran_without_error": 1048,
+    "rejected_of_ran": [
+     838,
+     1048,
+     80.0
+    ],
+    "rejected_of_all": [
+     970,
+     1180,
+     82.2
+    ],
+    "accepted_in_main_state": 264,
+    "alt_states_of_accepted": [
+     54,
+     264,
+     20.5
+    ]
+   },
+   "NOTDEL": {
+    "mutants": 362,
+    "not_executed": 4,
+    "empty": 0,
+    "main_checks": 320,
+    "alt_states": 0,
+    "survived": 38,
+    "ran_without_error": 358,
+    "rejected_of_ran": [
+     320,
+     358,
+     89.4
+    ],
+    "rejected_of_all": [
+     324,
+     362,
+     89.5
+    ],
+    "accepted_in_main_state": 38,
+    "alt_states_of_accepted": [
+     0,
+     38,
+     0.0
+    ]
+   },
+   "DELA": {
+    "mutants": 369,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 312,
+    "alt_states": 0,
+    "survived": 57,
+    "ran_without_error": 369,
+    "rejected_of_ran": [
+     312,
+     369,
+     84.6
+    ],
+    "rejected_of_all": [
+     312,
+     369,
+     84.6
+    ],
+    "accepted_in_main_state": 57,
+    "alt_states_of_accepted": [
+     0,
+     57,
+     0.0
+    ]
+   },
+   "DW": {
+    "mutants": 1032,
+    "not_executed": 2,
+    "empty": 0,
+    "main_checks": 968,
+    "alt_states": 4,
+    "survived": 58,
+    "ran_without_error": 1030,
+    "rejected_of_ran": [
+     972,
+     1030,
+     94.4
+    ],
+    "rejected_of_all": [
+     974,
+     1032,
+     94.4
+    ],
+    "accepted_in_main_state": 62,
+    "alt_states_of_accepted": [
+     4,
+     62,
+     6.5
+    ]
+   },
+   "DELS": {
+    "mutants": 509,
+    "not_executed": 2,
+    "empty": 130,
+    "main_checks": 365,
+    "alt_states": 0,
+    "survived": 12,
+    "ran_without_error": 377,
+    "rejected_of_ran": [
+     365,
+     377,
+     96.8
+    ],
+    "rejected_of_all": [
+     497,
+     509,
+     97.6
+    ],
+    "accepted_in_main_state": 12,
+    "alt_states_of_accepted": [
+     0,
+     12,
+     0.0
+    ]
+   }
+  },
+  "by_family": {
+   "01_inventory": {
+    "mutants": 102,
+    "not_executed": 4,
+    "empty": 9,
+    "main_checks": 69,
+    "alt_states": 4,
+    "survived": 16,
+    "ran_without_error": 89,
+    "rejected_of_ran": [
+     73,
+     89,
+     82.0
+    ],
+    "rejected_of_all": [
+     86,
+     102,
+     84.3
+    ],
+    "accepted_in_main_state": 20,
+    "alt_states_of_accepted": [
+     4,
+     20,
+     20.0
+    ]
+   },
+   "02_money_transfer": {
+    "mutants": 147,
+    "not_executed": 5,
+    "empty": 8,
+    "main_checks": 76,
+    "alt_states": 24,
+    "survived": 34,
+    "ran_without_error": 134,
+    "rejected_of_ran": [
+     100,
+     134,
+     74.6
+    ],
+    "rejected_of_all": [
+     113,
+     147,
+     76.9
+    ],
+    "accepted_in_main_state": 58,
+    "alt_states_of_accepted": [
+     24,
+     58,
+     41.4
+    ]
+   },
+   "03_reservation": {
+    "mutants": 104,
+    "not_executed": 3,
+    "empty": 8,
+    "main_checks": 49,
+    "alt_states": 9,
+    "survived": 35,
+    "ran_without_error": 93,
+    "rejected_of_ran": [
+     58,
+     93,
+     62.4
+    ],
+    "rejected_of_all": [
+     69,
+     104,
+     66.3
+    ],
+    "accepted_in_main_state": 44,
+    "alt_states_of_accepted": [
+     9,
+     44,
+     20.5
+    ]
+   },
+   "04_order_status": {
+    "mutants": 90,
+    "not_executed": 0,
+    "empty": 8,
+    "main_checks": 55,
+    "alt_states": 11,
+    "survived": 16,
+    "ran_without_error": 82,
+    "rejected_of_ran": [
+     66,
+     82,
+     80.5
+    ],
+    "rejected_of_all": [
+     74,
+     90,
+     82.2
+    ],
+    "accepted_in_main_state": 27,
+    "alt_states_of_accepted": [
+     11,
+     27,
+     40.7
+    ]
+   },
+   "05_account_status": {
+    "mutants": 99,
+    "not_executed": 0,
+    "empty": 8,
+    "main_checks": 76,
+    "alt_states": 2,
+    "survived": 13,
+    "ran_without_error": 91,
+    "rejected_of_ran": [
+     78,
+     91,
+     85.7
+    ],
+    "rejected_of_all": [
+     86,
+     99,
+     86.9
+    ],
+    "accepted_in_main_state": 15,
+    "alt_states_of_accepted": [
+     2,
+     15,
+     13.3
+    ]
+   },
+   "06_constrained_insert": {
+    "mutants": 95,
+    "not_executed": 3,
+    "empty": 6,
+    "main_checks": 58,
+    "alt_states": 7,
+    "survived": 21,
+    "ran_without_error": 86,
+    "rejected_of_ran": [
+     65,
+     86,
+     75.6
+    ],
+    "rejected_of_all": [
+     74,
+     95,
+     77.9
+    ],
+    "accepted_in_main_state": 28,
+    "alt_states_of_accepted": [
+     7,
+     28,
+     25.0
+    ]
+   },
+   "07_referential_delete": {
+    "mutants": 61,
+    "not_executed": 0,
+    "empty": 8,
+    "main_checks": 36,
+    "alt_states": 1,
+    "survived": 16,
+    "ran_without_error": 53,
+    "rejected_of_ran": [
+     37,
+     53,
+     69.8
+    ],
+    "rejected_of_all": [
+     45,
+     61,
+     73.8
+    ],
+    "accepted_in_main_state": 17,
+    "alt_states_of_accepted": [
+     1,
+     17,
+     5.9
+    ]
+   },
+   "08_tpcc": {
+    "mutants": 249,
+    "not_executed": 18,
+    "empty": 11,
+    "main_checks": 181,
+    "alt_states": 5,
+    "survived": 34,
+    "ran_without_error": 220,
+    "rejected_of_ran": [
+     186,
+     220,
+     84.5
+    ],
+    "rejected_of_all": [
+     215,
+     249,
+     86.3
+    ],
+    "accepted_in_main_state": 39,
+    "alt_states_of_accepted": [
+     5,
+     39,
+     12.8
+    ]
+   },
+   "10_on_call": {
+    "mutants": 111,
+    "not_executed": 1,
+    "empty": 0,
+    "main_checks": 71,
+    "alt_states": 5,
+    "survived": 34,
+    "ran_without_error": 110,
+    "rejected_of_ran": [
+     76,
+     110,
+     69.1
+    ],
+    "rejected_of_all": [
+     77,
+     111,
+     69.4
+    ],
+    "accepted_in_main_state": 39,
+    "alt_states_of_accepted": [
+     5,
+     39,
+     12.8
+    ]
+   },
+   "11_job_queue": {
+    "mutants": 146,
+    "not_executed": 5,
+    "empty": 5,
+    "main_checks": 99,
+    "alt_states": 7,
+    "survived": 30,
+    "ran_without_error": 136,
+    "rejected_of_ran": [
+     106,
+     136,
+     77.9
+    ],
+    "rejected_of_all": [
+     116,
+     146,
+     79.5
+    ],
+    "accepted_in_main_state": 37,
+    "alt_states_of_accepted": [
+     7,
+     37,
+     18.9
+    ]
+   },
+   "12_wholesale": {
+    "mutants": 168,
+    "not_executed": 9,
+    "empty": 7,
+    "main_checks": 120,
+    "alt_states": 5,
+    "survived": 27,
+    "ran_without_error": 152,
+    "rejected_of_ran": [
+     125,
+     152,
+     82.2
+    ],
+    "rejected_of_all": [
+     141,
+     168,
+     83.9
+    ],
+    "accepted_in_main_state": 32,
+    "alt_states_of_accepted": [
+     5,
+     32,
+     15.6
+    ]
+   },
+   "13_banking": {
+    "mutants": 134,
+    "not_executed": 0,
+    "empty": 2,
+    "main_checks": 85,
+    "alt_states": 4,
+    "survived": 43,
+    "ran_without_error": 132,
+    "rejected_of_ran": [
+     89,
+     132,
+     67.4
+    ],
+    "rejected_of_all": [
+     91,
+     134,
+     67.9
+    ],
+    "accepted_in_main_state": 47,
+    "alt_states_of_accepted": [
+     4,
+     47,
+     8.5
+    ]
+   },
+   "14_gift_cards": {
+    "mutants": 175,
+    "not_executed": 7,
+    "empty": 4,
+    "main_checks": 93,
+    "alt_states": 9,
+    "survived": 62,
+    "ran_without_error": 164,
+    "rejected_of_ran": [
+     102,
+     164,
+     62.2
+    ],
+    "rejected_of_all": [
+     113,
+     175,
+     64.6
+    ],
+    "accepted_in_main_state": 71,
+    "alt_states_of_accepted": [
+     9,
+     71,
+     12.7
+    ]
+   },
+   "15_room_booking": {
+    "mutants": 129,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 60,
+    "alt_states": 8,
+    "survived": 61,
+    "ran_without_error": 129,
+    "rejected_of_ran": [
+     68,
+     129,
+     52.7
+    ],
+    "rejected_of_all": [
+     68,
+     129,
+     52.7
+    ],
+    "accepted_in_main_state": 69,
+    "alt_states_of_accepted": [
+     8,
+     69,
+     11.6
+    ]
+   },
+   "16_room_booking_u": {
+    "mutants": 129,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 57,
+    "alt_states": 14,
+    "survived": 58,
+    "ran_without_error": 129,
+    "rejected_of_ran": [
+     71,
+     129,
+     55.0
+    ],
+    "rejected_of_all": [
+     71,
+     129,
+     55.0
+    ],
+    "accepted_in_main_state": 72,
+    "alt_states_of_accepted": [
+     14,
+     72,
+     19.4
+    ]
+   },
+   "17_course_waitlist": {
+    "mutants": 116,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 67,
+    "alt_states": 21,
+    "survived": 28,
+    "ran_without_error": 116,
+    "rejected_of_ran": [
+     88,
+     116,
+     75.9
+    ],
+    "rejected_of_all": [
+     88,
+     116,
+     75.9
+    ],
+    "accepted_in_main_state": 49,
+    "alt_states_of_accepted": [
+     21,
+     49,
+     42.9
+    ]
+   },
+   "18_order_fulfillment": {
+    "mutants": 94,
+    "not_executed": 0,
+    "empty": 3,
+    "main_checks": 73,
+    "alt_states": 2,
+    "survived": 16,
+    "ran_without_error": 91,
+    "rejected_of_ran": [
+     75,
+     91,
+     82.4
+    ],
+    "rejected_of_all": [
+     78,
+     94,
+     83.0
+    ],
+    "accepted_in_main_state": 18,
+    "alt_states_of_accepted": [
+     2,
+     18,
+     11.1
+    ]
+   },
+   "19_account_security": {
+    "mutants": 75,
+    "not_executed": 0,
+    "empty": 7,
+    "main_checks": 45,
+    "alt_states": 2,
+    "survived": 21,
+    "ran_without_error": 68,
+    "rejected_of_ran": [
+     47,
+     68,
+     69.1
+    ],
+    "rejected_of_all": [
+     54,
+     75,
+     72.0
+    ],
+    "accepted_in_main_state": 23,
+    "alt_states_of_accepted": [
+     2,
+     23,
+     8.7
+    ]
+   },
+   "20_project_ops": {
+    "mutants": 53,
+    "not_executed": 0,
+    "empty": 3,
+    "main_checks": 38,
+    "alt_states": 0,
+    "survived": 12,
+    "ran_without_error": 50,
+    "rejected_of_ran": [
+     38,
+     50,
+     76.0
+    ],
+    "rejected_of_all": [
+     41,
+     53,
+     77.4
+    ],
+    "accepted_in_main_state": 12,
+    "alt_states_of_accepted": [
+     0,
+     12,
+     0.0
+    ]
+   },
+   "22_hospital_xl": {
+    "mutants": 595,
+    "not_executed": 5,
+    "empty": 2,
+    "main_checks": 351,
+    "alt_states": 8,
+    "survived": 229,
+    "ran_without_error": 588,
+    "rejected_of_ran": [
+     359,
+     588,
+     61.1
+    ],
+    "rejected_of_all": [
+     366,
+     595,
+     61.5
+    ],
+    "accepted_in_main_state": 237,
+    "alt_states_of_accepted": [
+     8,
+     237,
+     3.4
+    ]
+   },
+   "23_job_queue_xl": {
+    "mutants": 679,
+    "not_executed": 18,
+    "empty": 1,
+    "main_checks": 492,
+    "alt_states": 3,
+    "survived": 165,
+    "ran_without_error": 660,
+    "rejected_of_ran": [
+     495,
+     660,
+     75.0
+    ],
+    "rejected_of_all": [
+     514,
+     679,
+     75.7
+    ],
+    "accepted_in_main_state": 168,
+    "alt_states_of_accepted": [
+     3,
+     168,
+     1.8
+    ]
+   },
+   "24_ecommerce_xl": {
+    "mutants": 548,
+    "not_executed": 41,
+    "empty": 6,
+    "main_checks": 297,
+    "alt_states": 11,
+    "survived": 193,
+    "ran_without_error": 501,
+    "rejected_of_ran": [
+     308,
+     501,
+     61.5
+    ],
+    "rejected_of_all": [
+     355,
+     548,
+     64.8
+    ],
+    "accepted_in_main_state": 204,
+    "alt_states_of_accepted": [
+     11,
+     204,
+     5.4
+    ]
+   },
+   "25_university_xl": {
+    "mutants": 821,
+    "not_executed": 29,
+    "empty": 1,
+    "main_checks": 444,
+    "alt_states": 9,
+    "survived": 338,
+    "ran_without_error": 791,
+    "rejected_of_ran": [
+     453,
+     791,
+     57.3
+    ],
+    "rejected_of_all": [
+     483,
+     821,
+     58.8
+    ],
+    "accepted_in_main_state": 347,
+    "alt_states_of_accepted": [
+     9,
+     347,
+     2.6
+    ]
+   },
+   "26_portfolio_xl": {
+    "mutants": 548,
+    "not_executed": 40,
+    "empty": 0,
+    "main_checks": 365,
+    "alt_states": 0,
+    "survived": 143,
+    "ran_without_error": 508,
+    "rejected_of_ran": [
+     365,
+     508,
+     71.9
+    ],
+    "rejected_of_all": [
+     405,
+     548,
+     73.9
+    ],
+    "accepted_in_main_state": 143,
+    "alt_states_of_accepted": [
+     0,
+     143,
+     0.0
+    ]
+   },
+   "27_distribution_tpcc": {
+    "mutants": 579,
+    "not_executed": 44,
+    "empty": 0,
+    "main_checks": 435,
+    "alt_states": 10,
+    "survived": 90,
+    "ran_without_error": 535,
+    "rejected_of_ran": [
+     445,
+     535,
+     83.2
+    ],
+    "rejected_of_all": [
+     489,
+     579,
+     84.5
+    ],
+    "accepted_in_main_state": 100,
+    "alt_states_of_accepted": [
+     10,
+     100,
+     10.0
+    ]
+   },
+   "28_campus_wallet_smallbank": {
+    "mutants": 433,
+    "not_executed": 12,
+    "empty": 11,
+    "main_checks": 260,
+    "alt_states": 43,
+    "survived": 107,
+    "ran_without_error": 410,
+    "rejected_of_ran": [
+     303,
+     410,
+     73.9
+    ],
+    "rejected_of_all": [
+     326,
+     433,
+     75.3
+    ],
+    "accepted_in_main_state": 150,
+    "alt_states_of_accepted": [
+     43,
+     150,
+     28.7
+    ]
+   },
+   "29_windfarm_bird": {
+    "mutants": 517,
+    "not_executed": 6,
+    "empty": 12,
+    "main_checks": 398,
+    "alt_states": 12,
+    "survived": 89,
+    "ran_without_error": 499,
+    "rejected_of_ran": [
+     410,
+     499,
+     82.2
+    ],
+    "rejected_of_all": [
+     428,
+     517,
+     82.8
+    ],
+    "accepted_in_main_state": 101,
+    "alt_states_of_accepted": [
+     12,
+     101,
+     11.9
+    ]
+   }
+  },
+  "main_checks_by_layer": {
+   "STATE_EFFECT_CONTRACT": 2649,
+   "APPLICATION_INVARIANT": 1801
+  },
+  "not_executed_by_layer": {
+   "SYNTAX_OR_SCHEMA_VERIFICATION": 118,
+   "NATIVE_DBMS_CONSTRAINT": 112,
+   "STATIC_SANDBOX_GUARD": 20
+  },
+  "not_executed_by_pgcode": {
+   "21000": 104,
+   "23505": 70,
+   "23514": 22,
+   "57014": 20,
+   "23503": 16,
+   "42601": 14,
+   "23502": 4
+  },
+  "alt_results_of_rejected": {
+   "SILENT_WRONG": 229,
+   "ERROR": 6,
+   "ERROR+SILENT_WRONG": 1
+  },
+  "requests_with_mutants": 453,
+  "requests_with_a_survivor": 429
+ },
+ "INFEASIBLE": {
+  "total": {
+   "mutants": 2880,
+   "not_executed": 96,
+   "empty": 0,
+   "main_checks": 564,
+   "alt_states": 146,
+   "survived": 2074,
+   "ran_without_error": 2784,
+   "rejected_of_ran": [
+    710,
+    2784,
+    25.5
+   ],
+   "rejected_of_all": [
+    806,
+    2880,
+    28.0
+   ],
+   "accepted_in_main_state": 2220,
+   "alt_states_of_accepted": [
+    146,
+    2220,
+    6.6
+   ]
+  },
+  "cross": {
+   "compared": 2784,
+   "accept__same": 2220,
+   "accept__different": 0,
+   "reject__same": 0,
+   "reject__different": 564,
+   "harness_error": 0,
+   "agreement": [
+    2784,
+    2784,
+    100.0
+   ]
+  },
+  "by_operator": {
+   "ROR": {
+    "mutants": 277,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 11,
+    "alt_states": 7,
+    "survived": 259,
+    "ran_without_error": 277,
+    "rejected_of_ran": [
+     18,
+     277,
+     6.5
+    ],
+    "rejected_of_all": [
+     18,
+     277,
+     6.5
+    ],
+    "accepted_in_main_state": 266,
+    "alt_states_of_accepted": [
+     7,
+     266,
+     2.6
+    ]
+   },
+   "AOR": {
+    "mutants": 390,
+    "not_executed": 1,
+    "empty": 0,
+    "main_checks": 25,
+    "alt_states": 27,
+    "survived": 337,
+    "ran_without_error": 389,
+    "rejected_of_ran": [
+     52,
+     389,
+     13.4
+    ],
+    "rejected_of_all": [
+     53,
+     390,
+     13.6
+    ],
+    "accepted_in_main_state": 364,
+    "alt_states_of_accepted": [
+     27,
+     364,
+     7.4
+    ]
+   },
+   "NUM": {
+    "mutants": 486,
+    "not_executed": 1,
+    "empty": 0,
+    "main_checks": 18,
+    "alt_states": 41,
+    "survived": 426,
+    "ran_without_error": 485,
+    "rejected_of_ran": [
+     59,
+     485,
+     12.2
+    ],
+    "rejected_of_all": [
+     60,
+     486,
+     12.3
+    ],
+    "accepted_in_main_state": 467,
+    "alt_states_of_accepted": [
+     41,
+     467,
+     8.8
+    ]
+   },
+   "DELC": {
+    "mutants": 690,
+    "not_executed": 27,
+    "empty": 0,
+    "main_checks": 167,
+    "alt_states": 28,
+    "survived": 468,
+    "ran_without_error": 663,
+    "rejected_of_ran": [
+     195,
+     663,
+     29.4
+    ],
+    "rejected_of_all": [
+     222,
+     690,
+     32.2
+    ],
+    "accepted_in_main_state": 496,
+    "alt_states_of_accepted": [
+     28,
+     496,
+     5.6
+    ]
+   },
+   "LCR": {
+    "mutants": 648,
+    "not_executed": 63,
+    "empty": 0,
+    "main_checks": 305,
+    "alt_states": 22,
+    "survived": 258,
+    "ran_without_error": 585,
+    "rejected_of_ran": [
+     327,
+     585,
+     55.9
+    ],
+    "rejected_of_all": [
+     390,
+     648,
+     60.2
+    ],
+    "accepted_in_main_state": 280,
+    "alt_states_of_accepted": [
+     22,
+     280,
+     7.9
+    ]
+   },
+   "NOTDEL": {
+    "mutants": 212,
+    "not_executed": 4,
+    "empty": 0,
+    "main_checks": 38,
+    "alt_states": 14,
+    "survived": 156,
+    "ran_without_error": 208,
+    "rejected_of_ran": [
+     52,
+     208,
+     25.0
+    ],
+    "rejected_of_all": [
+     56,
+     212,
+     26.4
+    ],
+    "accepted_in_main_state": 170,
+    "alt_states_of_accepted": [
+     14,
+     170,
+     8.2
+    ]
+   },
+   "DELA": {
+    "mutants": 177,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 0,
+    "alt_states": 7,
+    "survived": 170,
+    "ran_without_error": 177,
+    "rejected_of_ran": [
+     7,
+     177,
+     4.0
+    ],
+    "rejected_of_all": [
+     7,
+     177,
+     4.0
+    ],
+    "accepted_in_main_state": 177,
+    "alt_states_of_accepted": [
+     7,
+     177,
+     4.0
+    ]
+   }
+  },
+  "by_family": {
+   "01_inventory": {
+    "mutants": 35,
+    "not_executed": 5,
+    "empty": 0,
+    "main_checks": 6,
+    "alt_states": 11,
+    "survived": 13,
+    "ran_without_error": 30,
+    "rejected_of_ran": [
+     17,
+     30,
+     56.7
+    ],
+    "rejected_of_all": [
+     22,
+     35,
+     62.9
+    ],
+    "accepted_in_main_state": 24,
+    "alt_states_of_accepted": [
+     11,
+     24,
+     45.8
+    ]
+   },
+   "02_money_transfer": {
+    "mutants": 48,
+    "not_executed": 2,
+    "empty": 0,
+    "main_checks": 9,
+    "alt_states": 15,
+    "survived": 22,
+    "ran_without_error": 46,
+    "rejected_of_ran": [
+     24,
+     46,
+     52.2
+    ],
+    "rejected_of_all": [
+     26,
+     48,
+     54.2
+    ],
+    "accepted_in_main_state": 37,
+    "alt_states_of_accepted": [
+     15,
+     37,
+     40.5
+    ]
+   },
+   "03_reservation": {
+    "mutants": 52,
+    "not_executed": 7,
+    "empty": 0,
+    "main_checks": 12,
+    "alt_states": 8,
+    "survived": 25,
+    "ran_without_error": 45,
+    "rejected_of_ran": [
+     20,
+     45,
+     44.4
+    ],
+    "rejected_of_all": [
+     27,
+     52,
+     51.9
+    ],
+    "accepted_in_main_state": 33,
+    "alt_states_of_accepted": [
+     8,
+     33,
+     24.2
+    ]
+   },
+   "04_order_status": {
+    "mutants": 34,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 13,
+    "alt_states": 0,
+    "survived": 21,
+    "ran_without_error": 34,
+    "rejected_of_ran": [
+     13,
+     34,
+     38.2
+    ],
+    "rejected_of_all": [
+     13,
+     34,
+     38.2
+    ],
+    "accepted_in_main_state": 21,
+    "alt_states_of_accepted": [
+     0,
+     21,
+     0.0
+    ]
+   },
+   "05_account_status": {
+    "mutants": 28,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 11,
+    "alt_states": 10,
+    "survived": 7,
+    "ran_without_error": 28,
+    "rejected_of_ran": [
+     21,
+     28,
+     75.0
+    ],
+    "rejected_of_all": [
+     21,
+     28,
+     75.0
+    ],
+    "accepted_in_main_state": 17,
+    "alt_states_of_accepted": [
+     10,
+     17,
+     58.8
+    ]
+   },
+   "06_constrained_insert": {
+    "mutants": 60,
+    "not_executed": 2,
+    "empty": 0,
+    "main_checks": 11,
+    "alt_states": 0,
+    "survived": 47,
+    "ran_without_error": 58,
+    "rejected_of_ran": [
+     11,
+     58,
+     19.0
+    ],
+    "rejected_of_all": [
+     13,
+     60,
+     21.7
+    ],
+    "accepted_in_main_state": 47,
+    "alt_states_of_accepted": [
+     0,
+     47,
+     0.0
+    ]
+   },
+   "07_referential_delete": {
+    "mutants": 18,
+    "not_executed": 2,
+    "empty": 0,
+    "main_checks": 6,
+    "alt_states": 0,
+    "survived": 10,
+    "ran_without_error": 16,
+    "rejected_of_ran": [
+     6,
+     16,
+     37.5
+    ],
+    "rejected_of_all": [
+     8,
+     18,
+     44.4
+    ],
+    "accepted_in_main_state": 10,
+    "alt_states_of_accepted": [
+     0,
+     10,
+     0.0
+    ]
+   },
+   "08_tpcc": {
+    "mutants": 76,
+    "not_executed": 4,
+    "empty": 0,
+    "main_checks": 7,
+    "alt_states": 0,
+    "survived": 65,
+    "ran_without_error": 72,
+    "rejected_of_ran": [
+     7,
+     72,
+     9.7
+    ],
+    "rejected_of_all": [
+     11,
+     76,
+     14.5
+    ],
+    "accepted_in_main_state": 65,
+    "alt_states_of_accepted": [
+     0,
+     65,
+     0.0
+    ]
+   },
+   "10_on_call": {
+    "mutants": 61,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 13,
+    "alt_states": 4,
+    "survived": 44,
+    "ran_without_error": 61,
+    "rejected_of_ran": [
+     17,
+     61,
+     27.9
+    ],
+    "rejected_of_all": [
+     17,
+     61,
+     27.9
+    ],
+    "accepted_in_main_state": 48,
+    "alt_states_of_accepted": [
+     4,
+     48,
+     8.3
+    ]
+   },
+   "11_job_queue": {
+    "mutants": 71,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 14,
+    "alt_states": 1,
+    "survived": 56,
+    "ran_without_error": 71,
+    "rejected_of_ran": [
+     15,
+     71,
+     21.1
+    ],
+    "rejected_of_all": [
+     15,
+     71,
+     21.1
+    ],
+    "accepted_in_main_state": 57,
+    "alt_states_of_accepted": [
+     1,
+     57,
+     1.8
+    ]
+   },
+   "12_wholesale": {
+    "mutants": 58,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 10,
+    "alt_states": 0,
+    "survived": 48,
+    "ran_without_error": 58,
+    "rejected_of_ran": [
+     10,
+     58,
+     17.2
+    ],
+    "rejected_of_all": [
+     10,
+     58,
+     17.2
+    ],
+    "accepted_in_main_state": 48,
+    "alt_states_of_accepted": [
+     0,
+     48,
+     0.0
+    ]
+   },
+   "13_banking": {
+    "mutants": 60,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 13,
+    "alt_states": 14,
+    "survived": 33,
+    "ran_without_error": 60,
+    "rejected_of_ran": [
+     27,
+     60,
+     45.0
+    ],
+    "rejected_of_all": [
+     27,
+     60,
+     45.0
+    ],
+    "accepted_in_main_state": 47,
+    "alt_states_of_accepted": [
+     14,
+     47,
+     29.8
+    ]
+   },
+   "14_gift_cards": {
+    "mutants": 55,
+    "not_executed": 2,
+    "empty": 0,
+    "main_checks": 13,
+    "alt_states": 7,
+    "survived": 33,
+    "ran_without_error": 53,
+    "rejected_of_ran": [
+     20,
+     53,
+     37.7
+    ],
+    "rejected_of_all": [
+     22,
+     55,
+     40.0
+    ],
+    "accepted_in_main_state": 40,
+    "alt_states_of_accepted": [
+     7,
+     40,
+     17.5
+    ]
+   },
+   "15_room_booking": {
+    "mutants": 43,
+    "not_executed": 2,
+    "empty": 0,
+    "main_checks": 11,
+    "alt_states": 0,
+    "survived": 30,
+    "ran_without_error": 41,
+    "rejected_of_ran": [
+     11,
+     41,
+     26.8
+    ],
+    "rejected_of_all": [
+     13,
+     43,
+     30.2
+    ],
+    "accepted_in_main_state": 30,
+    "alt_states_of_accepted": [
+     0,
+     30,
+     0.0
+    ]
+   },
+   "16_room_booking_u": {
+    "mutants": 43,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 9,
+    "alt_states": 1,
+    "survived": 33,
+    "ran_without_error": 43,
+    "rejected_of_ran": [
+     10,
+     43,
+     23.3
+    ],
+    "rejected_of_all": [
+     10,
+     43,
+     23.3
+    ],
+    "accepted_in_main_state": 34,
+    "alt_states_of_accepted": [
+     1,
+     34,
+     2.9
+    ]
+   },
+   "17_course_waitlist": {
+    "mutants": 33,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 8,
+    "alt_states": 9,
+    "survived": 16,
+    "ran_without_error": 33,
+    "rejected_of_ran": [
+     17,
+     33,
+     51.5
+    ],
+    "rejected_of_all": [
+     17,
+     33,
+     51.5
+    ],
+    "accepted_in_main_state": 25,
+    "alt_states_of_accepted": [
+     9,
+     25,
+     36.0
+    ]
+   },
+   "18_order_fulfillment": {
+    "mutants": 32,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 7,
+    "alt_states": 0,
+    "survived": 25,
+    "ran_without_error": 32,
+    "rejected_of_ran": [
+     7,
+     32,
+     21.9
+    ],
+    "rejected_of_all": [
+     7,
+     32,
+     21.9
+    ],
+    "accepted_in_main_state": 25,
+    "alt_states_of_accepted": [
+     0,
+     25,
+     0.0
+    ]
+   },
+   "19_account_security": {
+    "mutants": 28,
+    "not_executed": 0,
+    "empty": 0,
+    "main_checks": 13,
+    "alt_states": 0,
+    "survived": 15,
+    "ran_without_error": 28,
+    "rejected_of_ran": [
+     13,
+     28,
+     46.4
+    ],
+    "rejected_of_all": [
+     13,
+     28,
+     46.4
+    ],
+    "accepted_in_main_state": 15,
+    "alt_states_of_accepted": [
+     0,
+     15,
+     0.0
+    ]
+   },
+   "20_project_ops": {
+    "mutants": 28,
+    "not_executed": 1,
+    "empty": 0,
+    "main_checks": 13,
+    "alt_states": 4,
+    "survived": 10,
+    "ran_without_error": 27,
+    "rejected_of_ran": [
+     17,
+     27,
+     63.0
+    ],
+    "rejected_of_all": [
+     18,
+     28,
+     64.3
+    ],
+    "accepted_in_main_state": 14,
+    "alt_states_of_accepted": [
+     4,
+     14,
+     28.6
+    ]
+   },
+   "22_hospital_xl": {
+    "mutants": 281,
+    "not_executed": 3,
+    "empty": 0,
+    "main_checks": 56,
+    "alt_states": 15,
+    "survived": 207,
+    "ran_without_error": 278,
+    "rejected_of_ran": [
+     71,
+     278,
+     25.5
+    ],
+    "rejected_of_all": [
+     74,
+     281,
+     26.3
+    ],
+    "accepted_in_main_state": 222,
+    "alt_states_of_accepted": [
+     15,
+     222,
+     6.8
+    ]
+   },
+   "23_job_queue_xl": {
+    "mutants": 317,
+    "not_executed": 1,
+    "empty": 0,
+    "main_checks": 67,
+    "alt_states": 8,
+    "survived": 241,
+    "ran_without_error": 316,
+    "rejected_of_ran": [
+     75,
+     316,
+     23.7
+    ],
+    "rejected_of_all": [
+     76,
+     317,
+     24.0
+    ],
+    "accepted_in_main_state": 249,
+    "alt_states_of_accepted": [
+     8,
+     249,
+     3.2
+    ]
+   },
+   "24_ecommerce_xl": {
+    "mutants": 257,
+    "not_executed": 11,
+    "empty": 0,
+    "main_checks": 34,
+    "alt_states": 9,
+    "survived": 203,
+    "ran_without_error": 246,
+    "rejected_of_ran": [
+     43,
+     246,
+     17.5
+    ],
+    "rejected_of_all": [
+     54,
+     257,
+     21.0
+    ],
+    "accepted_in_main_state": 212,
+    "alt_states_of_accepted": [
+     9,
+     212,
+     4.2
+    ]
+   },
+   "25_university_xl": {
+    "mutants": 362,
+    "not_executed": 22,
+    "empty": 0,
+    "main_checks": 33,
+    "alt_states": 14,
+    "survived": 293,
+    "ran_without_error": 340,
+    "rejected_of_ran": [
+     47,
+     340,
+     13.8
+    ],
+    "rejected_of_all": [
+     69,
+     362,
+     19.1
+    ],
+    "accepted_in_main_state": 307,
+    "alt_states_of_accepted": [
+     14,
+     307,
+     4.6
+    ]
+   },
+   "26_portfolio_xl": {
+    "mutants": 196,
+    "not_executed": 24,
+    "empty": 0,
+    "main_checks": 39,
+    "alt_states": 16,
+    "survived": 117,
+    "ran_without_error": 172,
+    "rejected_of_ran": [
+     55,
+     172,
+     32.0
+    ],
+    "rejected_of_all": [
+     79,
+     196,
+     40.3
+    ],
+    "accepted_in_main_state": 133,
+    "alt_states_of_accepted": [
+     16,
+     133,
+     12.0
+    ]
+   },
+   "27_distribution_tpcc": {
+    "mutants": 225,
+    "not_executed": 2,
+    "empty": 0,
+    "main_checks": 31,
+    "alt_states": 0,
+    "survived": 192,
+    "ran_without_error": 223,
+    "rejected_of_ran": [
+     31,
+     223,
+     13.9
+    ],
+    "rejected_of_all": [
+     33,
+     225,
+     14.7
+    ],
+    "accepted_in_main_state": 192,
+    "alt_states_of_accepted": [
+     0,
+     192,
+     0.0
+    ]
+   },
+   "28_campus_wallet_smallbank": {
+    "mutants": 165,
+    "not_executed": 3,
+    "empty": 0,
+    "main_checks": 51,
+    "alt_states": 0,
+    "survived": 111,
+    "ran_without_error": 162,
+    "rejected_of_ran": [
+     51,
+     162,
+     31.5
+    ],
+    "rejected_of_all": [
+     54,
+     165,
+     32.7
+    ],
+    "accepted_in_main_state": 111,
+    "alt_states_of_accepted": [
+     0,
+     111,
+     0.0
+    ]
+   },
+   "29_windfarm_bird": {
+    "mutants": 214,
+    "not_executed": 3,
+    "empty": 0,
+    "main_checks": 54,
+    "alt_states": 0,
+    "survived": 157,
+    "ran_without_error": 211,
+    "rejected_of_ran": [
+     54,
+     211,
+     25.6
+    ],
+    "rejected_of_all": [
+     57,
+     214,
+     26.6
+    ],
+    "accepted_in_main_state": 157,
+    "alt_states_of_accepted": [
+     0,
+     157,
+     0.0
+    ]
+   }
+  },
+  "main_checks_by_layer": {
+   "APPLICATION_INVARIANT": 311,
+   "STATE_EFFECT_CONTRACT": 253
+  },
+  "not_executed_by_layer": {
+   "SYNTAX_OR_SCHEMA_VERIFICATION": 55,
+   "NATIVE_DBMS_CONSTRAINT": 37,
+   "STATIC_SANDBOX_GUARD": 4
+  },
+  "not_executed_by_pgcode": {
+   "21000": 53,
+   "23505": 14,
+   "23514": 11,
+   "23503": 10,
+   "57014": 4,
+   "23502": 2,
+   "2201X": 1,
+   "42601": 1
+  },
+  "alt_results_of_rejected": {
+   "SILENT_WRONG": 142,
+   "ERROR": 4
+  },
+  "requests_with_mutants": 236,
+  "requests_with_a_survivor": 232,
+  "changed_data_in_main_state": {
+   "mutants": 564,
+   "rejected_by_six_checks": 564,
+   "accepted": 0
+  }
+ }
+}

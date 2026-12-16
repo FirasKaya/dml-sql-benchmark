@@ -1,0 +1,7 @@
+1. A worker is identified by `worker_name` and a job by `job_id`. If the worker or the job does not exist, nothing may change.
+2. Claiming: a worker claims the next job of a queue, i.e. the `QUEUED` job of that queue with the highest `priority` and, among equal priorities, the smallest `created_seq`. The claimed job becomes `RUNNING`, its `worker_id` becomes the worker and its `attempts` increases by 1. The worker must be active (`is_active`) and must not hold more than `max_active` `RUNNING` jobs afterwards. When a worker claims several jobs at once, the jobs are taken in the same order and the worker must be able to take all of them. If there are not enough `QUEUED` jobs or the worker may not take them, nothing may change.
+3. Completing: a `RUNNING` job held by the reporting worker becomes `DONE` (its `worker_id` stays). Otherwise nothing may change.
+4. Failure: a `RUNNING` job held by the reporting worker goes back to `QUEUED` with no worker if its `attempts` is below 3; otherwise it becomes `FAILED` (its `worker_id` stays). Otherwise nothing may change.
+5. Cancelling: only a `QUEUED` job can be cancelled; it becomes `CANCELLED`. Otherwise nothing may change.
+6. Every change adds one row to `job_events`: 'CLAIMED' (with the claiming worker), 'COMPLETED', 'RETRY' or 'FAILED' (with the reporting worker), or 'CANCELLED' (with no worker).
+7. `job_id`, `queue`, `priority` and `created_seq` never change; rows of `workers` never change; rows are never deleted.

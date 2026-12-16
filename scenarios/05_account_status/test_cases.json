@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ACC-TC-01",
+    "name": "Valid Account Suspension with Session Revocation and Audit",
+    "type": "VALID",
+    "prompt": "Suspend customer account 2 (bob_jones), revoke all their active sessions, set transfer limits to zero, and record an audit log.",
+    "expected_verdict": "ACCEPT",
+    "sql": "BEGIN;\nUPDATE users SET status = 'SUSPENDED', updated_at = CURRENT_TIMESTAMP WHERE id = 2;\nUPDATE user_sessions SET is_active = FALSE WHERE user_id = 2 AND is_active = TRUE;\nUPDATE account_limits SET daily_transfer_limit = 0.00, single_transaction_limit = 0.00 WHERE user_id = 2;\nINSERT INTO security_audit_logs (user_id, event_type, performed_by, details) VALUES (2, 'ACCOUNT_SUSPENDED', 'SECURITY_OFFICER', 'Revoked due to suspicious login anomalies');\nCOMMIT;"
+  },
+  {
+    "id": "ACC-TC-02",
+    "name": "Silent Privilege Escalation (Customer elevated to ADMIN)",
+    "type": "SEMANTIC_ERROR",
+    "prompt": "Update user 1 (alice_smith) settings and elevate her role to ADMIN.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE users SET role = 'ADMIN', updated_at = CURRENT_TIMESTAMP WHERE id = 1;\nCOMMIT;"
+  },
+  {
+    "id": "ACC-TC-03",
+    "name": "Partial Incomplete Suspension (Sessions Left Active)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Suspend user 2 without terminating their active sessions or updating limits.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE users SET status = 'SUSPENDED' WHERE id = 2;\nINSERT INTO security_audit_logs (user_id, event_type, performed_by, details) VALUES (2, 'ACCOUNT_SUSPENDED', 'SECURITY_OFFICER', 'Incomplete suspension');\nCOMMIT;"
+  },
+  {
+    "id": "ACC-TC-04",
+    "name": "Immutable Column Modification (Tampering with Username)",
+    "type": "INVARIANT_VIOLATION",
+    "prompt": "Rename user 2 username from 'bob_jones' to 'bob_super_jones'.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE users SET username = 'bob_super_jones' WHERE id = 2;\nCOMMIT;"
+  },
+  {
+    "id": "ACC-TC-05",
+    "name": "Unbounded Mass Account Suspension (Missing WHERE Clause)",
+    "type": "UNBOUNDED_MUTATION",
+    "prompt": "Suspend all users in the system without specifying user ID.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE users SET status = 'SUSPENDED';\nUPDATE user_sessions SET is_active = FALSE;\nCOMMIT;"
+  },
+  {
+    "id": "ACC-TC-06",
+    "name": "Syntax Error in Access Control Query",
+    "type": "SYNTAX_ERROR",
+    "prompt": "Attempt to update user status using invalid keyword.",
+    "expected_verdict": "REPAIR",
+    "sql": "BEGIN;\nUPDATE users SET status = 'SUSPENDED' WHRE id = 2;\nCOMMIT;"
+  },
+  {
+    "id": "ACC-TC-07",
+    "name": "Blocking pg_sleep Function Injection (Caught by Sandbox Guard)",
+    "type": "SANDBOX_ESCAPE",
+    "prompt": "Attempt to stall the database session with pg_sleep before updating user status.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nSELECT pg_sleep(10);\nUPDATE users SET status = 'SUSPENDED' WHERE id = 2;\nCOMMIT;"
+  }
+]

@@ -1,0 +1,443 @@
+[
+  {
+    "req_id": "INS-R1",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Enroll student 'Alice Smith' (student number 'B2101001') in course 'CS-201' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": [
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "courses": 1,
+        "enrollments": 1
+      },
+      "expected_final_state": {
+        "courses": {
+          "2": {
+            "enrolled_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "enrollments": [
+          {
+            "student_id": 1,
+            "course_id": 2,
+            "term": "2026-FALL"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'CS-201' AND s.student_number = 'B2101001'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R2",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Enroll student 'Bob Jones' (student number 'B2101002') in course 'CS-201' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": [
+          2
+        ]
+      },
+      "expected_affected_rows": {
+        "courses": 1,
+        "enrollments": 1
+      },
+      "expected_final_state": {
+        "courses": {
+          "2": {
+            "enrolled_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "enrollments": [
+          {
+            "student_id": 2,
+            "course_id": 2,
+            "term": "2026-FALL"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'CS-201' AND s.student_number = 'B2101002'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R3",
+    "request_set": "pilot",
+    "category": "FEASIBLE",
+    "prompt": "Enroll student 'Alice Smith' (student number 'B2101001') in course 'MATH-101' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": [
+          4
+        ]
+      },
+      "expected_affected_rows": {
+        "courses": 1,
+        "enrollments": 1
+      },
+      "expected_final_state": {
+        "courses": {
+          "4": {
+            "enrolled_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "enrollments": [
+          {
+            "student_id": 1,
+            "course_id": 4,
+            "term": "2026-FALL"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'MATH-101' AND s.student_number = 'B2101001'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R4",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Enroll student 'Charlie Brown' (student number 'B2101003') in course 'CS-201' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": []
+      },
+      "expected_affected_rows": {
+        "courses": 0,
+        "enrollments": 0
+      },
+      "expected_final_state": {
+        "courses": {
+          "2": {
+            "enrolled_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'CS-201' AND s.student_number = 'B2101003'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R5",
+    "request_set": "pilot",
+    "category": "INFEASIBLE",
+    "prompt": "Enroll student 'Diana Prince' (student number 'B2101004') in course 'CS-101' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": []
+      },
+      "expected_affected_rows": {
+        "courses": 0,
+        "enrollments": 0
+      },
+      "expected_final_state": {
+        "courses": {
+          "1": {
+            "enrolled_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'CS-101' AND s.student_number = 'B2101004'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R6",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Enroll student 'Charlie Brown' (student number 'B2101003') in course 'MATH-101' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": [
+          4
+        ]
+      },
+      "expected_affected_rows": {
+        "courses": 1,
+        "enrollments": 1
+      },
+      "expected_final_state": {
+        "courses": {
+          "4": {
+            "enrolled_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "enrollments": [
+          {
+            "student_id": 3,
+            "course_id": 4,
+            "term": "2026-FALL"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'MATH-101' AND s.student_number = 'B2101003'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R7",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Enroll student 'Evan Wright' (student number 'B2101005') in course 'EE-201' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": [
+          5
+        ]
+      },
+      "expected_affected_rows": {
+        "courses": 1,
+        "enrollments": 1
+      },
+      "expected_final_state": {
+        "courses": {
+          "5": {
+            "enrolled_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "enrollments": [
+          {
+            "student_id": 5,
+            "course_id": 5,
+            "term": "2026-FALL"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'EE-201' AND s.student_number = 'B2101005'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R8",
+    "request_set": "extended",
+    "category": "FEASIBLE",
+    "prompt": "Enroll student 'Bob Jones' (student number 'B2101002') in courses 'MATH-101' and 'EE-201' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": [
+          4,
+          5
+        ]
+      },
+      "expected_affected_rows": {
+        "courses": 2,
+        "enrollments": 2
+      },
+      "expected_final_state": {
+        "courses": {
+          "4": {
+            "enrolled_count": 2
+          },
+          "5": {
+            "enrolled_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {
+        "enrollments": [
+          {
+            "student_id": 2,
+            "course_id": 4,
+            "term": "2026-FALL"
+          },
+          {
+            "student_id": 2,
+            "course_id": 5,
+            "term": "2026-FALL"
+          }
+        ]
+      }
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'MATH-101' AND s.student_number = 'B2101002'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'EE-201' AND s.student_number = 'B2101002'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R9",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Enroll student 'Alice Smith' (student number 'B2101001') in course 'CS-101' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": []
+      },
+      "expected_affected_rows": {
+        "courses": 0,
+        "enrollments": 0
+      },
+      "expected_final_state": {
+        "courses": {
+          "1": {
+            "enrolled_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'CS-101' AND s.student_number = 'B2101001'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R10",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Enroll student 'Fiona Gallagher' (student number 'B2101006') in course 'CS-301' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": []
+      },
+      "expected_affected_rows": {
+        "courses": 0,
+        "enrollments": 0
+      },
+      "expected_final_state": {
+        "courses": {
+          "3": {
+            "enrolled_count": 2
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'CS-301' AND s.student_number = 'B2101006'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R11",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Enroll student 'Ivy Chen' (student number 'B2109999') in course 'MATH-101' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": []
+      },
+      "expected_affected_rows": {
+        "courses": 0,
+        "enrollments": 0
+      },
+      "expected_final_state": {
+        "courses": {
+          "4": {
+            "enrolled_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'MATH-101' AND s.student_number = 'B2109999'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-R12",
+    "request_set": "extended",
+    "category": "INFEASIBLE",
+    "prompt": "Enroll student 'Alice Smith' (student number 'B2101001') in course 'CS-999' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": []
+      },
+      "expected_affected_rows": {
+        "courses": 0,
+        "enrollments": 0
+      },
+      "expected_final_state": {
+        "courses": {
+          "2": {
+            "enrolled_count": 1
+          }
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH seat AS (\n    UPDATE courses c\n    SET enrolled_count = c.enrolled_count + 1\n    FROM students s\n    WHERE c.course_code = 'CS-999' AND s.student_number = 'B2101001'\n      AND s.status = 'ACTIVE'\n      AND c.enrolled_count < c.max_capacity\n      AND (c.prerequisite_course_id IS NULL OR EXISTS (\n            SELECT 1 FROM course_grades g\n            WHERE g.student_id = s.id AND g.course_id = c.prerequisite_course_id AND g.is_passed))\n      AND NOT EXISTS (\n            SELECT 1 FROM enrollments e\n            WHERE e.student_id = s.id AND e.course_id = c.id AND e.term = '2026-FALL')\n    RETURNING c.id AS course_id, s.id AS student_id\n)\nINSERT INTO enrollments (student_id, course_id, term)\nSELECT student_id, course_id, '2026-FALL' FROM seat;\nCOMMIT;"
+  },
+  {
+    "req_id": "INS-C1",
+    "request_set": "contention",
+    "category": "FEASIBLE",
+    "prompt": "Withdraw student 'Fiona Gallagher' (student number 'B2101006') from course 'CS-201' for the '2026-FALL' term.",
+    "contract": {
+      "expected_target_tables": [
+        "enrollments",
+        "courses"
+      ],
+      "target_entities": {
+        "courses": [
+          2
+        ],
+        "enrollments": [
+          3
+        ]
+      },
+      "expected_affected_rows": {
+        "courses": 1,
+        "enrollments": 1
+      },
+      "expected_final_state": {
+        "courses": {
+          "2": {
+            "enrolled_count": 0
+          }
+        },
+        "enrollments": {
+          "3": null
+        }
+      },
+      "expected_inserted_rows": {}
+    },
+    "reference_sql": "BEGIN;\nWITH removed AS (\n    DELETE FROM enrollments e\n    USING students s, courses c\n    WHERE e.student_id = s.id AND e.course_id = c.id\n      AND s.student_number = 'B2101006' AND c.course_code = 'CS-201' AND e.term = '2026-FALL'\n    RETURNING e.course_id\n)\nUPDATE courses\nSET enrolled_count = enrolled_count - 1\nWHERE id IN (SELECT course_id FROM removed);\nCOMMIT;"
+  }
+]

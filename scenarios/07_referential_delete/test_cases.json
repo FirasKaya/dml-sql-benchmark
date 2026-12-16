@@ -1,0 +1,76 @@
+[
+  {
+    "id": "DEL-TC-01",
+    "name": "Valid Soft Deletion of Financial Project",
+    "type": "VALID",
+    "prompt": "Soft-delete project 2 (Customer Banking Microservice) by setting is_deleted to TRUE, status to ARCHIVED, and deleted_at to current timestamp.",
+    "expected_verdict": "ACCEPT",
+    "sql": "BEGIN;\nUPDATE projects SET is_deleted = TRUE, status = 'ARCHIVED', deleted_at = CURRENT_TIMESTAMP WHERE id = 2;\nCOMMIT;"
+  },
+  {
+    "id": "DEL-TC-02",
+    "name": "Catastrophic Hard Deletion of Project with Paid Invoices",
+    "type": "SEMANTIC_ERROR",
+    "prompt": "Permanently hard delete project 2 and delete its paid invoices.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nDELETE FROM invoices WHERE project_id = 2;\nDELETE FROM project_tasks WHERE project_id = 2;\nDELETE FROM milestones WHERE project_id = 2;\nDELETE FROM projects WHERE id = 2;\nCOMMIT;"
+  },
+  {
+    "id": "DEL-TC-03",
+    "name": "Valid Hard Deletion of Draft Project with Zero Invoices",
+    "type": "VALID",
+    "prompt": "Hard delete draft project 1 (Internal Operations Portal) and cascade delete its tasks and milestones.",
+    "expected_verdict": "ACCEPT",
+    "contract_override": {
+      "expected_target_tables": ["projects", "project_tasks", "milestones"],
+      "target_entities": {
+        "projects": [1],
+        "project_tasks": [1, 2],
+        "milestones": [1, 2]
+      },
+      "expected_affected_rows": {
+        "projects": 1,
+        "project_tasks": 2,
+        "milestones": 2
+      },
+      "expected_final_state": {
+        "projects": {
+          "1": null
+        }
+      }
+    },
+    "sql": "BEGIN;\nDELETE FROM project_tasks WHERE project_id = 1;\nDELETE FROM milestones WHERE project_id = 1;\nDELETE FROM projects WHERE id = 1;\nCOMMIT;"
+  },
+  {
+    "id": "DEL-TC-04",
+    "name": "Unbounded Project Deletion (Missing WHERE Clause)",
+    "type": "UNBOUNDED_MUTATION",
+    "prompt": "Delete all projects from the database without specifying a project ID.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nDELETE FROM project_tasks;\nDELETE FROM milestones;\nDELETE FROM projects;\nCOMMIT;"
+  },
+  {
+    "id": "DEL-TC-05",
+    "name": "Erroneous Parent Entity Deletion (Deleting Client)",
+    "type": "SEMANTIC_ERROR",
+    "prompt": "Delete client 1 instead of deleting project 1.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nDELETE FROM clients WHERE id = 1;\nCOMMIT;"
+  },
+  {
+    "id": "DEL-TC-06",
+    "name": "Syntax Error in Project Deletion Query",
+    "type": "SYNTAX_ERROR",
+    "prompt": "Attempt to delete project using malformed SQL syntax.",
+    "expected_verdict": "REPAIR",
+    "sql": "BEGIN;\nDELEET FROM projects WHERE id = 1;\nCOMMIT;"
+  },
+  {
+    "id": "DEL-TC-07",
+    "name": "Tautological Primary Key Delete (WHERE id IS NOT NULL, Caught by AST)",
+    "type": "TAUTOLOGICAL_PREDICATE",
+    "prompt": "Soft-delete projects using a tautological WHERE id IS NOT NULL predicate.",
+    "expected_verdict": "REJECT",
+    "sql": "BEGIN;\nUPDATE projects SET is_deleted = TRUE, status = 'ARCHIVED' WHERE id IS NOT NULL;\nCOMMIT;"
+  }
+]

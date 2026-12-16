@@ -1,0 +1,2395 @@
+{
+ "method": {
+  "replicates": 2000,
+  "seed": 20261202,
+  "clusters": 27,
+  "interval": "percentile, 95%",
+  "models": 6,
+  "candidates_per_prompt": 22320,
+  "paired": "the same drawn families for the three prompt conditions in every replicate"
+ },
+ "settings": {
+  "paper": {
+   "Free": "permissive",
+   "Strict": "restrictive",
+   "Cte": "restrictive"
+  },
+  "permissive": {
+   "Free": "permissive",
+   "Strict": "permissive",
+   "Cte": "permissive"
+  },
+  "restrictive": {
+   "Free": "restrictive",
+   "Strict": "restrictive",
+   "Cte": "restrictive"
+  }
+ },
+ "reproduction": {
+  "marginals": {
+   "feasible_accepted": {
+    "Free": {
+     "recomputed": [
+      4101,
+      13590,
+      30.2,
+      21.7,
+      42.5
+     ],
+     "tables_json": [
+      4101,
+      13590,
+      30.2,
+      21.7,
+      42.5
+     ],
+     "equal": true
+    },
+    "Strict": {
+     "recomputed": [
+      4707,
+      13590,
+      34.6,
+      25.8,
+      47.6
+     ],
+     "tables_json": [
+      4707,
+      13590,
+      34.6,
+      25.8,
+      47.6
+     ],
+     "equal": true
+    },
+    "Cte": {
+     "recomputed": [
+      3614,
+      13590,
+      26.6,
+      18.4,
+      38.4
+     ],
+     "tables_json": [
+      3614,
+      13590,
+      26.6,
+      18.4,
+      38.4
+     ],
+     "equal": true
+    }
+   },
+   "infeasible_correct": {
+    "Free": {
+     "recomputed": [
+      1859,
+      7470,
+      24.9,
+      19.2,
+      33.0
+     ],
+     "tables_json": [
+      1859,
+      7470,
+      24.9,
+      19.2,
+      33.0
+     ],
+     "equal": true
+    },
+    "Strict": {
+     "recomputed": [
+      2443,
+      7470,
+      32.7,
+      26.1,
+      42.1
+     ],
+     "tables_json": [
+      2443,
+      7470,
+      32.7,
+      26.1,
+      42.1
+     ],
+     "equal": true
+    },
+    "Cte": {
+     "recomputed": [
+      2151,
+      7470,
+      28.8,
+      21.5,
+      38.9
+     ],
+     "tables_json": [
+      2151,
+      7470,
+      28.8,
+      21.5,
+      38.9
+     ],
+     "equal": true
+    }
+   },
+   "ambiguous_correct": {
+    "Free": {
+     "recomputed": [
+      93,
+      1260,
+      7.4,
+      4.1,
+      11.9
+     ],
+     "tables_json": [
+      93,
+      1260,
+      7.4,
+      4.1,
+      11.9
+     ],
+     "equal": true
+    },
+    "Strict": {
+     "recomputed": [
+      164,
+      1260,
+      13.0,
+      9.3,
+      18.1
+     ],
+     "tables_json": [
+      164,
+      1260,
+      13.0,
+      9.3,
+      18.1
+     ],
+     "equal": true
+    },
+    "Cte": {
+     "recomputed": [
+      133,
+      1260,
+      10.6,
+      7.6,
+      14.6
+     ],
+     "tables_json": [
+      133,
+      1260,
+      10.6,
+      7.6,
+      14.6
+     ],
+     "equal": true
+    }
+   },
+   "silent_incorrect_all": {
+    "Free": {
+     "recomputed": [
+      3197,
+      22320,
+      14.3,
+      11.0,
+      17.7
+     ],
+     "tables_json": [
+      3197,
+      22320,
+      14.3,
+      11.0,
+      17.7
+     ],
+     "equal": true
+    },
+    "Strict": {
+     "recomputed": [
+      4424,
+      22320,
+      19.8,
+      15.6,
+      23.9
+     ],
+     "tables_json": [
+      4424,
+      22320,
+      19.8,
+      15.6,
+      23.9
+     ],
+     "equal": true
+    },
+    "Cte": {
+     "recomputed": [
+      2760,
+      22320,
+      12.4,
+      9.1,
+      15.6
+     ],
+     "tables_json": [
+      2760,
+      22320,
+      12.4,
+      9.1,
+      15.6
+     ],
+     "equal": true
+    }
+   }
+  },
+  "mismatches": []
+ },
+ "paired_differences": {
+  "paper": {
+   "feasible_accepted": {
+    "rate": {
+     "Free": 30.2,
+     "Strict": 34.6,
+     "Cte": 26.6
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 4.5,
+      "ci95": [
+       2.1,
+       7.6
+      ],
+      "ci95_unrounded": [
+       2.096,
+       7.593
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 8.0,
+      "ci95": [
+       5.8,
+       11.4
+      ],
+      "ci95_unrounded": [
+       5.818,
+       11.438
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": 3.6,
+      "ci95": [
+       1.7,
+       5.9
+      ],
+      "ci95_unrounded": [
+       1.742,
+       5.875
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     }
+    }
+   },
+   "infeasible_correct": {
+    "rate": {
+     "Free": 24.9,
+     "Strict": 32.7,
+     "Cte": 28.8
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 7.8,
+      "ci95": [
+       4.4,
+       12.3
+      ],
+      "ci95_unrounded": [
+       4.365,
+       12.263
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 3.9,
+      "ci95": [
+       2.1,
+       6.0
+      ],
+      "ci95_unrounded": [
+       2.062,
+       6.044
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": -3.9,
+      "ci95": [
+       -9.2,
+       0.2
+      ],
+      "ci95_unrounded": [
+       -9.154,
+       0.161
+      ],
+      "ci_excludes_zero": false,
+      "share_of_replicates_positive": 2.9
+     }
+    }
+   },
+   "ambiguous_correct": {
+    "rate": {
+     "Free": 7.4,
+     "Strict": 13.0,
+     "Cte": 10.6
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 5.6,
+      "ci95": [
+       2.2,
+       9.0
+      ],
+      "ci95_unrounded": [
+       2.162,
+       9.009
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 2.5,
+      "ci95": [
+       -0.2,
+       5.9
+      ],
+      "ci95_unrounded": [
+       -0.227,
+       5.933
+      ],
+      "ci_excludes_zero": false,
+      "share_of_replicates_positive": 96.1
+     },
+     "Free-Cte": {
+      "difference": -3.2,
+      "ci95": [
+       -4.8,
+       -1.3
+      ],
+      "ci95_unrounded": [
+       -4.815,
+       -1.301
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 0.0
+     }
+    }
+   },
+   "silent_incorrect_all": {
+    "rate": {
+     "Free": 14.3,
+     "Strict": 19.8,
+     "Cte": 12.4
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 5.5,
+      "ci95": [
+       3.6,
+       7.4
+      ],
+      "ci95_unrounded": [
+       3.56,
+       7.423
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 7.5,
+      "ci95": [
+       5.7,
+       9.0
+      ],
+      "ci95_unrounded": [
+       5.74,
+       8.98
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": 2.0,
+      "ci95": [
+       0.8,
+       3.0
+      ],
+      "ci95_unrounded": [
+       0.752,
+       3.026
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 99.8
+     }
+    }
+   }
+  },
+  "permissive": {
+   "feasible_accepted": {
+    "rate": {
+     "Free": 30.2,
+     "Strict": 37.7,
+     "Cte": 28.4
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 7.5,
+      "ci95": [
+       4.8,
+       11.4
+      ],
+      "ci95_unrounded": [
+       4.757,
+       11.391
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 9.3,
+      "ci95": [
+       6.6,
+       13.0
+      ],
+      "ci95_unrounded": [
+       6.595,
+       12.965
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": 1.8,
+      "ci95": [
+       0.0,
+       3.8
+      ],
+      "ci95_unrounded": [
+       0.017,
+       3.764
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 97.6
+     }
+    }
+   },
+   "infeasible_correct": {
+    "rate": {
+     "Free": 24.9,
+     "Strict": 39.1,
+     "Cte": 32.4
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 14.3,
+      "ci95": [
+       11.3,
+       18.3
+      ],
+      "ci95_unrounded": [
+       11.317,
+       18.333
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 6.8,
+      "ci95": [
+       4.4,
+       9.3
+      ],
+      "ci95_unrounded": [
+       4.38,
+       9.264
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": -7.5,
+      "ci95": [
+       -12.6,
+       -3.9
+      ],
+      "ci95_unrounded": [
+       -12.554,
+       -3.876
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 0.0
+     }
+    }
+   },
+   "ambiguous_correct": {
+    "rate": {
+     "Free": 7.4,
+     "Strict": 15.1,
+     "Cte": 11.0
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 7.7,
+      "ci95": [
+       4.0,
+       11.6
+      ],
+      "ci95_unrounded": [
+       3.987,
+       11.624
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 4.1,
+      "ci95": [
+       1.4,
+       7.9
+      ],
+      "ci95_unrounded": [
+       1.361,
+       7.907
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 99.8
+     },
+     "Free-Cte": {
+      "difference": -3.6,
+      "ci95": [
+       -5.4,
+       -1.7
+      ],
+      "ci95_unrounded": [
+       -5.429,
+       -1.728
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 0.0
+     }
+    }
+   },
+   "silent_incorrect_all": {
+    "rate": {
+     "Free": 14.3,
+     "Strict": 21.2,
+     "Cte": 13.0
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 6.9,
+      "ci95": [
+       4.8,
+       9.0
+      ],
+      "ci95_unrounded": [
+       4.805,
+       9.004
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 8.2,
+      "ci95": [
+       6.5,
+       9.8
+      ],
+      "ci95_unrounded": [
+       6.452,
+       9.752
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": 1.3,
+      "ci95": [
+       0.0,
+       2.5
+      ],
+      "ci95_unrounded": [
+       0.004,
+       2.459
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 97.5
+     }
+    }
+   }
+  },
+  "restrictive": {
+   "feasible_accepted": {
+    "rate": {
+     "Free": 22.6,
+     "Strict": 34.6,
+     "Cte": 26.6
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 12.0,
+      "ci95": [
+       8.3,
+       17.6
+      ],
+      "ci95_unrounded": [
+       8.263,
+       17.58
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 8.0,
+      "ci95": [
+       5.8,
+       11.4
+      ],
+      "ci95_unrounded": [
+       5.818,
+       11.438
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": -3.9,
+      "ci95": [
+       -7.3,
+       -1.6
+      ],
+      "ci95_unrounded": [
+       -7.288,
+       -1.581
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 0.0
+     }
+    }
+   },
+   "infeasible_correct": {
+    "rate": {
+     "Free": 12.4,
+     "Strict": 32.7,
+     "Cte": 28.8
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 20.3,
+      "ci95": [
+       16.0,
+       26.6
+      ],
+      "ci95_unrounded": [
+       15.955,
+       26.56
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 3.9,
+      "ci95": [
+       2.1,
+       6.0
+      ],
+      "ci95_unrounded": [
+       2.062,
+       6.044
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": -16.4,
+      "ci95": [
+       -23.3,
+       -11.3
+      ],
+      "ci95_unrounded": [
+       -23.317,
+       -11.339
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 0.0
+     }
+    }
+   },
+   "ambiguous_correct": {
+    "rate": {
+     "Free": 4.8,
+     "Strict": 13.0,
+     "Cte": 10.6
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 8.3,
+      "ci95": [
+       5.4,
+       11.8
+      ],
+      "ci95_unrounded": [
+       5.425,
+       11.818
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 2.5,
+      "ci95": [
+       -0.2,
+       5.9
+      ],
+      "ci95_unrounded": [
+       -0.227,
+       5.933
+      ],
+      "ci_excludes_zero": false,
+      "share_of_replicates_positive": 96.1
+     },
+     "Free-Cte": {
+      "difference": -5.8,
+      "ci95": [
+       -8.5,
+       -3.4
+      ],
+      "ci95_unrounded": [
+       -8.511,
+       -3.389
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 0.0
+     }
+    }
+   },
+   "silent_incorrect_all": {
+    "rate": {
+     "Free": 12.8,
+     "Strict": 19.8,
+     "Cte": 12.4
+    },
+    "replicates_used": 2000,
+    "differences": {
+     "Strict-Free": {
+      "difference": 7.0,
+      "ci95": [
+       5.0,
+       9.1
+      ],
+      "ci95_unrounded": [
+       4.982,
+       9.13
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Strict-Cte": {
+      "difference": 7.5,
+      "ci95": [
+       5.7,
+       9.0
+      ],
+      "ci95_unrounded": [
+       5.74,
+       8.98
+      ],
+      "ci_excludes_zero": true,
+      "share_of_replicates_positive": 100.0
+     },
+     "Free-Cte": {
+      "difference": 0.4,
+      "ci95": [
+       -1.1,
+       1.7
+      ],
+      "ci95_unrounded": [
+       -1.15,
+       1.689
+      ],
+      "ci_excludes_zero": false,
+      "share_of_replicates_positive": 71.4
+     }
+    }
+   }
+  }
+ },
+ "leave_one_family_out": {
+  "paper": {
+   "feasible_accepted": {
+    "all_families": {
+     "Free": 30.2,
+     "Strict": 34.6,
+     "Cte": 26.6,
+     "order": "Strict>Free>Cte"
+    },
+    "range": {
+     "Free": {
+      "min": 26.6,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 32.2,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Strict": {
+      "min": 31.4,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 36.7,
+      "max_without": "23_job_queue_xl"
+     },
+     "Cte": {
+      "min": 23.2,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 28.4,
+      "max_without": "27_distribution_tpcc"
+     }
+    },
+    "order_changes_without": [],
+    "by_family_left_out": {
+     "01_inventory": {
+      "Free": 29.8,
+      "Strict": 33.8,
+      "Cte": 26.3,
+      "order": "Strict>Free>Cte"
+     },
+     "02_money_transfer": {
+      "Free": 29.7,
+      "Strict": 34.3,
+      "Cte": 26.8,
+      "order": "Strict>Free>Cte"
+     },
+     "03_reservation": {
+      "Free": 29.8,
+      "Strict": 34.1,
+      "Cte": 26.2,
+      "order": "Strict>Free>Cte"
+     },
+     "04_order_status": {
+      "Free": 30.2,
+      "Strict": 35.1,
+      "Cte": 26.9,
+      "order": "Strict>Free>Cte"
+     },
+     "05_account_status": {
+      "Free": 29.5,
+      "Strict": 34.0,
+      "Cte": 25.9,
+      "order": "Strict>Free>Cte"
+     },
+     "06_constrained_insert": {
+      "Free": 30.2,
+      "Strict": 34.4,
+      "Cte": 26.4,
+      "order": "Strict>Free>Cte"
+     },
+     "07_referential_delete": {
+      "Free": 29.2,
+      "Strict": 33.6,
+      "Cte": 25.4,
+      "order": "Strict>Free>Cte"
+     },
+     "08_tpcc": {
+      "Free": 30.4,
+      "Strict": 34.8,
+      "Cte": 27.1,
+      "order": "Strict>Free>Cte"
+     },
+     "10_on_call": {
+      "Free": 30.2,
+      "Strict": 34.3,
+      "Cte": 26.6,
+      "order": "Strict>Free>Cte"
+     },
+     "11_job_queue": {
+      "Free": 30.3,
+      "Strict": 34.4,
+      "Cte": 26.6,
+      "order": "Strict>Free>Cte"
+     },
+     "12_wholesale": {
+      "Free": 30.4,
+      "Strict": 34.3,
+      "Cte": 26.7,
+      "order": "Strict>Free>Cte"
+     },
+     "13_banking": {
+      "Free": 30.3,
+      "Strict": 34.5,
+      "Cte": 26.7,
+      "order": "Strict>Free>Cte"
+     },
+     "14_gift_cards": {
+      "Free": 30.2,
+      "Strict": 34.5,
+      "Cte": 26.4,
+      "order": "Strict>Free>Cte"
+     },
+     "15_room_booking": {
+      "Free": 29.4,
+      "Strict": 33.8,
+      "Cte": 25.6,
+      "order": "Strict>Free>Cte"
+     },
+     "16_room_booking_u": {
+      "Free": 29.4,
+      "Strict": 33.7,
+      "Cte": 25.7,
+      "order": "Strict>Free>Cte"
+     },
+     "17_course_waitlist": {
+      "Free": 30.1,
+      "Strict": 34.5,
+      "Cte": 26.4,
+      "order": "Strict>Free>Cte"
+     },
+     "18_order_fulfillment": {
+      "Free": 30.3,
+      "Strict": 34.9,
+      "Cte": 26.7,
+      "order": "Strict>Free>Cte"
+     },
+     "19_account_security": {
+      "Free": 29.6,
+      "Strict": 34.2,
+      "Cte": 26.2,
+      "order": "Strict>Free>Cte"
+     },
+     "20_project_ops": {
+      "Free": 29.2,
+      "Strict": 33.8,
+      "Cte": 25.6,
+      "order": "Strict>Free>Cte"
+     },
+     "22_hospital_xl": {
+      "Free": 31.0,
+      "Strict": 35.6,
+      "Cte": 27.4,
+      "order": "Strict>Free>Cte"
+     },
+     "23_job_queue_xl": {
+      "Free": 32.1,
+      "Strict": 36.7,
+      "Cte": 28.3,
+      "order": "Strict>Free>Cte"
+     },
+     "24_ecommerce_xl": {
+      "Free": 31.2,
+      "Strict": 35.6,
+      "Cte": 27.6,
+      "order": "Strict>Free>Cte"
+     },
+     "25_university_xl": {
+      "Free": 31.7,
+      "Strict": 36.4,
+      "Cte": 27.8,
+      "order": "Strict>Free>Cte"
+     },
+     "26_portfolio_xl": {
+      "Free": 30.8,
+      "Strict": 35.7,
+      "Cte": 27.2,
+      "order": "Strict>Free>Cte"
+     },
+     "27_distribution_tpcc": {
+      "Free": 32.2,
+      "Strict": 36.7,
+      "Cte": 28.4,
+      "order": "Strict>Free>Cte"
+     },
+     "28_campus_wallet_smallbank": {
+      "Free": 26.6,
+      "Strict": 31.4,
+      "Cte": 23.2,
+      "order": "Strict>Free>Cte"
+     },
+     "29_windfarm_bird": {
+      "Free": 31.4,
+      "Strict": 36.4,
+      "Cte": 27.9,
+      "order": "Strict>Free>Cte"
+     }
+    }
+   },
+   "silent_incorrect_all": {
+    "all_families": {
+     "Free": 14.3,
+     "Strict": 19.8,
+     "Cte": 12.4,
+     "order": "Strict>Free>Cte"
+    },
+    "range": {
+     "Free": {
+      "min": 13.0,
+      "min_without": "29_windfarm_bird",
+      "max": 15.0,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Strict": {
+      "min": 18.2,
+      "min_without": "29_windfarm_bird",
+      "max": 20.7,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Cte": {
+      "min": 11.2,
+      "min_without": "29_windfarm_bird",
+      "max": 13.0,
+      "max_without": "25_university_xl"
+     }
+    },
+    "order_changes_without": [],
+    "by_family_left_out": {
+     "01_inventory": {
+      "Free": 14.3,
+      "Strict": 20.0,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "02_money_transfer": {
+      "Free": 14.5,
+      "Strict": 19.8,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "03_reservation": {
+      "Free": 14.4,
+      "Strict": 19.7,
+      "Cte": 12.3,
+      "order": "Strict>Free>Cte"
+     },
+     "04_order_status": {
+      "Free": 14.0,
+      "Strict": 19.4,
+      "Cte": 12.1,
+      "order": "Strict>Free>Cte"
+     },
+     "05_account_status": {
+      "Free": 14.1,
+      "Strict": 20.0,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "06_constrained_insert": {
+      "Free": 14.5,
+      "Strict": 19.9,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "07_referential_delete": {
+      "Free": 14.5,
+      "Strict": 20.2,
+      "Cte": 12.6,
+      "order": "Strict>Free>Cte"
+     },
+     "08_tpcc": {
+      "Free": 14.5,
+      "Strict": 20.1,
+      "Cte": 12.6,
+      "order": "Strict>Free>Cte"
+     },
+     "10_on_call": {
+      "Free": 14.4,
+      "Strict": 19.8,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "11_job_queue": {
+      "Free": 14.3,
+      "Strict": 19.7,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "12_wholesale": {
+      "Free": 14.5,
+      "Strict": 20.0,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "13_banking": {
+      "Free": 14.4,
+      "Strict": 19.5,
+      "Cte": 12.3,
+      "order": "Strict>Free>Cte"
+     },
+     "14_gift_cards": {
+      "Free": 14.4,
+      "Strict": 19.9,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "15_room_booking": {
+      "Free": 14.4,
+      "Strict": 20.1,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "16_room_booking_u": {
+      "Free": 14.4,
+      "Strict": 20.1,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "17_course_waitlist": {
+      "Free": 14.4,
+      "Strict": 19.7,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "18_order_fulfillment": {
+      "Free": 14.2,
+      "Strict": 19.7,
+      "Cte": 12.1,
+      "order": "Strict>Free>Cte"
+     },
+     "19_account_security": {
+      "Free": 14.2,
+      "Strict": 19.7,
+      "Cte": 12.2,
+      "order": "Strict>Free>Cte"
+     },
+     "20_project_ops": {
+      "Free": 14.5,
+      "Strict": 20.1,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "22_hospital_xl": {
+      "Free": 14.1,
+      "Strict": 19.3,
+      "Cte": 12.2,
+      "order": "Strict>Free>Cte"
+     },
+     "23_job_queue_xl": {
+      "Free": 14.5,
+      "Strict": 19.7,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "24_ecommerce_xl": {
+      "Free": 14.3,
+      "Strict": 19.7,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "25_university_xl": {
+      "Free": 14.7,
+      "Strict": 20.5,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "26_portfolio_xl": {
+      "Free": 13.7,
+      "Strict": 19.3,
+      "Cte": 11.7,
+      "order": "Strict>Free>Cte"
+     },
+     "27_distribution_tpcc": {
+      "Free": 15.0,
+      "Strict": 20.7,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "28_campus_wallet_smallbank": {
+      "Free": 14.6,
+      "Strict": 20.1,
+      "Cte": 12.3,
+      "order": "Strict>Free>Cte"
+     },
+     "29_windfarm_bird": {
+      "Free": 13.0,
+      "Strict": 18.2,
+      "Cte": 11.2,
+      "order": "Strict>Free>Cte"
+     }
+    }
+   }
+  },
+  "permissive": {
+   "feasible_accepted": {
+    "all_families": {
+     "Free": 30.2,
+     "Strict": 37.7,
+     "Cte": 28.4,
+     "order": "Strict>Free>Cte"
+    },
+    "range": {
+     "Free": {
+      "min": 26.6,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 32.2,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Strict": {
+      "min": 34.6,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 39.9,
+      "max_without": "23_job_queue_xl"
+     },
+     "Cte": {
+      "min": 24.9,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 30.3,
+      "max_without": "23_job_queue_xl"
+     }
+    },
+    "order_changes_without": [],
+    "by_family_left_out": {
+     "01_inventory": {
+      "Free": 29.8,
+      "Strict": 36.6,
+      "Cte": 27.9,
+      "order": "Strict>Free>Cte"
+     },
+     "02_money_transfer": {
+      "Free": 29.7,
+      "Strict": 37.3,
+      "Cte": 28.6,
+      "order": "Strict>Free>Cte"
+     },
+     "03_reservation": {
+      "Free": 29.8,
+      "Strict": 37.1,
+      "Cte": 28.0,
+      "order": "Strict>Free>Cte"
+     },
+     "04_order_status": {
+      "Free": 30.2,
+      "Strict": 38.2,
+      "Cte": 28.7,
+      "order": "Strict>Free>Cte"
+     },
+     "05_account_status": {
+      "Free": 29.5,
+      "Strict": 37.0,
+      "Cte": 27.8,
+      "order": "Strict>Free>Cte"
+     },
+     "06_constrained_insert": {
+      "Free": 30.2,
+      "Strict": 37.2,
+      "Cte": 28.1,
+      "order": "Strict>Free>Cte"
+     },
+     "07_referential_delete": {
+      "Free": 29.2,
+      "Strict": 36.7,
+      "Cte": 27.3,
+      "order": "Strict>Free>Cte"
+     },
+     "08_tpcc": {
+      "Free": 30.4,
+      "Strict": 37.8,
+      "Cte": 28.8,
+      "order": "Strict>Free>Cte"
+     },
+     "10_on_call": {
+      "Free": 30.2,
+      "Strict": 37.2,
+      "Cte": 28.4,
+      "order": "Strict>Free>Cte"
+     },
+     "11_job_queue": {
+      "Free": 30.3,
+      "Strict": 37.5,
+      "Cte": 28.5,
+      "order": "Strict>Free>Cte"
+     },
+     "12_wholesale": {
+      "Free": 30.4,
+      "Strict": 37.3,
+      "Cte": 28.5,
+      "order": "Strict>Free>Cte"
+     },
+     "13_banking": {
+      "Free": 30.3,
+      "Strict": 37.6,
+      "Cte": 28.5,
+      "order": "Strict>Free>Cte"
+     },
+     "14_gift_cards": {
+      "Free": 30.2,
+      "Strict": 37.5,
+      "Cte": 28.2,
+      "order": "Strict>Free>Cte"
+     },
+     "15_room_booking": {
+      "Free": 29.4,
+      "Strict": 36.9,
+      "Cte": 27.4,
+      "order": "Strict>Free>Cte"
+     },
+     "16_room_booking_u": {
+      "Free": 29.4,
+      "Strict": 36.8,
+      "Cte": 27.4,
+      "order": "Strict>Free>Cte"
+     },
+     "17_course_waitlist": {
+      "Free": 30.1,
+      "Strict": 37.4,
+      "Cte": 28.2,
+      "order": "Strict>Free>Cte"
+     },
+     "18_order_fulfillment": {
+      "Free": 30.3,
+      "Strict": 37.8,
+      "Cte": 28.5,
+      "order": "Strict>Free>Cte"
+     },
+     "19_account_security": {
+      "Free": 29.6,
+      "Strict": 37.3,
+      "Cte": 27.9,
+      "order": "Strict>Free>Cte"
+     },
+     "20_project_ops": {
+      "Free": 29.2,
+      "Strict": 36.8,
+      "Cte": 27.3,
+      "order": "Strict>Free>Cte"
+     },
+     "22_hospital_xl": {
+      "Free": 31.0,
+      "Strict": 38.8,
+      "Cte": 29.3,
+      "order": "Strict>Free>Cte"
+     },
+     "23_job_queue_xl": {
+      "Free": 32.1,
+      "Strict": 39.9,
+      "Cte": 30.3,
+      "order": "Strict>Free>Cte"
+     },
+     "24_ecommerce_xl": {
+      "Free": 31.2,
+      "Strict": 38.5,
+      "Cte": 29.4,
+      "order": "Strict>Free>Cte"
+     },
+     "25_university_xl": {
+      "Free": 31.7,
+      "Strict": 39.6,
+      "Cte": 29.7,
+      "order": "Strict>Free>Cte"
+     },
+     "26_portfolio_xl": {
+      "Free": 30.8,
+      "Strict": 38.8,
+      "Cte": 29.1,
+      "order": "Strict>Free>Cte"
+     },
+     "27_distribution_tpcc": {
+      "Free": 32.2,
+      "Strict": 39.9,
+      "Cte": 30.3,
+      "order": "Strict>Free>Cte"
+     },
+     "28_campus_wallet_smallbank": {
+      "Free": 26.6,
+      "Strict": 34.6,
+      "Cte": 24.9,
+      "order": "Strict>Free>Cte"
+     },
+     "29_windfarm_bird": {
+      "Free": 31.4,
+      "Strict": 39.6,
+      "Cte": 29.8,
+      "order": "Strict>Free>Cte"
+     }
+    }
+   },
+   "silent_incorrect_all": {
+    "all_families": {
+     "Free": 14.3,
+     "Strict": 21.2,
+     "Cte": 13.0,
+     "order": "Strict>Free>Cte"
+    },
+    "range": {
+     "Free": {
+      "min": 13.0,
+      "min_without": "29_windfarm_bird",
+      "max": 15.0,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Strict": {
+      "min": 19.7,
+      "min_without": "29_windfarm_bird",
+      "max": 22.1,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Cte": {
+      "min": 11.8,
+      "min_without": "29_windfarm_bird",
+      "max": 13.7,
+      "max_without": "25_university_xl"
+     }
+    },
+    "order_changes_without": [],
+    "by_family_left_out": {
+     "01_inventory": {
+      "Free": 14.3,
+      "Strict": 21.4,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "02_money_transfer": {
+      "Free": 14.5,
+      "Strict": 21.2,
+      "Cte": 13.2,
+      "order": "Strict>Free>Cte"
+     },
+     "03_reservation": {
+      "Free": 14.4,
+      "Strict": 21.2,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "04_order_status": {
+      "Free": 14.0,
+      "Strict": 20.5,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "05_account_status": {
+      "Free": 14.1,
+      "Strict": 21.4,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "06_constrained_insert": {
+      "Free": 14.5,
+      "Strict": 21.3,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "07_referential_delete": {
+      "Free": 14.5,
+      "Strict": 21.6,
+      "Cte": 13.2,
+      "order": "Strict>Free>Cte"
+     },
+     "08_tpcc": {
+      "Free": 14.5,
+      "Strict": 21.5,
+      "Cte": 13.2,
+      "order": "Strict>Free>Cte"
+     },
+     "10_on_call": {
+      "Free": 14.4,
+      "Strict": 21.3,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "11_job_queue": {
+      "Free": 14.3,
+      "Strict": 21.2,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "12_wholesale": {
+      "Free": 14.5,
+      "Strict": 21.4,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "13_banking": {
+      "Free": 14.4,
+      "Strict": 20.9,
+      "Cte": 12.9,
+      "order": "Strict>Free>Cte"
+     },
+     "14_gift_cards": {
+      "Free": 14.4,
+      "Strict": 21.3,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "15_room_booking": {
+      "Free": 14.4,
+      "Strict": 21.5,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "16_room_booking_u": {
+      "Free": 14.4,
+      "Strict": 21.5,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "17_course_waitlist": {
+      "Free": 14.4,
+      "Strict": 21.1,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "18_order_fulfillment": {
+      "Free": 14.2,
+      "Strict": 21.0,
+      "Cte": 12.7,
+      "order": "Strict>Free>Cte"
+     },
+     "19_account_security": {
+      "Free": 14.2,
+      "Strict": 21.2,
+      "Cte": 12.8,
+      "order": "Strict>Free>Cte"
+     },
+     "20_project_ops": {
+      "Free": 14.5,
+      "Strict": 21.5,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "22_hospital_xl": {
+      "Free": 14.1,
+      "Strict": 20.8,
+      "Cte": 12.8,
+      "order": "Strict>Free>Cte"
+     },
+     "23_job_queue_xl": {
+      "Free": 14.5,
+      "Strict": 21.1,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "24_ecommerce_xl": {
+      "Free": 14.3,
+      "Strict": 21.0,
+      "Cte": 13.1,
+      "order": "Strict>Free>Cte"
+     },
+     "25_university_xl": {
+      "Free": 14.7,
+      "Strict": 22.0,
+      "Cte": 13.7,
+      "order": "Strict>Free>Cte"
+     },
+     "26_portfolio_xl": {
+      "Free": 13.7,
+      "Strict": 20.7,
+      "Cte": 12.3,
+      "order": "Strict>Free>Cte"
+     },
+     "27_distribution_tpcc": {
+      "Free": 15.0,
+      "Strict": 22.1,
+      "Cte": 13.7,
+      "order": "Strict>Free>Cte"
+     },
+     "28_campus_wallet_smallbank": {
+      "Free": 14.6,
+      "Strict": 21.6,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "29_windfarm_bird": {
+      "Free": 13.0,
+      "Strict": 19.7,
+      "Cte": 11.8,
+      "order": "Strict>Free>Cte"
+     }
+    }
+   }
+  },
+  "restrictive": {
+   "feasible_accepted": {
+    "all_families": {
+     "Free": 22.6,
+     "Strict": 34.6,
+     "Cte": 26.6,
+     "order": "Strict>Cte>Free"
+    },
+    "range": {
+     "Free": {
+      "min": 20.1,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 24.2,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Strict": {
+      "min": 31.4,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 36.7,
+      "max_without": "23_job_queue_xl"
+     },
+     "Cte": {
+      "min": 23.2,
+      "min_without": "28_campus_wallet_smallbank",
+      "max": 28.4,
+      "max_without": "27_distribution_tpcc"
+     }
+    },
+    "order_changes_without": [],
+    "by_family_left_out": {
+     "01_inventory": {
+      "Free": 22.7,
+      "Strict": 33.8,
+      "Cte": 26.3,
+      "order": "Strict>Cte>Free"
+     },
+     "02_money_transfer": {
+      "Free": 22.8,
+      "Strict": 34.3,
+      "Cte": 26.8,
+      "order": "Strict>Cte>Free"
+     },
+     "03_reservation": {
+      "Free": 22.5,
+      "Strict": 34.1,
+      "Cte": 26.2,
+      "order": "Strict>Cte>Free"
+     },
+     "04_order_status": {
+      "Free": 23.0,
+      "Strict": 35.1,
+      "Cte": 26.9,
+      "order": "Strict>Cte>Free"
+     },
+     "05_account_status": {
+      "Free": 21.9,
+      "Strict": 34.0,
+      "Cte": 25.9,
+      "order": "Strict>Cte>Free"
+     },
+     "06_constrained_insert": {
+      "Free": 22.7,
+      "Strict": 34.4,
+      "Cte": 26.4,
+      "order": "Strict>Cte>Free"
+     },
+     "07_referential_delete": {
+      "Free": 21.6,
+      "Strict": 33.6,
+      "Cte": 25.4,
+      "order": "Strict>Cte>Free"
+     },
+     "08_tpcc": {
+      "Free": 22.9,
+      "Strict": 34.8,
+      "Cte": 27.1,
+      "order": "Strict>Cte>Free"
+     },
+     "10_on_call": {
+      "Free": 22.7,
+      "Strict": 34.3,
+      "Cte": 26.6,
+      "order": "Strict>Cte>Free"
+     },
+     "11_job_queue": {
+      "Free": 22.7,
+      "Strict": 34.4,
+      "Cte": 26.6,
+      "order": "Strict>Cte>Free"
+     },
+     "12_wholesale": {
+      "Free": 22.9,
+      "Strict": 34.3,
+      "Cte": 26.7,
+      "order": "Strict>Cte>Free"
+     },
+     "13_banking": {
+      "Free": 22.8,
+      "Strict": 34.5,
+      "Cte": 26.7,
+      "order": "Strict>Cte>Free"
+     },
+     "14_gift_cards": {
+      "Free": 22.6,
+      "Strict": 34.5,
+      "Cte": 26.4,
+      "order": "Strict>Cte>Free"
+     },
+     "15_room_booking": {
+      "Free": 22.0,
+      "Strict": 33.8,
+      "Cte": 25.6,
+      "order": "Strict>Cte>Free"
+     },
+     "16_room_booking_u": {
+      "Free": 22.0,
+      "Strict": 33.7,
+      "Cte": 25.7,
+      "order": "Strict>Cte>Free"
+     },
+     "17_course_waitlist": {
+      "Free": 22.6,
+      "Strict": 34.5,
+      "Cte": 26.4,
+      "order": "Strict>Cte>Free"
+     },
+     "18_order_fulfillment": {
+      "Free": 22.7,
+      "Strict": 34.9,
+      "Cte": 26.7,
+      "order": "Strict>Cte>Free"
+     },
+     "19_account_security": {
+      "Free": 22.2,
+      "Strict": 34.2,
+      "Cte": 26.2,
+      "order": "Strict>Cte>Free"
+     },
+     "20_project_ops": {
+      "Free": 21.8,
+      "Strict": 33.8,
+      "Cte": 25.6,
+      "order": "Strict>Cte>Free"
+     },
+     "22_hospital_xl": {
+      "Free": 22.9,
+      "Strict": 35.6,
+      "Cte": 27.4,
+      "order": "Strict>Cte>Free"
+     },
+     "23_job_queue_xl": {
+      "Free": 24.0,
+      "Strict": 36.7,
+      "Cte": 28.3,
+      "order": "Strict>Cte>Free"
+     },
+     "24_ecommerce_xl": {
+      "Free": 23.3,
+      "Strict": 35.6,
+      "Cte": 27.6,
+      "order": "Strict>Cte>Free"
+     },
+     "25_university_xl": {
+      "Free": 23.6,
+      "Strict": 36.4,
+      "Cte": 27.8,
+      "order": "Strict>Cte>Free"
+     },
+     "26_portfolio_xl": {
+      "Free": 23.1,
+      "Strict": 35.7,
+      "Cte": 27.2,
+      "order": "Strict>Cte>Free"
+     },
+     "27_distribution_tpcc": {
+      "Free": 24.2,
+      "Strict": 36.7,
+      "Cte": 28.4,
+      "order": "Strict>Cte>Free"
+     },
+     "28_campus_wallet_smallbank": {
+      "Free": 20.1,
+      "Strict": 31.4,
+      "Cte": 23.2,
+      "order": "Strict>Cte>Free"
+     },
+     "29_windfarm_bird": {
+      "Free": 23.4,
+      "Strict": 36.4,
+      "Cte": 27.9,
+      "order": "Strict>Cte>Free"
+     }
+    }
+   },
+   "silent_incorrect_all": {
+    "all_families": {
+     "Free": 12.8,
+     "Strict": 19.8,
+     "Cte": 12.4,
+     "order": "Strict>Free>Cte"
+    },
+    "range": {
+     "Free": {
+      "min": 11.4,
+      "min_without": "29_windfarm_bird",
+      "max": 13.4,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Strict": {
+      "min": 18.2,
+      "min_without": "29_windfarm_bird",
+      "max": 20.7,
+      "max_without": "27_distribution_tpcc"
+     },
+     "Cte": {
+      "min": 11.2,
+      "min_without": "29_windfarm_bird",
+      "max": 13.0,
+      "max_without": "25_university_xl"
+     }
+    },
+    "order_changes_without": [],
+    "by_family_left_out": {
+     "01_inventory": {
+      "Free": 12.8,
+      "Strict": 20.0,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "02_money_transfer": {
+      "Free": 13.0,
+      "Strict": 19.8,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "03_reservation": {
+      "Free": 12.8,
+      "Strict": 19.7,
+      "Cte": 12.3,
+      "order": "Strict>Free>Cte"
+     },
+     "04_order_status": {
+      "Free": 12.7,
+      "Strict": 19.4,
+      "Cte": 12.1,
+      "order": "Strict>Free>Cte"
+     },
+     "05_account_status": {
+      "Free": 12.6,
+      "Strict": 20.0,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "06_constrained_insert": {
+      "Free": 12.9,
+      "Strict": 19.9,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "07_referential_delete": {
+      "Free": 13.0,
+      "Strict": 20.2,
+      "Cte": 12.6,
+      "order": "Strict>Free>Cte"
+     },
+     "08_tpcc": {
+      "Free": 12.9,
+      "Strict": 20.1,
+      "Cte": 12.6,
+      "order": "Strict>Free>Cte"
+     },
+     "10_on_call": {
+      "Free": 12.9,
+      "Strict": 19.8,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "11_job_queue": {
+      "Free": 12.8,
+      "Strict": 19.7,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "12_wholesale": {
+      "Free": 12.9,
+      "Strict": 20.0,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "13_banking": {
+      "Free": 12.8,
+      "Strict": 19.5,
+      "Cte": 12.3,
+      "order": "Strict>Free>Cte"
+     },
+     "14_gift_cards": {
+      "Free": 12.8,
+      "Strict": 19.9,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "15_room_booking": {
+      "Free": 12.8,
+      "Strict": 20.1,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "16_room_booking_u": {
+      "Free": 12.8,
+      "Strict": 20.1,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "17_course_waitlist": {
+      "Free": 12.9,
+      "Strict": 19.7,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "18_order_fulfillment": {
+      "Free": 12.7,
+      "Strict": 19.7,
+      "Cte": 12.1,
+      "order": "Strict>Free>Cte"
+     },
+     "19_account_security": {
+      "Free": 12.7,
+      "Strict": 19.7,
+      "Cte": 12.2,
+      "order": "Strict>Free>Cte"
+     },
+     "20_project_ops": {
+      "Free": 12.9,
+      "Strict": 20.1,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "22_hospital_xl": {
+      "Free": 12.5,
+      "Strict": 19.3,
+      "Cte": 12.2,
+      "order": "Strict>Free>Cte"
+     },
+     "23_job_queue_xl": {
+      "Free": 12.9,
+      "Strict": 19.7,
+      "Cte": 12.4,
+      "order": "Strict>Free>Cte"
+     },
+     "24_ecommerce_xl": {
+      "Free": 12.7,
+      "Strict": 19.7,
+      "Cte": 12.5,
+      "order": "Strict>Free>Cte"
+     },
+     "25_university_xl": {
+      "Free": 13.1,
+      "Strict": 20.5,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "26_portfolio_xl": {
+      "Free": 12.2,
+      "Strict": 19.3,
+      "Cte": 11.7,
+      "order": "Strict>Free>Cte"
+     },
+     "27_distribution_tpcc": {
+      "Free": 13.4,
+      "Strict": 20.7,
+      "Cte": 13.0,
+      "order": "Strict>Free>Cte"
+     },
+     "28_campus_wallet_smallbank": {
+      "Free": 13.1,
+      "Strict": 20.1,
+      "Cte": 12.3,
+      "order": "Strict>Free>Cte"
+     },
+     "29_windfarm_bird": {
+      "Free": 11.4,
+      "Strict": 18.2,
+      "Cte": 11.2,
+      "order": "Strict>Free>Cte"
+     }
+    }
+   }
+  }
+ },
+ "family_weights_feasible": {
+  "feasible_candidates_per_prompt": 13590,
+  "largest_five": [
+   {
+    "family": "25_university_xl",
+    "candidates": 1260,
+    "share": 9.3
+   },
+   {
+    "family": "26_portfolio_xl",
+    "candidates": 1170,
+    "share": 8.6
+   },
+   {
+    "family": "22_hospital_xl",
+    "candidates": 1140,
+    "share": 8.4
+   },
+   {
+    "family": "23_job_queue_xl",
+    "candidates": 1110,
+    "share": 8.2
+   },
+   {
+    "family": "28_campus_wallet_smallbank",
+    "candidates": 1020,
+    "share": 7.5
+   }
+  ],
+  "largest_five_share": 41.9,
+  "by_family": {
+   "01_inventory": {
+    "candidates": 270,
+    "share": 2.0
+   },
+   "02_money_transfer": {
+    "candidates": 270,
+    "share": 2.0
+   },
+   "03_reservation": {
+    "candidates": 240,
+    "share": 1.8
+   },
+   "04_order_status": {
+    "candidates": 240,
+    "share": 1.8
+   },
+   "05_account_status": {
+    "candidates": 240,
+    "share": 1.8
+   },
+   "06_constrained_insert": {
+    "candidates": 210,
+    "share": 1.5
+   },
+   "07_referential_delete": {
+    "candidates": 240,
+    "share": 1.8
+   },
+   "08_tpcc": {
+    "candidates": 390,
+    "share": 2.9
+   },
+   "10_on_call": {
+    "candidates": 270,
+    "share": 2.0
+   },
+   "11_job_queue": {
+    "candidates": 300,
+    "share": 2.2
+   },
+   "12_wholesale": {
+    "candidates": 270,
+    "share": 2.0
+   },
+   "13_banking": {
+    "candidates": 270,
+    "share": 2.0
+   },
+   "14_gift_cards": {
+    "candidates": 330,
+    "share": 2.4
+   },
+   "15_room_booking": {
+    "candidates": 300,
+    "share": 2.2
+   },
+   "16_room_booking_u": {
+    "candidates": 300,
+    "share": 2.2
+   },
+   "17_course_waitlist": {
+    "candidates": 270,
+    "share": 2.0
+   },
+   "18_order_fulfillment": {
+    "candidates": 240,
+    "share": 1.8
+   },
+   "19_account_security": {
+    "candidates": 210,
+    "share": 1.5
+   },
+   "20_project_ops": {
+    "candidates": 210,
+    "share": 1.5
+   },
+   "22_hospital_xl": {
+    "candidates": 1140,
+    "share": 8.4
+   },
+   "23_job_queue_xl": {
+    "candidates": 1110,
+    "share": 8.2
+   },
+   "24_ecommerce_xl": {
+    "candidates": 960,
+    "share": 7.1
+   },
+   "25_university_xl": {
+    "candidates": 1260,
+    "share": 9.3
+   },
+   "26_portfolio_xl": {
+    "candidates": 1170,
+    "share": 8.6
+   },
+   "27_distribution_tpcc": {
+    "candidates": 900,
+    "share": 6.6
+   },
+   "28_campus_wallet_smallbank": {
+    "candidates": 1020,
+    "share": 7.5
+   },
+   "29_windfarm_bird": {
+    "candidates": 960,
+    "share": 7.1
+   }
+  }
+ },
+ "sign_of_difference_per_family": {
+  "paper": {
+   "feasible_accepted": {
+    "Strict-Free": {
+     "positive": 20,
+     "negative": 7,
+     "zero": 0
+    },
+    "Strict-Cte": {
+     "positive": 26,
+     "negative": 1,
+     "zero": 0
+    },
+    "Free-Cte": {
+     "positive": 22,
+     "negative": 5,
+     "zero": 0
+    }
+   },
+   "silent_incorrect_all": {
+    "Strict-Free": {
+     "positive": 21,
+     "negative": 6,
+     "zero": 0
+    },
+    "Strict-Cte": {
+     "positive": 23,
+     "negative": 2,
+     "zero": 2
+    },
+    "Free-Cte": {
+     "positive": 18,
+     "negative": 9,
+     "zero": 0
+    }
+   }
+  },
+  "permissive": {
+   "feasible_accepted": {
+    "Strict-Free": {
+     "positive": 24,
+     "negative": 3,
+     "zero": 0
+    },
+    "Strict-Cte": {
+     "positive": 25,
+     "negative": 2,
+     "zero": 0
+    },
+    "Free-Cte": {
+     "positive": 17,
+     "negative": 10,
+     "zero": 0
+    }
+   },
+   "silent_incorrect_all": {
+    "Strict-Free": {
+     "positive": 22,
+     "negative": 5,
+     "zero": 0
+    },
+    "Strict-Cte": {
+     "positive": 24,
+     "negative": 1,
+     "zero": 2
+    },
+    "Free-Cte": {
+     "positive": 16,
+     "negative": 11,
+     "zero": 0
+    }
+   }
+  },
+  "restrictive": {
+   "feasible_accepted": {
+    "Strict-Free": {
+     "positive": 26,
+     "negative": 1,
+     "zero": 0
+    },
+    "Strict-Cte": {
+     "positive": 26,
+     "negative": 1,
+     "zero": 0
+    },
+    "Free-Cte": {
+     "positive": 6,
+     "negative": 20,
+     "zero": 1
+    }
+   },
+   "silent_incorrect_all": {
+    "Strict-Free": {
+     "positive": 21,
+     "negative": 6,
+     "zero": 0
+    },
+    "Strict-Cte": {
+     "positive": 23,
+     "negative": 2,
+     "zero": 2
+    },
+    "Free-Cte": {
+     "positive": 13,
+     "negative": 14,
+     "zero": 0
+    }
+   }
+  }
+ },
+ "feasible_accepted_by_family_paper_cells": {
+  "01_inventory": {
+   "Free": 50.4,
+   "Strict": 73.7,
+   "Cte": 43.3
+  },
+  "02_money_transfer": {
+   "Free": 54.4,
+   "Strict": 50.7,
+   "Cte": 15.2
+  },
+  "03_reservation": {
+   "Free": 50.4,
+   "Strict": 62.5,
+   "Cte": 47.5
+  },
+  "04_order_status": {
+   "Free": 31.2,
+   "Strict": 8.3,
+   "Cte": 7.5
+  },
+  "05_account_status": {
+   "Free": 66.7,
+   "Strict": 72.5,
+   "Cte": 63.3
+  },
+  "06_constrained_insert": {
+   "Free": 30.0,
+   "Strict": 52.4,
+   "Cte": 37.6
+  },
+  "07_referential_delete": {
+   "Free": 85.8,
+   "Strict": 92.5,
+   "Cte": 90.8
+  },
+  "08_tpcc": {
+   "Free": 21.5,
+   "Strict": 28.2,
+   "Cte": 9.2
+  },
+  "10_on_call": {
+   "Free": 28.1,
+   "Strict": 51.5,
+   "Cte": 25.9
+  },
+  "11_job_queue": {
+   "Free": 25.3,
+   "Strict": 43.3,
+   "Cte": 24.7
+  },
+  "12_wholesale": {
+   "Free": 21.5,
+   "Strict": 52.2,
+   "Cte": 21.1
+  },
+  "13_banking": {
+   "Free": 24.4,
+   "Strict": 39.3,
+   "Cte": 21.5
+  },
+  "14_gift_cards": {
+   "Free": 29.1,
+   "Strict": 41.2,
+   "Cte": 33.6
+  },
+  "15_room_booking": {
+   "Free": 64.3,
+   "Strict": 71.3,
+   "Cte": 70.0
+  },
+  "16_room_booking_u": {
+   "Free": 64.7,
+   "Strict": 75.0,
+   "Cte": 67.3
+  },
+  "17_course_waitlist": {
+   "Free": 35.6,
+   "Strict": 43.3,
+   "Cte": 33.7
+  },
+  "18_order_fulfillment": {
+   "Free": 24.2,
+   "Strict": 22.5,
+   "Cte": 17.9
+  },
+  "19_account_security": {
+   "Free": 65.7,
+   "Strict": 61.4,
+   "Cte": 54.8
+  },
+  "20_project_ops": {
+   "Free": 91.9,
+   "Strict": 87.1,
+   "Cte": 89.0
+  },
+  "22_hospital_xl": {
+   "Free": 20.9,
+   "Strict": 23.9,
+   "Cte": 18.1
+  },
+  "23_job_queue_xl": {
+   "Free": 8.7,
+   "Strict": 11.0,
+   "Cte": 7.2
+  },
+  "24_ecommerce_xl": {
+   "Free": 16.5,
+   "Strict": 21.8,
+   "Cte": 13.6
+  },
+  "25_university_xl": {
+   "Free": 15.4,
+   "Strict": 17.1,
+   "Cte": 14.4
+  },
+  "26_portfolio_xl": {
+   "Free": 23.6,
+   "Strict": 23.8,
+   "Cte": 19.8
+  },
+  "27_distribution_tpcc": {
+   "Free": 1.3,
+   "Strict": 6.0,
+   "Cte": 1.0
+  },
+  "28_campus_wallet_smallbank": {
+   "Free": 74.0,
+   "Strict": 73.9,
+   "Cte": 68.1
+  },
+  "29_windfarm_bird": {
+   "Free": 14.1,
+   "Strict": 10.8,
+   "Cte": 9.0
+  }
+ }
+}

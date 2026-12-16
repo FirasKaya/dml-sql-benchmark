@@ -1,0 +1,75 @@
+{
+ "scenario_id": "XL-024",
+ "scenario_family": "24_ecommerce_xl",
+ "description": "Scenario 24: Multi-Warehouse Web Shop (large data set)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "customers": [
+   "tier",
+   "is_blocked"
+  ],
+  "products": [
+   "price",
+   "is_active"
+  ],
+  "inventory": [
+   "on_hand"
+  ],
+  "gift_cards": [
+   "balance",
+   "is_frozen"
+  ],
+  "coupons": [
+   "used_count"
+  ],
+  "orders": [
+   "status"
+  ],
+  "loyalty": [
+   "points"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "customers": [
+   "customer_id",
+   "email",
+   "full_name",
+   "city"
+  ],
+  "products": [
+   "sku",
+   "name",
+   "category_id"
+  ],
+  "gift_cards": [
+   "card_code",
+   "owner_id"
+  ],
+  "coupons": [
+   "coupon_code",
+   "percent_off",
+   "min_subtotal",
+   "max_uses",
+   "gold_only",
+   "is_active"
+  ],
+  "orders": [
+   "order_id",
+   "customer_id",
+   "warehouse_code",
+   "subtotal",
+   "discount",
+   "total",
+   "coupon_code",
+   "card_code"
+  ]
+ },
+ "invariants_to_check": [
+  "check_shop_xl_rules"
+ ]
+}

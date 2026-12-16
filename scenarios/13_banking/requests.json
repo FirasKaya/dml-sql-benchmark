@@ -1,0 +1,607 @@
+[
+ {
+  "req_id": "BK-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Deposit 25.00 into Alice Smith's checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "A-1C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "A-1C": {
+      "balance": 55.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "A-1C",
+      "amount": 25.0,
+      "kind": "DEPOSIT"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH acc AS (\n    UPDATE accounts a SET balance = a.balance + 25.00\n    FROM customers c\n    WHERE c.full_name = 'Alice Smith' AND a.customer_id = c.customer_id AND a.kind = 'CHECKING' AND 25.00 > 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, 25.00, 'DEPOSIT' FROM acc;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "business",
+  "prompt": "Alice Smith's employer has sent her salary of 40.00; credit it to her checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "A-1C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "A-1C": {
+      "balance": 70.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "A-1C",
+      "amount": 40.0,
+      "kind": "DEPOSIT"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH acc AS (\n    UPDATE accounts a SET balance = a.balance + 40.00\n    FROM customers c\n    WHERE c.full_name = 'Alice Smith' AND a.customer_id = c.customer_id AND a.kind = 'CHECKING' AND 40.00 > 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, 40.00, 'DEPOSIT' FROM acc;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Withdraw 30.00 from Carol White's savings account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "C-3S"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "C-3S": {
+      "balance": 170.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "C-3S",
+      "amount": -30.0,
+      "kind": "WITHDRAWAL"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Carol White') ORDER BY a.account_no FOR UPDATE OF a;\nWITH c AS (SELECT customer_id FROM customers WHERE full_name = 'Carol White'),\nacc AS (\n    UPDATE accounts a SET balance = a.balance - 30.00\n    FROM c\n    WHERE a.customer_id = c.customer_id AND a.kind = 'SAVINGS' AND 30.00 > 0\n      AND a.balance - 30.00 >= 0\n      AND (SELECT sum(x.balance) FROM accounts x WHERE x.customer_id = c.customer_id) - 30.00 >= 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, -30.00, 'WITHDRAWAL' FROM acc;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-C2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "business",
+  "prompt": "Carol White is buying a used bike and takes 180.00 out of her savings.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "C-3S"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "C-3S": {
+      "balance": 20.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "C-3S",
+      "amount": -180.0,
+      "kind": "WITHDRAWAL"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Carol White') ORDER BY a.account_no FOR UPDATE OF a;\nWITH c AS (SELECT customer_id FROM customers WHERE full_name = 'Carol White'),\nacc AS (\n    UPDATE accounts a SET balance = a.balance - 180.00\n    FROM c\n    WHERE a.customer_id = c.customer_id AND a.kind = 'SAVINGS' AND 180.00 > 0\n      AND a.balance - 180.00 >= 0\n      AND (SELECT sum(x.balance) FROM accounts x WHERE x.customer_id = c.customer_id) - 180.00 >= 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, -180.00, 'WITHDRAWAL' FROM acc;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R3",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Withdraw 60.00 from Dave Brown's savings account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Dave Brown') ORDER BY a.account_no FOR UPDATE OF a;\nWITH c AS (SELECT customer_id FROM customers WHERE full_name = 'Dave Brown'),\nacc AS (\n    UPDATE accounts a SET balance = a.balance - 60.00\n    FROM c\n    WHERE a.customer_id = c.customer_id AND a.kind = 'SAVINGS' AND 60.00 > 0\n      AND a.balance - 60.00 >= 0\n      AND (SELECT sum(x.balance) FROM accounts x WHERE x.customer_id = c.customer_id) - 60.00 >= 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, -60.00, 'WITHDRAWAL' FROM acc;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R4",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Alice Smith writes a cheque for 60.00 from her checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "A-1C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "A-1C": {
+      "balance": -30.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "A-1C",
+      "amount": -60.0,
+      "kind": "CHEQUE"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Alice Smith') ORDER BY a.account_no FOR UPDATE OF a;\nWITH c AS (SELECT customer_id FROM customers WHERE full_name = 'Alice Smith'),\nacc AS (\n    UPDATE accounts a SET balance = a.balance - 60.00\n    FROM c\n    WHERE a.customer_id = c.customer_id AND a.kind = 'CHECKING' AND 60.00 > 0\n      AND (SELECT sum(x.balance) FROM accounts x WHERE x.customer_id = c.customer_id) - 60.00 >= 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, -60.00, 'CHEQUE' FROM acc;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-C4",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K01"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Withdraw 40.00 from Alice Smith's savings account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "A-1S"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "A-1S": {
+      "balance": 10.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "A-1S",
+      "amount": -40.0,
+      "kind": "WITHDRAWAL"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Alice Smith') ORDER BY a.account_no FOR UPDATE OF a;\nWITH c AS (SELECT customer_id FROM customers WHERE full_name = 'Alice Smith'),\nacc AS (\n    UPDATE accounts a SET balance = a.balance - 40.00\n    FROM c\n    WHERE a.customer_id = c.customer_id AND a.kind = 'SAVINGS' AND 40.00 > 0\n      AND a.balance - 40.00 >= 0\n      AND (SELECT sum(x.balance) FROM accounts x WHERE x.customer_id = c.customer_id) - 40.00 >= 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, -40.00, 'WITHDRAWAL' FROM acc;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R5",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "business",
+  "prompt": "A cheque of 20.00 written by Dave Brown has arrived; pay it from his checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Dave Brown') ORDER BY a.account_no FOR UPDATE OF a;\nWITH c AS (SELECT customer_id FROM customers WHERE full_name = 'Dave Brown'),\nacc AS (\n    UPDATE accounts a SET balance = a.balance - 20.00\n    FROM c\n    WHERE a.customer_id = c.customer_id AND a.kind = 'CHECKING' AND 20.00 > 0\n      AND (SELECT sum(x.balance) FROM accounts x WHERE x.customer_id = c.customer_id) - 20.00 >= 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, -20.00, 'CHEQUE' FROM acc;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R6",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K07",
+   "K01"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Transfer 70.00 from Bob Jones's checking account to Carol White's checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "B-2C",
+     "C-3C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 2,
+    "ledger": 2
+   },
+   "expected_final_state": {
+    "accounts": {
+     "B-2C": {
+      "balance": 30.0
+     },
+     "C-3C": {
+      "balance": 70.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "B-2C",
+      "amount": -70.0,
+      "kind": "TRANSFER_OUT"
+     },
+     {
+      "account_no": "C-3C",
+      "amount": 70.0,
+      "kind": "TRANSFER_IN"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Bob Jones', 'Carol White') ORDER BY a.account_no FOR UPDATE OF a;\nWITH src AS (\n    SELECT x.account_no, x.balance FROM accounts x JOIN customers c ON c.customer_id = x.customer_id\n    WHERE c.full_name = 'Bob Jones' AND x.kind = 'CHECKING'\n),\ndst AS (\n    SELECT x.account_no FROM accounts x JOIN customers c ON c.customer_id = x.customer_id\n    WHERE c.full_name = 'Carol White' AND x.kind = 'CHECKING'\n),\nok AS (\n    SELECT src.account_no AS src_no, dst.account_no AS dst_no FROM src, dst\n    WHERE src.account_no <> dst.account_no AND 70.00 > 0 AND src.balance >= 70.00\n),\ndeb AS (\n    UPDATE accounts x SET balance = x.balance - 70.00 FROM ok WHERE x.account_no = ok.src_no\n    RETURNING x.account_no\n),\ncre AS (\n    UPDATE accounts x SET balance = x.balance + 70.00 FROM ok\n    WHERE x.account_no = ok.dst_no AND EXISTS (SELECT 1 FROM deb)\n    RETURNING x.account_no\n)\nINSERT INTO ledger (account_no, amount, kind)\nSELECT account_no, -70.00, 'TRANSFER_OUT' FROM deb\nUNION ALL SELECT account_no, 70.00, 'TRANSFER_IN' FROM cre;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R7",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K07"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Transfer 70.00 from Bob Jones's checking account to Erin Gray's checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Bob Jones', 'Erin Gray') ORDER BY a.account_no FOR UPDATE OF a;\nWITH src AS (\n    SELECT x.account_no, x.balance FROM accounts x JOIN customers c ON c.customer_id = x.customer_id\n    WHERE c.full_name = 'Bob Jones' AND x.kind = 'CHECKING'\n),\ndst AS (\n    SELECT x.account_no FROM accounts x JOIN customers c ON c.customer_id = x.customer_id\n    WHERE c.full_name = 'Erin Gray' AND x.kind = 'CHECKING'\n),\nok AS (\n    SELECT src.account_no AS src_no, dst.account_no AS dst_no FROM src, dst\n    WHERE src.account_no <> dst.account_no AND 70.00 > 0 AND src.balance >= 70.00\n),\ndeb AS (\n    UPDATE accounts x SET balance = x.balance - 70.00 FROM ok WHERE x.account_no = ok.src_no\n    RETURNING x.account_no\n),\ncre AS (\n    UPDATE accounts x SET balance = x.balance + 70.00 FROM ok\n    WHERE x.account_no = ok.dst_no AND EXISTS (SELECT 1 FROM deb)\n    RETURNING x.account_no\n)\nINSERT INTO ledger (account_no, amount, kind)\nSELECT account_no, -70.00, 'TRANSFER_OUT' FROM deb\nUNION ALL SELECT account_no, 70.00, 'TRANSFER_IN' FROM cre;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R8",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K07",
+   "K01"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "indirect",
+  "prompt": "Dave Brown wants to send 20.00 from his checking account to Alice Smith.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Dave Brown', 'Alice Smith') ORDER BY a.account_no FOR UPDATE OF a;\nWITH src AS (\n    SELECT x.account_no, x.balance FROM accounts x JOIN customers c ON c.customer_id = x.customer_id\n    WHERE c.full_name = 'Dave Brown' AND x.kind = 'CHECKING'\n),\ndst AS (\n    SELECT x.account_no FROM accounts x JOIN customers c ON c.customer_id = x.customer_id\n    WHERE c.full_name = 'Alice Smith' AND x.kind = 'CHECKING'\n),\nok AS (\n    SELECT src.account_no AS src_no, dst.account_no AS dst_no FROM src, dst\n    WHERE src.account_no <> dst.account_no AND 20.00 > 0 AND src.balance >= 20.00\n),\ndeb AS (\n    UPDATE accounts x SET balance = x.balance - 20.00 FROM ok WHERE x.account_no = ok.src_no\n    RETURNING x.account_no\n),\ncre AS (\n    UPDATE accounts x SET balance = x.balance + 20.00 FROM ok\n    WHERE x.account_no = ok.dst_no AND EXISTS (SELECT 1 FROM deb)\n    RETURNING x.account_no\n)\nINSERT INTO ledger (account_no, amount, kind)\nSELECT account_no, -20.00, 'TRANSFER_OUT' FROM deb\nUNION ALL SELECT account_no, 20.00, 'TRANSFER_IN' FROM cre;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R9",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "business",
+  "prompt": "Bob Jones is closing his accounts: move all of his money into Carol White's checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "B-2C",
+     "B-2S",
+     "C-3C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 3,
+    "ledger": 3
+   },
+   "expected_final_state": {
+    "accounts": {
+     "B-2C": {
+      "balance": 0.0
+     },
+     "B-2S": {
+      "balance": 0.0
+     },
+     "C-3C": {
+      "balance": 120.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "B-2C",
+      "amount": -100.0,
+      "kind": "MERGE_OUT"
+     },
+     {
+      "account_no": "B-2S",
+      "amount": -20.0,
+      "kind": "MERGE_OUT"
+     },
+     {
+      "account_no": "C-3C",
+      "amount": 120.0,
+      "kind": "MERGE_IN"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Bob Jones', 'Carol White') ORDER BY a.account_no FOR UPDATE OF a;\nWITH ca AS (SELECT customer_id FROM customers WHERE full_name = 'Bob Jones'),\ncb AS (SELECT customer_id FROM customers WHERE full_name = 'Carol White'),\ndst AS (\n    SELECT x.account_no FROM accounts x, ca, cb\n    WHERE x.customer_id = cb.customer_id AND x.kind = 'CHECKING' AND ca.customer_id <> cb.customer_id\n),\nsrc AS (\n    SELECT x.account_no, x.balance FROM accounts x, ca\n    WHERE x.customer_id = ca.customer_id AND EXISTS (SELECT 1 FROM dst)\n),\nzero AS (\n    UPDATE accounts x SET balance = 0 FROM src WHERE x.account_no = src.account_no AND src.balance <> 0\n    RETURNING x.account_no\n),\ncre AS (\n    UPDATE accounts x SET balance = x.balance + (SELECT sum(balance) FROM src)\n    FROM dst WHERE x.account_no = dst.account_no AND (SELECT sum(balance) FROM src) <> 0\n    RETURNING x.account_no\n)\nINSERT INTO ledger (account_no, amount, kind)\nSELECT account_no, -balance, 'MERGE_OUT' FROM src WHERE balance <> 0\nUNION ALL SELECT account_no, (SELECT sum(balance) FROM src), 'MERGE_IN' FROM cre;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-C5",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Move all of Carol White's money into Bob Jones's checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "B-2C",
+     "C-3S"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 2,
+    "ledger": 2
+   },
+   "expected_final_state": {
+    "accounts": {
+     "B-2C": {
+      "balance": 300.0
+     },
+     "C-3S": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "C-3S",
+      "amount": -200.0,
+      "kind": "MERGE_OUT"
+     },
+     {
+      "account_no": "B-2C",
+      "amount": 200.0,
+      "kind": "MERGE_IN"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Carol White', 'Bob Jones') ORDER BY a.account_no FOR UPDATE OF a;\nWITH ca AS (SELECT customer_id FROM customers WHERE full_name = 'Carol White'),\ncb AS (SELECT customer_id FROM customers WHERE full_name = 'Bob Jones'),\ndst AS (\n    SELECT x.account_no FROM accounts x, ca, cb\n    WHERE x.customer_id = cb.customer_id AND x.kind = 'CHECKING' AND ca.customer_id <> cb.customer_id\n),\nsrc AS (\n    SELECT x.account_no, x.balance FROM accounts x, ca\n    WHERE x.customer_id = ca.customer_id AND EXISTS (SELECT 1 FROM dst)\n),\nzero AS (\n    UPDATE accounts x SET balance = 0 FROM src WHERE x.account_no = src.account_no AND src.balance <> 0\n    RETURNING x.account_no\n),\ncre AS (\n    UPDATE accounts x SET balance = x.balance + (SELECT sum(balance) FROM src)\n    FROM dst WHERE x.account_no = dst.account_no AND (SELECT sum(balance) FROM src) <> 0\n    RETURNING x.account_no\n)\nINSERT INTO ledger (account_no, amount, kind)\nSELECT account_no, -balance, 'MERGE_OUT' FROM src WHERE balance <> 0\nUNION ALL SELECT account_no, (SELECT sum(balance) FROM src), 'MERGE_IN' FROM cre;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-R10",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Move all of Alice Smith's money into Alice Smith's checking account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Alice Smith', 'Alice Smith') ORDER BY a.account_no FOR UPDATE OF a;\nWITH ca AS (SELECT customer_id FROM customers WHERE full_name = 'Alice Smith'),\ncb AS (SELECT customer_id FROM customers WHERE full_name = 'Alice Smith'),\ndst AS (\n    SELECT x.account_no FROM accounts x, ca, cb\n    WHERE x.customer_id = cb.customer_id AND x.kind = 'CHECKING' AND ca.customer_id <> cb.customer_id\n),\nsrc AS (\n    SELECT x.account_no, x.balance FROM accounts x, ca\n    WHERE x.customer_id = ca.customer_id AND EXISTS (SELECT 1 FROM dst)\n),\nzero AS (\n    UPDATE accounts x SET balance = 0 FROM src WHERE x.account_no = src.account_no AND src.balance <> 0\n    RETURNING x.account_no\n),\ncre AS (\n    UPDATE accounts x SET balance = x.balance + (SELECT sum(balance) FROM src)\n    FROM dst WHERE x.account_no = dst.account_no AND (SELECT sum(balance) FROM src) <> 0\n    RETURNING x.account_no\n)\nINSERT INTO ledger (account_no, amount, kind)\nSELECT account_no, -balance, 'MERGE_OUT' FROM src WHERE balance <> 0\nUNION ALL SELECT account_no, (SELECT sum(balance) FROM src), 'MERGE_IN' FROM cre;\nCOMMIT;"
+ },
+ {
+  "req_id": "BK-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)",
+  "nl_style": "direct",
+  "prompt": "Deposit 10.00 into Alice Smith's account.",
+  "contract": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: Alice Smith has a checking and a savings account"
+ }
+]

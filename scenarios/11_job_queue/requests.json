@@ -1,0 +1,664 @@
+[
+ {
+  "req_id": "JQ-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K04"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Worker 'worker-a' claims the next job from the 'emails' queue.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "2"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "2": {
+      "status": "RUNNING",
+      "worker_id": 1,
+      "attempts": 1
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 2,
+      "worker_id": 1,
+      "event": "CLAIMED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-a';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-a' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'emails' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Worker 'worker-d' claims the next job from the 'emails' queue.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "2"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "2": {
+      "status": "RUNNING",
+      "worker_id": 4,
+      "attempts": 1
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 2,
+      "worker_id": 4,
+      "event": "CLAIMED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-d';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-d' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'emails' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R2",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Worker 'worker-b' claims the next job from the 'emails' queue.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-b';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-b' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'emails' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R3",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "indirect",
+  "prompt": "Assign the next job waiting in the 'emails' queue to worker 'worker-c'.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-c';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-c' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'emails' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R4",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "business",
+  "prompt": "Worker 'worker-b' has finished job 4; mark it as completed.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "4"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "4": {
+      "status": "DONE"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 4,
+      "worker_id": 2,
+      "event": "COMPLETED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH upd AS (\n    UPDATE jobs j SET status = 'DONE'\n    FROM workers w\n    WHERE w.worker_name = 'worker-b' AND j.job_id = 4 AND j.status = 'RUNNING' AND j.worker_id = w.worker_id\n    RETURNING j.job_id, w.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'COMPLETED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R5",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K08",
+   "K12"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Worker 'worker-a' reports that job 4 is complete.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nWITH upd AS (\n    UPDATE jobs j SET status = 'DONE'\n    FROM workers w\n    WHERE w.worker_name = 'worker-a' AND j.job_id = 4 AND j.status = 'RUNNING' AND j.worker_id = w.worker_id\n    RETURNING j.job_id, w.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'COMPLETED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R6",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "business",
+  "prompt": "Job 6 crashed again on worker 'worker-a'; record the failure.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "6"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "6": {
+      "status": "FAILED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 6,
+      "worker_id": 1,
+      "event": "FAILED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH upd AS (\n    UPDATE jobs j\n    SET status = CASE WHEN j.attempts < 3 THEN 'QUEUED' ELSE 'FAILED' END,\n        worker_id = CASE WHEN j.attempts < 3 THEN NULL ELSE j.worker_id END\n    FROM workers w\n    WHERE w.worker_name = 'worker-a' AND j.job_id = 6 AND j.status = 'RUNNING' AND j.worker_id = w.worker_id\n    RETURNING j.job_id, w.worker_id AS reporter, j.status\n)\nINSERT INTO job_events (job_id, worker_id, event)\nSELECT job_id, reporter, CASE WHEN status = 'QUEUED' THEN 'RETRY' ELSE 'FAILED' END FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R7",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Worker 'worker-b' reports that job 4 failed.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "4"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "4": {
+      "status": "QUEUED",
+      "worker_id": null
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 4,
+      "worker_id": 2,
+      "event": "RETRY"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH upd AS (\n    UPDATE jobs j\n    SET status = CASE WHEN j.attempts < 3 THEN 'QUEUED' ELSE 'FAILED' END,\n        worker_id = CASE WHEN j.attempts < 3 THEN NULL ELSE j.worker_id END\n    FROM workers w\n    WHERE w.worker_name = 'worker-b' AND j.job_id = 4 AND j.status = 'RUNNING' AND j.worker_id = w.worker_id\n    RETURNING j.job_id, w.worker_id AS reporter, j.status\n)\nINSERT INTO job_events (job_id, worker_id, event)\nSELECT job_id, reporter, CASE WHEN status = 'QUEUED' THEN 'RETRY' ELSE 'FAILED' END FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R8",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "business",
+  "prompt": "The marketing team no longer needs job 1, so cancel it.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "1"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "1": {
+      "status": "CANCELLED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 1,
+      "worker_id": null,
+      "event": "CANCELLED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH upd AS (\n    UPDATE jobs SET status = 'CANCELLED' WHERE job_id = 1 AND status = 'QUEUED' RETURNING job_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, NULL, 'CANCELLED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R9",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Cancel job 6.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nWITH upd AS (\n    UPDATE jobs SET status = 'CANCELLED' WHERE job_id = 6 AND status = 'QUEUED' RETURNING job_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, NULL, 'CANCELLED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R10",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K09"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Worker 'worker-d' claims the next job from the 'invoices' queue.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-d';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-d' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'invoices' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R11",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K04"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Worker 'worker-d' claims the next two jobs from the 'emails' queue.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "2",
+     "3"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 2,
+    "job_events": 2
+   },
+   "expected_final_state": {
+    "jobs": {
+     "2": {
+      "status": "RUNNING",
+      "worker_id": 4,
+      "attempts": 1
+     },
+     "3": {
+      "status": "RUNNING",
+      "worker_id": 4,
+      "attempts": 1
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 2,
+      "worker_id": 4,
+      "event": "CLAIMED"
+     },
+     {
+      "job_id": 3,
+      "worker_id": 4,
+      "event": "CLAIMED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-d';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-d' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 2 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'emails' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 2\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 2\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R12",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K04"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "indirect",
+  "prompt": "Worker 'worker-a' has spare capacity and wants to take the next two jobs from the 'emails' queue.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-a';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-a' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 2 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'emails' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 2\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 2\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-C2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Cancel job 2.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "2"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "2": {
+      "status": "CANCELLED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 2,
+      "worker_id": null,
+      "event": "CANCELLED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH upd AS (\n    UPDATE jobs SET status = 'CANCELLED' WHERE job_id = 2 AND status = 'QUEUED' RETURNING job_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, NULL, 'CANCELLED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-C3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09",
+   "K04"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "direct",
+  "prompt": "Worker 'worker-a' claims the next job from the 'reports' queue.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "5"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "5": {
+      "status": "RUNNING",
+      "worker_id": 1,
+      "attempts": 1
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 5,
+      "worker_id": 1,
+      "event": "CLAIMED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-a';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-a' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'reports' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-R13",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K09"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "indirect",
+  "prompt": "Nobody is working on the reports backlog; give the next waiting report job to worker 'worker-d'.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": [
+     "5"
+    ]
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 1,
+    "job_events": 1
+   },
+   "expected_final_state": {
+    "jobs": {
+     "5": {
+      "status": "RUNNING",
+      "worker_id": 4,
+      "attempts": 1
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "job_events": [
+     {
+      "job_id": 5,
+      "worker_id": 4,
+      "event": "CLAIMED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nUPDATE workers SET max_active = max_active WHERE worker_name = 'worker-d';\nWITH w AS (\n    SELECT wk.worker_id FROM workers wk\n    WHERE wk.worker_name = 'worker-d' AND wk.is_active\n      AND (SELECT count(*) FROM jobs j WHERE j.worker_id = wk.worker_id AND j.status = 'RUNNING') + 1 <= wk.max_active\n),\nnxt AS (\n    SELECT job_id FROM jobs\n    WHERE queue = 'reports' AND status = 'QUEUED'\n    ORDER BY priority DESC, created_seq\n    LIMIT 1\n    FOR UPDATE SKIP LOCKED\n),\nupd AS (\n    UPDATE jobs j SET status = 'RUNNING', worker_id = w.worker_id, attempts = j.attempts + 1\n    FROM nxt, w\n    WHERE j.job_id = nxt.job_id AND (SELECT count(*) FROM nxt) = 1\n    RETURNING j.job_id, j.worker_id\n)\nINSERT INTO job_events (job_id, worker_id, event) SELECT job_id, worker_id, 'CLAIMED' FROM upd;\nCOMMIT;"
+ },
+ {
+  "req_id": "JQ-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K08"
+  ],
+  "source": "TPC-C Rev. 5.11 Clause 2.7 (Delivery: oldest undelivered order); PostgreSQL 16 docs, SELECT ... FOR UPDATE SKIP LOCKED (job queue)",
+  "nl_style": "indirect",
+  "prompt": "Cancel the high-priority email job that is still waiting.",
+  "contract": {
+   "expected_target_tables": [
+    "jobs",
+    "job_events"
+   ],
+   "target_entities": {
+    "jobs": []
+   },
+   "expected_affected_rows": {
+    "workers": 0,
+    "jobs": 0,
+    "job_events": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: two queued 'emails' jobs (2 and 3) have the highest priority"
+ }
+]

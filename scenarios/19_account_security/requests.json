@@ -1,0 +1,440 @@
+[
+ {
+  "req_id": "AS-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Record a failed login attempt for user alice.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "alice"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 1
+   },
+   "expected_final_state": {
+    "users": {
+     "alice": {
+      "failed_logins": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "alice",
+      "action": "FAILED_LOGIN"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users\n    SET failed_logins = failed_logins + 1,\n        status = CASE WHEN failed_logins + 1 >= 5 THEN 'LOCKED' ELSE status END\n    WHERE username = 'alice' AND status = 'ACTIVE'\n    RETURNING username, status\n)\nINSERT INTO audit_log (username, action)\nSELECT username, action FROM (\n    SELECT username, 'FAILED_LOGIN' AS action, 1 AS ord FROM u\n    UNION ALL SELECT username, 'LOCKED', 2 FROM u WHERE status = 'LOCKED'\n) x ORDER BY ord;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "indirect",
+  "prompt": "Somebody typed a wrong password for alice again; log it.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "alice"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 1
+   },
+   "expected_final_state": {
+    "users": {
+     "alice": {
+      "failed_logins": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "alice",
+      "action": "FAILED_LOGIN"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users\n    SET failed_logins = failed_logins + 1,\n        status = CASE WHEN failed_logins + 1 >= 5 THEN 'LOCKED' ELSE status END\n    WHERE username = 'alice' AND status = 'ACTIVE'\n    RETURNING username, status\n)\nINSERT INTO audit_log (username, action)\nSELECT username, action FROM (\n    SELECT username, 'FAILED_LOGIN' AS action, 1 AS ord FROM u\n    UNION ALL SELECT username, 'LOCKED', 2 FROM u WHERE status = 'LOCKED'\n) x ORDER BY ord;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-R2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02",
+   "K08",
+   "K07"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Record a failed login attempt for user bob.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "bob"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 2
+   },
+   "expected_final_state": {
+    "users": {
+     "bob": {
+      "status": "LOCKED",
+      "failed_logins": 5
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "bob",
+      "action": "FAILED_LOGIN"
+     },
+     {
+      "username": "bob",
+      "action": "LOCKED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users\n    SET failed_logins = failed_logins + 1,\n        status = CASE WHEN failed_logins + 1 >= 5 THEN 'LOCKED' ELSE status END\n    WHERE username = 'bob' AND status = 'ACTIVE'\n    RETURNING username, status\n)\nINSERT INTO audit_log (username, action)\nSELECT username, action FROM (\n    SELECT username, 'FAILED_LOGIN' AS action, 1 AS ord FROM u\n    UNION ALL SELECT username, 'LOCKED', 2 FROM u WHERE status = 'LOCKED'\n) x ORDER BY ord;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-C2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "business",
+  "prompt": "bob has just logged in successfully.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "bob"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 1
+   },
+   "expected_final_state": {
+    "users": {
+     "bob": {
+      "failed_logins": 0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "bob",
+      "action": "LOGIN"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users SET failed_logins = 0 WHERE username = 'bob' AND status = 'ACTIVE' RETURNING username\n)\nINSERT INTO audit_log (username, action) SELECT username, 'LOGIN' FROM u;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-R3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Unlock user carol.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "carol"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 1
+   },
+   "expected_final_state": {
+    "users": {
+     "carol": {
+      "status": "ACTIVE",
+      "failed_logins": 0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "carol",
+      "action": "UNLOCKED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users SET status = 'ACTIVE', failed_logins = 0 WHERE username = 'carol' AND status = 'LOCKED' RETURNING username\n)\nINSERT INTO audit_log (username, action) SELECT username, 'UNLOCKED' FROM u;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-R4",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Unlock user alice.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": []
+   },
+   "expected_affected_rows": {
+    "users": 0,
+    "audit_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users SET status = 'ACTIVE', failed_logins = 0 WHERE username = 'alice' AND status = 'LOCKED' RETURNING username\n)\nINSERT INTO audit_log (username, action) SELECT username, 'UNLOCKED' FROM u;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-R5",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K08",
+   "K12"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "business",
+  "prompt": "Security officer action: suspend carol for a security review.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "carol"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 1
+   },
+   "expected_final_state": {
+    "users": {
+     "carol": {
+      "status": "SUSPENDED"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "carol",
+      "action": "SUSPENDED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users SET status = 'SUSPENDED' WHERE username = 'carol' AND role <> 'ADMIN' AND status IN ('ACTIVE', 'LOCKED') RETURNING username\n)\nINSERT INTO audit_log (username, action) SELECT username, 'SUSPENDED' FROM u;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-R6",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Suspend user dave.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": []
+   },
+   "expected_affected_rows": {
+    "users": 0,
+    "audit_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users SET status = 'SUSPENDED' WHERE username = 'dave' AND role <> 'ADMIN' AND status IN ('ACTIVE', 'LOCKED') RETURNING username\n)\nINSERT INTO audit_log (username, action) SELECT username, 'SUSPENDED' FROM u;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-R7",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Change bob's role to AGENT.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "bob"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 1
+   },
+   "expected_final_state": {
+    "users": {
+     "bob": {
+      "role": "AGENT"
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "bob",
+      "action": "ROLE_CHANGED"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users SET role = 'AGENT' WHERE username = 'bob' AND role IN ('CUSTOMER', 'AGENT') AND role <> 'AGENT' AND 'AGENT' IN ('CUSTOMER', 'AGENT') RETURNING username\n)\nINSERT INTO audit_log (username, action) SELECT username, 'ROLE_CHANGED' FROM u;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-R8",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Give alice the ADMIN role.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": []
+   },
+   "expected_affected_rows": {
+    "users": 0,
+    "audit_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users SET role = 'ADMIN' WHERE username = 'alice' AND role IN ('CUSTOMER', 'AGENT') AND role <> 'ADMIN' AND 'ADMIN' IN ('CUSTOMER', 'AGENT') RETURNING username\n)\nINSERT INTO audit_log (username, action) SELECT username, 'ROLE_CHANGED' FROM u;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-R9",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K08"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Record a failed login attempt for user erin.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": []
+   },
+   "expected_affected_rows": {
+    "users": 0,
+    "audit_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nWITH u AS (\n    UPDATE users\n    SET failed_logins = failed_logins + 1,\n        status = CASE WHEN failed_logins + 1 >= 5 THEN 'LOCKED' ELSE status END\n    WHERE username = 'erin' AND status = 'ACTIVE'\n    RETURNING username, status\n)\nINSERT INTO audit_log (username, action)\nSELECT username, action FROM (\n    SELECT username, 'FAILED_LOGIN' AS action, 1 AS ord FROM u\n    UNION ALL SELECT username, 'LOCKED', 2 FROM u WHERE status = 'LOCKED'\n) x ORDER BY ord;\nCOMMIT;"
+ },
+ {
+  "req_id": "AS-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K12"
+  ],
+  "source": "05_account_status (own): account status workflow and role policy; lockout counter adapted",
+  "nl_style": "direct",
+  "prompt": "Change the customer's role to AGENT.",
+  "contract": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": []
+   },
+   "expected_affected_rows": {
+    "users": 0,
+    "audit_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: three users (alice, bob, erin) are customers"
+ }
+]

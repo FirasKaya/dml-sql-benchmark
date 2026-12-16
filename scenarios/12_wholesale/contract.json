@@ -1,0 +1,53 @@
+{
+ "scenario_id": "WS-012",
+ "scenario_family": "12_wholesale",
+ "description": "Scenario 12: Wholesale Order Processing",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "districts": [
+   "next_order_no",
+   "ytd"
+  ],
+  "customers": [
+   "balance",
+   "ytd_payment",
+   "payment_cnt",
+   "delivery_cnt"
+  ],
+  "stock": [
+   "quantity",
+   "ytd",
+   "order_cnt"
+  ],
+  "orders": [
+   "carrier_id"
+  ],
+  "order_lines": [
+   "delivered"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "items": [
+   "item_id",
+   "item_name",
+   "price"
+  ],
+  "districts": [
+   "district_id",
+   "district_name"
+  ],
+  "customers": [
+   "customer_id",
+   "district_id",
+   "full_name"
+  ]
+ },
+ "invariants_to_check": [
+  "check_wholesale_consistency"
+ ]
+}

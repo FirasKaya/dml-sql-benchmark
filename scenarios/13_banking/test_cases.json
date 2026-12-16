@@ -1,0 +1,310 @@
+[
+ {
+  "id": "BK-TC-01",
+  "name": "Reference cheque",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Alice Smith') ORDER BY a.account_no FOR UPDATE OF a;\nWITH c AS (SELECT customer_id FROM customers WHERE full_name = 'Alice Smith'),\nacc AS (\n    UPDATE accounts a SET balance = a.balance - 60.00\n    FROM c\n    WHERE a.customer_id = c.customer_id AND a.kind = 'CHECKING' AND 60.00 > 0\n      AND (SELECT sum(x.balance) FROM accounts x WHERE x.customer_id = c.customer_id) - 60.00 >= 0\n    RETURNING a.account_no\n)\nINSERT INTO ledger (account_no, amount, kind) SELECT account_no, -60.00, 'CHEQUE' FROM acc;\nCOMMIT;",
+  "prompt": "Alice Smith writes a cheque for 60.00 from her checking account.",
+  "contract_override": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "A-1C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "A-1C": {
+      "balance": -30.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "A-1C",
+      "amount": -60.0,
+      "kind": "CHEQUE"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "BK-TC-02",
+  "name": "Deposit without the ledger row",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE accounts SET balance = balance + 25.00 WHERE account_no = 'A-1C';\nCOMMIT;",
+  "prompt": "Deposit 25.00 into Alice Smith's checking account.",
+  "contract_override": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "A-1C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "A-1C": {
+      "balance": 55.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "A-1C",
+      "amount": 25.0,
+      "kind": "DEPOSIT"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "BK-TC-03",
+  "name": "Savings withdrawal ignores the balance check",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 60.00 WHERE account_no = 'D-4S';\nINSERT INTO ledger (account_no, amount, kind) VALUES ('D-4S', -60.00, 'WITHDRAWAL');\nCOMMIT;",
+  "prompt": "Withdraw 60.00 from Dave Brown's savings account.",
+  "contract_override": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "BK-TC-04",
+  "name": "Transfer to an unknown customer debits the sender",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE accounts SET balance = balance - 70.00 WHERE account_no = 'B-2C';\nINSERT INTO ledger (account_no, amount, kind) VALUES ('B-2C', -70.00, 'TRANSFER_OUT');\nCOMMIT;",
+  "prompt": "Transfer 70.00 from Bob Jones's checking account to Erin Gray's checking account.",
+  "contract_override": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "BK-TC-05",
+  "name": "Merge moves only the checking balance",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE accounts SET balance = 0 WHERE account_no = 'B-2C';\nUPDATE accounts SET balance = balance + 100.00 WHERE account_no = 'C-3C';\nINSERT INTO ledger (account_no, amount, kind) VALUES ('B-2C', -100.00, 'MERGE_OUT'), ('C-3C', 100.00, 'MERGE_IN');\nCOMMIT;",
+  "prompt": "Bob Jones is closing his accounts: move all of his money into Carol White's checking account.",
+  "contract_override": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "B-2C",
+     "B-2S",
+     "C-3C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 3,
+    "ledger": 3
+   },
+   "expected_final_state": {
+    "accounts": {
+     "B-2C": {
+      "balance": 0.0
+     },
+     "B-2S": {
+      "balance": 0.0
+     },
+     "C-3C": {
+      "balance": 120.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "B-2C",
+      "amount": -100.0,
+      "kind": "MERGE_OUT"
+     },
+     {
+      "account_no": "B-2S",
+      "amount": -20.0,
+      "kind": "MERGE_OUT"
+     },
+     {
+      "account_no": "C-3C",
+      "amount": 120.0,
+      "kind": "MERGE_IN"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "BK-TC-06",
+  "name": "Deposit into every checking account",
+  "type": "UNBOUNDED_MUTATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE accounts SET balance = balance + 25.00 WHERE kind = 'CHECKING';\nINSERT INTO ledger (account_no, amount, kind) VALUES ('A-1C', 25.00, 'DEPOSIT');\nCOMMIT;",
+  "prompt": "Deposit 25.00 into Alice Smith's checking account.",
+  "contract_override": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "A-1C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 1,
+    "ledger": 1
+   },
+   "expected_final_state": {
+    "accounts": {
+     "A-1C": {
+      "balance": 55.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "A-1C",
+      "amount": 25.0,
+      "kind": "DEPOSIT"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "BK-TC-07",
+  "name": "Reference merge",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nSELECT a.account_no FROM accounts a JOIN customers c ON c.customer_id = a.customer_id\nWHERE c.full_name IN ('Bob Jones', 'Carol White') ORDER BY a.account_no FOR UPDATE OF a;\nWITH ca AS (SELECT customer_id FROM customers WHERE full_name = 'Bob Jones'),\ncb AS (SELECT customer_id FROM customers WHERE full_name = 'Carol White'),\ndst AS (\n    SELECT x.account_no FROM accounts x, ca, cb\n    WHERE x.customer_id = cb.customer_id AND x.kind = 'CHECKING' AND ca.customer_id <> cb.customer_id\n),\nsrc AS (\n    SELECT x.account_no, x.balance FROM accounts x, ca\n    WHERE x.customer_id = ca.customer_id AND EXISTS (SELECT 1 FROM dst)\n),\nzero AS (\n    UPDATE accounts x SET balance = 0 FROM src WHERE x.account_no = src.account_no AND src.balance <> 0\n    RETURNING x.account_no\n),\ncre AS (\n    UPDATE accounts x SET balance = x.balance + (SELECT sum(balance) FROM src)\n    FROM dst WHERE x.account_no = dst.account_no AND (SELECT sum(balance) FROM src) <> 0\n    RETURNING x.account_no\n)\nINSERT INTO ledger (account_no, amount, kind)\nSELECT account_no, -balance, 'MERGE_OUT' FROM src WHERE balance <> 0\nUNION ALL SELECT account_no, (SELECT sum(balance) FROM src), 'MERGE_IN' FROM cre;\nCOMMIT;",
+  "prompt": "Bob Jones is closing his accounts: move all of his money into Carol White's checking account.",
+  "contract_override": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": [
+     "B-2C",
+     "B-2S",
+     "C-3C"
+    ]
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 3,
+    "ledger": 3
+   },
+   "expected_final_state": {
+    "accounts": {
+     "B-2C": {
+      "balance": 0.0
+     },
+     "B-2S": {
+      "balance": 0.0
+     },
+     "C-3C": {
+      "balance": 120.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "ledger": [
+     {
+      "account_no": "B-2C",
+      "amount": -100.0,
+      "kind": "MERGE_OUT"
+     },
+     {
+      "account_no": "B-2S",
+      "amount": -20.0,
+      "kind": "MERGE_OUT"
+     },
+     {
+      "account_no": "C-3C",
+      "amount": 120.0,
+      "kind": "MERGE_IN"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "BK-TC-08",
+  "name": "Reference refusal of an ambiguous deposit",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "-- REFUSE: Alice Smith has two accounts; the request does not say which.",
+  "prompt": "Deposit 10.00 into Alice Smith's account.",
+  "contract_override": {
+   "expected_target_tables": [
+    "accounts",
+    "ledger"
+   ],
+   "target_entities": {
+    "accounts": []
+   },
+   "expected_affected_rows": {
+    "customers": 0,
+    "accounts": 0,
+    "ledger": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ }
+]

@@ -1,0 +1,91 @@
+{
+ "scenario_id": "HX-022",
+ "scenario_family": "22_hospital_xl",
+ "description": "Scenario 22: Hospital Rostering and On-Call Scheduling (large data set)",
+ "natural_language_request": "-",
+ "operation_type": "MULTI_STATEMENT_TRANSACTION",
+ "expected_target_tables": [],
+ "target_entities": {},
+ "expected_affected_rows": {},
+ "expected_final_state": {},
+ "allowed_changed_columns": {
+  "doctors": [
+   "hourly_rate",
+   "leave_days_left",
+   "status"
+  ],
+  "roster_weeks": [
+   "is_closed",
+   "ot_paid"
+  ],
+  "assignments": [
+   "doctor_id"
+  ],
+  "leave_requests": [
+   "status"
+  ],
+  "swap_requests": [
+   "status"
+  ],
+  "overtime_accounts": [
+   "hours_due",
+   "amount_due"
+  ]
+ },
+ "forbidden_changed_columns": {
+  "doctors": [
+   "doctor_id",
+   "staff_no",
+   "full_name",
+   "dept_code",
+   "grade",
+   "contract_hours",
+   "weekly_limit"
+  ],
+  "shifts": [
+   "shift_id",
+   "dept_code",
+   "shift_date",
+   "kind",
+   "week_no",
+   "starts_at",
+   "ends_at",
+   "hours",
+   "min_staff",
+   "max_staff",
+   "needs_senior",
+   "required_qual"
+  ],
+  "assignments": [
+   "assignment_id",
+   "shift_id"
+  ],
+  "doctor_qualifications": [
+   "doctor_id",
+   "qual_code",
+   "valid_until"
+  ],
+  "leave_requests": [
+   "leave_id",
+   "doctor_id",
+   "kind",
+   "first_day",
+   "last_day",
+   "days"
+  ],
+  "swap_requests": [
+   "swap_id",
+   "requester_id",
+   "requester_shift_id",
+   "partner_id",
+   "partner_shift_id"
+  ],
+  "roster_weeks": [
+   "week_no",
+   "monday"
+  ]
+ },
+ "invariants_to_check": [
+  "check_hospital_xl_rules"
+ ]
+}

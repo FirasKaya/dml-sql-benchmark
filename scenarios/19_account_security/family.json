@@ -1,0 +1,16 @@
+{
+ "id": "AS-019",
+ "name": "19_account_security",
+ "title": "Scenario 19: Account Security",
+ "catalog_family": "A05",
+ "opt_in": true,
+ "patterns": [
+  "K02",
+  "K08",
+  "K12",
+  "K07"
+ ],
+ "sources": [
+  "05_account_status (own): account status workflow and role policy; lockout counter adapted"
+ ]
+}

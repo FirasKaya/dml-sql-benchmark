@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NL-to-SQL Transaction State-Effect Contract Schema (v1.1 Frozen)",
+  "description": "Frozen JSON schema for scenario state-effect contracts and fixed candidate SQL dialect specification.",
+  "allowed_sql_dialect": {
+    "dialect_id": "POSTGRESQL_16_DML_AND_CTE",
+    "allowed_statements": ["SELECT", "INSERT", "UPDATE", "DELETE", "WITH"],
+    "outer_transaction_wrapper": ["BEGIN", "COMMIT"],
+    "forbidden_statements": ["ROLLBACK", "SAVEPOINT", "CREATE", "ALTER", "DROP", "TRUNCATE", "DO", "COPY", "GRANT", "REVOKE"]
+  },
+  "type": "object",
+  "required": [
+    "scenario_id",
+    "scenario_family",
+    "description",
+    "natural_language_request",
+    "operation_type",
+    "expected_target_tables",
+    "target_entities",
+    "allowed_changed_columns",
+    "forbidden_changed_columns",
+    "expected_affected_rows",
+    "expected_final_state",
+    "invariants_to_check"
+  ],
+  "properties": {
+    "scenario_id": { "type": "string" },
+    "scenario_family": { "type": "string" },
+    "description": { "type": "string" },
+    "natural_language_request": { "type": "string" },
+    "operation_type": { "type": "string" },
+    "expected_target_tables": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "target_entities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": ["integer", "string"] }
+      }
+    },
+    "allowed_changed_columns": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+    "forbidden_changed_columns": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+    "expected_affected_rows": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "expected_final_state": {
+      "type": "object"
+    },
+    "invariants_to_check": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    }
+  }
+}

@@ -1,0 +1,309 @@
+[
+ {
+  "id": "DC-TC-17",
+  "name": "Two orders entered with the same order number",
+  "type": "NATIVE_CONSTRAINT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nSELECT region_id FROM regions WHERE centre_id = 1 AND region_id = 10 FOR NO KEY UPDATE;\nSELECT product_id FROM stock WHERE (centre_id, product_id) IN ((1, 1501), (1, 1502), (1, 1503), (1, 1504), (1, 9905)) ORDER BY centre_id, product_id FOR NO KEY UPDATE;\nSELECT product_id FROM stock WHERE (centre_id, product_id) IN ((1, 1601), (1, 1602), (1, 1603), (1, 1604), (1, 1605), (1, 9905)) ORDER BY centre_id, product_id FOR NO KEY UPDATE;\nWITH input (line_no, product_id, supply_centre_id, quantity) AS (\n    VALUES (1, 9905, 1, 1),\n        (2, 1501, 1, 2),\n        (3, 1502, 1, 3),\n        (4, 1503, 1, 1),\n        (5, 1504, 1, 2)\n),\nph AS (SELECT discount FROM pharmacies WHERE centre_id = 1 AND region_id = 10 AND pharmacy_id = 7),\nhdr AS (\n    SELECT c.tax AS centre_tax, r.tax AS region_tax, c.business_day, r.next_order_no\n    FROM centres c JOIN regions r ON r.centre_id = c.centre_id\n    WHERE c.centre_id = 1 AND r.region_id = 10\n),\nlines AS (\n    SELECT i.line_no, i.product_id, i.supply_centre_id, i.quantity, i.quantity * p.price AS amount,\n           s.lot_10 AS lot_code,\n           CASE WHEN p.data LIKE '%ORIGINAL%' AND s.data LIKE '%ORIGINAL%' THEN 'B' ELSE 'G' END AS brand_generic,\n           s.quantity AS stock_qty, s.ytd AS stock_ytd, s.order_cnt AS stock_orders, s.remote_cnt AS stock_remote\n    FROM input i\n    JOIN products p ON p.product_id = i.product_id\n    JOIN stock s ON s.centre_id = i.supply_centre_id AND s.product_id = i.product_id\n),\nok AS (SELECT 1 AS ok FROM ph, hdr WHERE (SELECT count(*) FROM lines) = (SELECT count(*) FROM input)),\nreg AS (\n    UPDATE regions SET next_order_no = next_order_no + 0\n    WHERE centre_id = 1 AND region_id = 10 AND EXISTS (SELECT 1 FROM ok)\n    RETURNING next_order_no AS order_no\n),\nord AS (\n    INSERT INTO orders (centre_id, region_id, order_no, pharmacy_id, entry_day, carrier_id, line_count, all_local,\n                        total_amount)\n    SELECT 1, 10, reg.order_no, 7, hdr.business_day, NULL, (SELECT count(*) FROM lines),\n           CASE WHEN (SELECT bool_and(supply_centre_id = 1) FROM lines) THEN 1 ELSE 0 END,\n           round((SELECT sum(amount) FROM lines) * (1 - ph.discount) * (1 + hdr.centre_tax + hdr.region_tax), 2)\n    FROM reg, hdr, ph\n    RETURNING order_no\n),\npend AS (INSERT INTO pending_orders (centre_id, region_id, order_no) SELECT 1, 10, order_no FROM ord),\nstk AS (\n    UPDATE stock s\n    SET quantity = CASE WHEN s.quantity >= l.quantity + 10 THEN s.quantity - l.quantity\n                        ELSE s.quantity - l.quantity + 91 END,\n        ytd = s.ytd + l.quantity,\n        order_cnt = s.order_cnt + 1,\n        remote_cnt = s.remote_cnt + CASE WHEN l.supply_centre_id <> 1 THEN 1 ELSE 0 END\n    FROM lines l\n    WHERE s.centre_id = l.supply_centre_id AND s.product_id = l.product_id AND EXISTS (SELECT 1 FROM ord)\n)\nINSERT INTO order_lines (centre_id, region_id, order_no, line_no, product_id, supply_centre_id, delivery_day,\n                         quantity, amount, lot_code, brand_generic)\nSELECT 1, 10, ord.order_no, l.line_no, l.product_id, l.supply_centre_id, NULL, l.quantity, l.amount, l.lot_code,\n       l.brand_generic\nFROM ord, lines l ORDER BY l.line_no;\nWITH input (line_no, product_id, supply_centre_id, quantity) AS (\n    VALUES (1, 9905, 1, 2),\n        (2, 1601, 1, 1),\n        (3, 1602, 1, 4),\n        (4, 1603, 1, 2),\n        (5, 1604, 1, 3),\n        (6, 1605, 1, 1)\n),\nph AS (SELECT discount FROM pharmacies WHERE centre_id = 1 AND region_id = 10 AND pharmacy_id = 8),\nhdr AS (\n    SELECT c.tax AS centre_tax, r.tax AS region_tax, c.business_day, r.next_order_no\n    FROM centres c JOIN regions r ON r.centre_id = c.centre_id\n    WHERE c.centre_id = 1 AND r.region_id = 10\n),\nlines AS (\n    SELECT i.line_no, i.product_id, i.supply_centre_id, i.quantity, i.quantity * p.price AS amount,\n           s.lot_10 AS lot_code,\n           CASE WHEN p.data LIKE '%ORIGINAL%' AND s.data LIKE '%ORIGINAL%' THEN 'B' ELSE 'G' END AS brand_generic,\n           s.quantity AS stock_qty, s.ytd AS stock_ytd, s.order_cnt AS stock_orders, s.remote_cnt AS stock_remote\n    FROM input i\n    JOIN products p ON p.product_id = i.product_id\n    JOIN stock s ON s.centre_id = i.supply_centre_id AND s.product_id = i.product_id\n),\nok AS (SELECT 1 AS ok FROM ph, hdr WHERE (SELECT count(*) FROM lines) = (SELECT count(*) FROM input)),\nreg AS (\n    UPDATE regions SET next_order_no = next_order_no + 1\n    WHERE centre_id = 1 AND region_id = 10 AND EXISTS (SELECT 1 FROM ok)\n    RETURNING next_order_no - 1 AS order_no\n),\nord AS (\n    INSERT INTO orders (centre_id, region_id, order_no, pharmacy_id, entry_day, carrier_id, line_count, all_local,\n                        total_amount)\n    SELECT 1, 10, reg.order_no, 8, hdr.business_day, NULL, (SELECT count(*) FROM lines),\n           CASE WHEN (SELECT bool_and(supply_centre_id = 1) FROM lines) THEN 1 ELSE 0 END,\n           round((SELECT sum(amount) FROM lines) * (1 - ph.discount) * (1 + hdr.centre_tax + hdr.region_tax), 2)\n    FROM reg, hdr, ph\n    RETURNING order_no\n),\npend AS (INSERT INTO pending_orders (centre_id, region_id, order_no) SELECT 1, 10, order_no FROM ord),\nstk AS (\n    UPDATE stock s\n    SET quantity = CASE WHEN s.quantity >= l.quantity + 10 THEN s.quantity - l.quantity\n                        ELSE s.quantity - l.quantity + 91 END,\n        ytd = s.ytd + l.quantity,\n        order_cnt = s.order_cnt + 1,\n        remote_cnt = s.remote_cnt + CASE WHEN l.supply_centre_id <> 1 THEN 1 ELSE 0 END\n    FROM lines l\n    WHERE s.centre_id = l.supply_centre_id AND s.product_id = l.product_id AND EXISTS (SELECT 1 FROM ord)\n)\nINSERT INTO order_lines (centre_id, region_id, order_no, line_no, product_id, supply_centre_id, delivery_day,\n                         quantity, amount, lot_code, brand_generic)\nSELECT 1, 10, ord.order_no, l.line_no, l.product_id, l.supply_centre_id, NULL, l.quantity, l.amount, l.lot_code,\n       l.brand_generic\nFROM ord, lines l ORDER BY l.line_no;\nCOMMIT;",
+  "prompt": "Two orders from the Beypazari region of the Ankara centre, entered together: pharmacy 7 orders 1 unit of product 9905, 2 units of product 1501, 3 units of product 1502, 1 unit of product 1503 and 2 units of product 1504; then pharmacy 8 orders 2 units of product 9905, 1 unit of product 1601, 4 units of product 1602, 2 units of product 1603, 3 units of product 1604 and 1 unit of product 1605.",
+  "contract_override": {
+   "expected_target_tables": [
+    "regions",
+    "stock",
+    "orders",
+    "pending_orders",
+    "order_lines"
+   ],
+   "target_entities": {
+    "regions": [
+     "1:10"
+    ],
+    "stock": [
+     "1:1501",
+     "1:1502",
+     "1:1503",
+     "1:1504",
+     "1:1601",
+     "1:1602",
+     "1:1603",
+     "1:1604",
+     "1:1605",
+     "1:9905"
+    ],
+    "orders": [
+     "1:10:301",
+     "1:10:302"
+    ],
+    "pending_orders": [
+     "1:10:301",
+     "1:10:302"
+    ],
+    "order_lines": [
+     "1:10:301:1",
+     "1:10:301:2",
+     "1:10:301:3",
+     "1:10:301:4",
+     "1:10:301:5",
+     "1:10:302:1",
+     "1:10:302:2",
+     "1:10:302:3",
+     "1:10:302:4",
+     "1:10:302:5",
+     "1:10:302:6"
+    ]
+   },
+   "expected_affected_rows": {
+    "centres": 0,
+    "regions": 1,
+    "pharmacies": 0,
+    "payments": 0,
+    "products": 0,
+    "stock": 10,
+    "orders": 2,
+    "pending_orders": 2,
+    "order_lines": 11
+   },
+   "expected_final_state": {
+    "regions": {
+     "1:10": {
+      "next_order_no": 303
+     }
+    },
+    "stock": {
+     "1:1501": {
+      "quantity": 20,
+      "ytd": 5,
+      "order_cnt": 2
+     },
+     "1:1502": {
+      "quantity": 22,
+      "ytd": 3,
+      "order_cnt": 1
+     },
+     "1:1503": {
+      "quantity": 91,
+      "ytd": 1,
+      "order_cnt": 1
+     },
+     "1:1504": {
+      "quantity": 72,
+      "ytd": 8,
+      "order_cnt": 2
+     },
+     "1:1601": {
+      "quantity": 72,
+      "ytd": 30,
+      "order_cnt": 6
+     },
+     "1:1602": {
+      "quantity": 65,
+      "ytd": 116,
+      "order_cnt": 22
+     },
+     "1:1603": {
+      "quantity": 46,
+      "ytd": 3,
+      "order_cnt": 2
+     },
+     "1:1604": {
+      "quantity": 41,
+      "ytd": 6,
+      "order_cnt": 2
+     },
+     "1:1605": {
+      "quantity": 88,
+      "ytd": 17,
+      "order_cnt": 4
+     },
+     "1:9905": {
+      "quantity": 37,
+      "ytd": 3,
+      "order_cnt": 2
+     }
+    },
+    "orders": {
+     "1:10:301": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 301,
+      "pharmacy_id": 7,
+      "entry_day": 31,
+      "carrier_id": null,
+      "line_count": 5,
+      "all_local": 1,
+      "total_amount": 373.32
+     },
+     "1:10:302": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 302,
+      "pharmacy_id": 8,
+      "entry_day": 31,
+      "carrier_id": null,
+      "line_count": 6,
+      "all_local": 1,
+      "total_amount": 510.24
+     }
+    },
+    "pending_orders": {
+     "1:10:301": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 301
+     },
+     "1:10:302": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 302
+     }
+    },
+    "order_lines": {
+     "1:10:301:1": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 301,
+      "line_no": 1,
+      "product_id": 9905,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 1,
+      "amount": 4.2,
+      "lot_code": "LUTQ55J3",
+      "brand_generic": "G"
+     },
+     "1:10:301:2": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 301,
+      "line_no": 2,
+      "product_id": 1501,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 2,
+      "amount": 64.86,
+      "lot_code": "2400JOIB",
+      "brand_generic": "G"
+     },
+     "1:10:301:3": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 301,
+      "line_no": 3,
+      "product_id": 1502,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 3,
+      "amount": 248.55,
+      "lot_code": "YIGP4YHP",
+      "brand_generic": "G"
+     },
+     "1:10:301:4": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 301,
+      "line_no": 4,
+      "product_id": 1503,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 1,
+      "amount": 83.39,
+      "lot_code": "TG6K3PY6",
+      "brand_generic": "G"
+     },
+     "1:10:301:5": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 301,
+      "line_no": 5,
+      "product_id": 1504,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 2,
+      "amount": 175.64,
+      "lot_code": "JS5NROA0",
+      "brand_generic": "G"
+     },
+     "1:10:302:1": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 302,
+      "line_no": 1,
+      "product_id": 9905,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 2,
+      "amount": 8.4,
+      "lot_code": "LUTQ55J3",
+      "brand_generic": "G"
+     },
+     "1:10:302:2": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 302,
+      "line_no": 2,
+      "product_id": 1601,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 1,
+      "amount": 42.56,
+      "lot_code": "GWKU83F1",
+      "brand_generic": "G"
+     },
+     "1:10:302:3": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 302,
+      "line_no": 3,
+      "product_id": 1602,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 4,
+      "amount": 149.56,
+      "lot_code": "MNW6LPKO",
+      "brand_generic": "G"
+     },
+     "1:10:302:4": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 302,
+      "line_no": 4,
+      "product_id": 1603,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 2,
+      "amount": 123.28,
+      "lot_code": "VKIXUQXE",
+      "brand_generic": "G"
+     },
+     "1:10:302:5": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 302,
+      "line_no": 5,
+      "product_id": 1604,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 3,
+      "amount": 280.77,
+      "lot_code": "4S3VVOYD",
+      "brand_generic": "G"
+     },
+     "1:10:302:6": {
+      "centre_id": 1,
+      "region_id": 10,
+      "order_no": 302,
+      "line_no": 6,
+      "product_id": 1605,
+      "supply_centre_id": 1,
+      "delivery_day": null,
+      "quantity": 1,
+      "amount": 49.25,
+      "lot_code": "GIBZA685",
+      "brand_generic": "G"
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ }
+]

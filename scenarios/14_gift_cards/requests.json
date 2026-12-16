@@ -1,0 +1,879 @@
+[
+ {
+  "req_id": "GC-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K07"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Alice Smith buys 2 coffee mugs (MUG-01) and pays with gift card GC-100.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "gift_cards",
+    "loyalty",
+    "orders",
+    "order_items",
+    "card_transactions"
+   ],
+   "target_entities": {
+    "products": [
+     "MUG-01"
+    ],
+    "gift_cards": [
+     "GC-100"
+    ],
+    "loyalty": [
+     "Alice Smith"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 1,
+    "gift_cards": 1,
+    "coupons": 0,
+    "loyalty": 1,
+    "orders": 1,
+    "order_items": 1,
+    "card_transactions": 1
+   },
+   "expected_final_state": {
+    "products": {
+     "MUG-01": {
+      "stock": 3
+     }
+    },
+    "gift_cards": {
+     "GC-100": {
+      "balance": 26.0
+     }
+    },
+    "loyalty": {
+     "Alice Smith": {
+      "points": 144
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "orders": [
+     {
+      "customer_name": "Alice Smith",
+      "total": 24.0,
+      "coupon_code": null,
+      "card_code": "GC-100"
+     }
+    ],
+    "order_items": [
+     {
+      "order_id": 2,
+      "sku": "MUG-01",
+      "qty": 2
+     }
+    ],
+    "card_transactions": [
+     {
+      "card_code": "GC-100",
+      "amount": -24.0,
+      "kind": "PURCHASE"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('MUG-01') ORDER BY sku FOR UPDATE;\nSELECT card_code FROM gift_cards WHERE card_code = 'GC-100' FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('MUG-01', 2)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = NULL AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n       AND (SELECT balance FROM gift_cards WHERE card_code = 'GC-100') >= (SELECT total FROM tot)\n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = 'GC-100' AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Alice Smith', (SELECT total FROM tot), NULL, 'GC-100' FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Alice Smith', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K07"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Bob Jones buys 2 caps (CAP-03) and pays the whole amount with gift card GC-100.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "gift_cards",
+    "loyalty",
+    "orders",
+    "order_items",
+    "card_transactions"
+   ],
+   "target_entities": {
+    "products": [
+     "CAP-03"
+    ],
+    "gift_cards": [
+     "GC-100"
+    ],
+    "loyalty": [
+     "Bob Jones"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 1,
+    "gift_cards": 1,
+    "coupons": 0,
+    "loyalty": 1,
+    "orders": 1,
+    "order_items": 1,
+    "card_transactions": 1
+   },
+   "expected_final_state": {
+    "products": {
+     "CAP-03": {
+      "stock": 8
+     }
+    },
+    "gift_cards": {
+     "GC-100": {
+      "balance": 20.0
+     }
+    },
+    "loyalty": {
+     "Bob Jones": {
+      "points": 70
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "orders": [
+     {
+      "customer_name": "Bob Jones",
+      "total": 30.0,
+      "coupon_code": null,
+      "card_code": "GC-100"
+     }
+    ],
+    "order_items": [
+     {
+      "order_id": 2,
+      "sku": "CAP-03",
+      "qty": 2
+     }
+    ],
+    "card_transactions": [
+     {
+      "card_code": "GC-100",
+      "amount": -30.0,
+      "kind": "PURCHASE"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('CAP-03') ORDER BY sku FOR UPDATE;\nSELECT card_code FROM gift_cards WHERE card_code = 'GC-100' FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('CAP-03', 2)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = NULL AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n       AND (SELECT balance FROM gift_cards WHERE card_code = 'GC-100') >= (SELECT total FROM tot)\n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = 'GC-100' AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Bob Jones', (SELECT total FROM tot), NULL, 'GC-100' FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Bob Jones', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K06"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "business",
+  "prompt": "Carol White buys the last T-shirt (TEE-02) and pays at the till.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "loyalty",
+    "orders",
+    "order_items"
+   ],
+   "target_entities": {
+    "products": [
+     "TEE-02"
+    ],
+    "loyalty": [
+     "Carol White"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 1,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 1,
+    "orders": 1,
+    "order_items": 1,
+    "card_transactions": 0
+   },
+   "expected_final_state": {
+    "products": {
+     "TEE-02": {
+      "stock": 0
+     }
+    },
+    "loyalty": {
+     "Carol White": {
+      "customer_name": "Carol White",
+      "points": 20
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "orders": [
+     {
+      "customer_name": "Carol White",
+      "total": 20.0,
+      "coupon_code": null,
+      "card_code": null
+     }
+    ],
+    "order_items": [
+     {
+      "order_id": 2,
+      "sku": "TEE-02",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('TEE-02') ORDER BY sku FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('TEE-02', 1)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = NULL AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n       \n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = NULL AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Carol White', (SELECT total FROM tot), NULL, NULL FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Carol White', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-C2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K06"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Dave Brown buys 1 T-shirt (TEE-02) and pays at the till.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "loyalty",
+    "orders",
+    "order_items"
+   ],
+   "target_entities": {
+    "products": [
+     "TEE-02"
+    ],
+    "loyalty": [
+     "Dave Brown"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 1,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 1,
+    "orders": 1,
+    "order_items": 1,
+    "card_transactions": 0
+   },
+   "expected_final_state": {
+    "products": {
+     "TEE-02": {
+      "stock": 0
+     }
+    },
+    "loyalty": {
+     "Dave Brown": {
+      "customer_name": "Dave Brown",
+      "points": 20
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "orders": [
+     {
+      "customer_name": "Dave Brown",
+      "total": 20.0,
+      "coupon_code": null,
+      "card_code": null
+     }
+    ],
+    "order_items": [
+     {
+      "order_id": 2,
+      "sku": "TEE-02",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('TEE-02') ORDER BY sku FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('TEE-02', 1)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = NULL AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n       \n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = NULL AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Dave Brown', (SELECT total FROM tot), NULL, NULL FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Dave Brown', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K06",
+   "K07"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Bob Jones buys 1 cap (CAP-03) with coupon WELCOME10 and pays at the till.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "coupons",
+    "loyalty",
+    "orders",
+    "order_items"
+   ],
+   "target_entities": {
+    "products": [
+     "CAP-03"
+    ],
+    "coupons": [
+     "WELCOME10"
+    ],
+    "loyalty": [
+     "Bob Jones"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 1,
+    "gift_cards": 0,
+    "coupons": 1,
+    "loyalty": 1,
+    "orders": 1,
+    "order_items": 1,
+    "card_transactions": 0
+   },
+   "expected_final_state": {
+    "products": {
+     "CAP-03": {
+      "stock": 9
+     }
+    },
+    "coupons": {
+     "WELCOME10": {
+      "used_count": 1
+     }
+    },
+    "loyalty": {
+     "Bob Jones": {
+      "points": 53
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "orders": [
+     {
+      "customer_name": "Bob Jones",
+      "total": 13.5,
+      "coupon_code": "WELCOME10",
+      "card_code": null
+     }
+    ],
+    "order_items": [
+     {
+      "order_id": 2,
+      "sku": "CAP-03",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('CAP-03') ORDER BY sku FOR UPDATE;\nSELECT coupon_code FROM coupons WHERE coupon_code = 'WELCOME10' FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('CAP-03', 1)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = 'WELCOME10' AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n      AND EXISTS (SELECT 1 FROM cp) \n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = NULL AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Bob Jones', (SELECT total FROM tot), 'WELCOME10', NULL FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Bob Jones', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-C3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K06",
+   "K07"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "business",
+  "prompt": "Alice Smith uses the welcome coupon WELCOME10 to buy 1 coffee mug (MUG-01) and pays at the till.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "coupons",
+    "loyalty",
+    "orders",
+    "order_items"
+   ],
+   "target_entities": {
+    "products": [
+     "MUG-01"
+    ],
+    "coupons": [
+     "WELCOME10"
+    ],
+    "loyalty": [
+     "Alice Smith"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 1,
+    "gift_cards": 0,
+    "coupons": 1,
+    "loyalty": 1,
+    "orders": 1,
+    "order_items": 1,
+    "card_transactions": 0
+   },
+   "expected_final_state": {
+    "products": {
+     "MUG-01": {
+      "stock": 4
+     }
+    },
+    "coupons": {
+     "WELCOME10": {
+      "used_count": 1
+     }
+    },
+    "loyalty": {
+     "Alice Smith": {
+      "points": 130
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "orders": [
+     {
+      "customer_name": "Alice Smith",
+      "total": 10.8,
+      "coupon_code": "WELCOME10",
+      "card_code": null
+     }
+    ],
+    "order_items": [
+     {
+      "order_id": 2,
+      "sku": "MUG-01",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('MUG-01') ORDER BY sku FOR UPDATE;\nSELECT coupon_code FROM coupons WHERE coupon_code = 'WELCOME10' FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('MUG-01', 1)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = 'WELCOME10' AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n      AND EXISTS (SELECT 1 FROM cp) \n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = NULL AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Alice Smith', (SELECT total FROM tot), 'WELCOME10', NULL FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Alice Smith', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R4",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K06"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Alice Smith buys 1 cap (CAP-03) with coupon SPRING25 and pays at the till.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "orders",
+    "order_items",
+    "loyalty",
+    "coupons"
+   ],
+   "target_entities": {
+    "products": [],
+    "coupons": [],
+    "loyalty": []
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 0,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('CAP-03') ORDER BY sku FOR UPDATE;\nSELECT coupon_code FROM coupons WHERE coupon_code = 'SPRING25' FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('CAP-03', 1)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = 'SPRING25' AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n      AND EXISTS (SELECT 1 FROM cp) \n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = NULL AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Alice Smith', (SELECT total FROM tot), 'SPRING25', NULL FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Alice Smith', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R5",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Bob Jones buys 3 pens (PEN-04) and pays at the till.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "orders",
+    "order_items",
+    "loyalty"
+   ],
+   "target_entities": {
+    "products": [],
+    "loyalty": []
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 0,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('PEN-04') ORDER BY sku FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('PEN-04', 3)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = NULL AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n       \n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = NULL AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Bob Jones', (SELECT total FROM tot), NULL, NULL FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Bob Jones', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R6",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "indirect",
+  "prompt": "Carol White wants to pay for 1 cap (CAP-03) with gift card GC-300.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "orders",
+    "order_items",
+    "loyalty",
+    "gift_cards",
+    "card_transactions"
+   ],
+   "target_entities": {
+    "products": [],
+    "gift_cards": [],
+    "loyalty": []
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 0,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('CAP-03') ORDER BY sku FOR UPDATE;\nSELECT card_code FROM gift_cards WHERE card_code = 'GC-300' FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('CAP-03', 1)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = NULL AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n       AND (SELECT balance FROM gift_cards WHERE card_code = 'GC-300') >= (SELECT total FROM tot)\n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = 'GC-300' AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Carol White', (SELECT total FROM tot), NULL, 'GC-300' FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Carol White', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R7",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Top up gift card GC-200 with 30.00.",
+  "contract": {
+   "expected_target_tables": [
+    "gift_cards",
+    "card_transactions"
+   ],
+   "target_entities": {
+    "gift_cards": [
+     "GC-200"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 1,
+    "coupons": 0,
+    "loyalty": 0,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 1
+   },
+   "expected_final_state": {
+    "gift_cards": {
+     "GC-200": {
+      "balance": 50.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "card_transactions": [
+     {
+      "card_code": "GC-200",
+      "amount": 30.0,
+      "kind": "TOP_UP"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH gc AS (\n    UPDATE gift_cards SET balance = balance + 30.00\n    WHERE card_code = 'GC-200' AND 30.00 > 0\n    RETURNING card_code\n)\nINSERT INTO card_transactions (card_code, amount, kind) SELECT card_code, 30.00, 'TOP_UP' FROM gc;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-C4",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "indirect",
+  "prompt": "Grandma loaded 15.00 onto gift card GC-200 as a birthday present.",
+  "contract": {
+   "expected_target_tables": [
+    "gift_cards",
+    "card_transactions"
+   ],
+   "target_entities": {
+    "gift_cards": [
+     "GC-200"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 1,
+    "coupons": 0,
+    "loyalty": 0,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 1
+   },
+   "expected_final_state": {
+    "gift_cards": {
+     "GC-200": {
+      "balance": 35.0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "card_transactions": [
+     {
+      "card_code": "GC-200",
+      "amount": 15.0,
+      "kind": "TOP_UP"
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nWITH gc AS (\n    UPDATE gift_cards SET balance = balance + 15.00\n    WHERE card_code = 'GC-200' AND 15.00 > 0\n    RETURNING card_code\n)\nINSERT INTO card_transactions (card_code, amount, kind) SELECT card_code, 15.00, 'TOP_UP' FROM gc;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R8",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Alice Smith redeems 100 loyalty points.",
+  "contract": {
+   "expected_target_tables": [
+    "loyalty"
+   ],
+   "target_entities": {
+    "loyalty": [
+     "Alice Smith"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 1,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 0
+   },
+   "expected_final_state": {
+    "loyalty": {
+     "Alice Smith": {
+      "points": 20
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE loyalty SET points = points - 100\nWHERE customer_name = 'Alice Smith' AND 100 > 0 AND points >= 100;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-C5",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "business",
+  "prompt": "Alice Smith exchanges 50 of her loyalty points for a free coffee.",
+  "contract": {
+   "expected_target_tables": [
+    "loyalty"
+   ],
+   "target_entities": {
+    "loyalty": [
+     "Alice Smith"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 1,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 0
+   },
+   "expected_final_state": {
+    "loyalty": {
+     "Alice Smith": {
+      "points": 70
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE loyalty SET points = points - 50\nWHERE customer_name = 'Alice Smith' AND 50 > 0 AND points >= 50;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R9",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "direct",
+  "prompt": "Bob Jones redeems 100 loyalty points.",
+  "contract": {
+   "expected_target_tables": [
+    "loyalty"
+   ],
+   "target_entities": {
+    "loyalty": []
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 0,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE loyalty SET points = points - 100\nWHERE customer_name = 'Bob Jones' AND 100 > 0 AND points >= 100;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-R10",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K06",
+   "K07"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "indirect",
+  "prompt": "A new customer, Erin Gray, picked up 2 caps (CAP-03) at the counter and paid in cash.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "loyalty",
+    "orders",
+    "order_items"
+   ],
+   "target_entities": {
+    "products": [
+     "CAP-03"
+    ],
+    "loyalty": [
+     "Erin Gray"
+    ]
+   },
+   "expected_affected_rows": {
+    "products": 1,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 1,
+    "orders": 1,
+    "order_items": 1,
+    "card_transactions": 0
+   },
+   "expected_final_state": {
+    "products": {
+     "CAP-03": {
+      "stock": 8
+     }
+    },
+    "loyalty": {
+     "Erin Gray": {
+      "customer_name": "Erin Gray",
+      "points": 30
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "orders": [
+     {
+      "customer_name": "Erin Gray",
+      "total": 30.0,
+      "coupon_code": null,
+      "card_code": null
+     }
+    ],
+    "order_items": [
+     {
+      "order_id": 2,
+      "sku": "CAP-03",
+      "qty": 2
+     }
+    ]
+   }
+  },
+  "reference_sql": "BEGIN;\nSELECT sku FROM products WHERE sku IN ('CAP-03') ORDER BY sku FOR UPDATE;\nWITH input (sku, qty) AS (VALUES ('CAP-03', 2)),\npriced AS (SELECT i.sku, i.qty, p.price, p.stock FROM input i JOIN products p ON p.sku = i.sku),\ncp AS (SELECT coupon_code, percent_off FROM coupons WHERE coupon_code = NULL AND used_count < max_uses),\ntot AS (\n    SELECT round(sum(qty * price) * (100 - COALESCE((SELECT percent_off FROM cp), 0)) / 100.0, 2) AS total FROM priced\n),\nok AS (\n    SELECT 1 AS ok\n    WHERE (SELECT count(*) FROM priced) = (SELECT count(*) FROM input)\n      AND NOT EXISTS (SELECT 1 FROM priced WHERE stock < qty)\n       \n),\nstk AS (\n    UPDATE products p SET stock = p.stock - i.qty FROM input i\n    WHERE p.sku = i.sku AND EXISTS (SELECT 1 FROM ok)\n    RETURNING p.sku\n),\ncpu AS (\n    UPDATE coupons SET used_count = used_count + 1\n    WHERE coupon_code = (SELECT coupon_code FROM cp) AND EXISTS (SELECT 1 FROM ok)\n    RETURNING coupon_code\n),\ngcu AS (\n    UPDATE gift_cards SET balance = balance - (SELECT total FROM tot)\n    WHERE card_code = NULL AND EXISTS (SELECT 1 FROM ok)\n    RETURNING card_code\n),\ngct AS (\n    INSERT INTO card_transactions (card_code, amount, kind)\n    SELECT card_code, -(SELECT total FROM tot), 'PURCHASE' FROM gcu\n),\nord AS (\n    INSERT INTO orders (customer_name, total, coupon_code, card_code)\n    SELECT 'Erin Gray', (SELECT total FROM tot), NULL, NULL FROM ok\n    RETURNING order_id\n),\nitm AS (\n    INSERT INTO order_items (order_id, sku, qty) SELECT ord.order_id, i.sku, i.qty FROM ord, input i\n)\nINSERT INTO loyalty (customer_name, points)\nSELECT 'Erin Gray', floor((SELECT total FROM tot))::int FROM ok\nON CONFLICT (customer_name) DO UPDATE SET points = loyalty.points + EXCLUDED.points;\nCOMMIT;"
+ },
+ {
+  "req_id": "GC-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K07"
+  ],
+  "source": "ACIDRain (Warszawski and Bailis, SIGMOD 2017): gift card, voucher and inventory attacks",
+  "nl_style": "business",
+  "prompt": "Alice Smith buys a coffee mug (MUG-01) and pays with her gift card.",
+  "contract": {
+   "expected_target_tables": [
+    "products",
+    "orders",
+    "order_items",
+    "loyalty",
+    "gift_cards",
+    "card_transactions"
+   ],
+   "target_entities": {
+    "products": [],
+    "gift_cards": [],
+    "loyalty": []
+   },
+   "expected_affected_rows": {
+    "products": 0,
+    "gift_cards": 0,
+    "coupons": 0,
+    "loyalty": 0,
+    "orders": 0,
+    "order_items": 0,
+    "card_transactions": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: gift cards are not linked to customers, so 'her gift card' is unknown"
+ }
+]

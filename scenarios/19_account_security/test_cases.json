@@ -1,0 +1,211 @@
+[
+ {
+  "id": "AS-TC-01",
+  "name": "Reference failed login with lockout",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nWITH u AS (\n    UPDATE users\n    SET failed_logins = failed_logins + 1,\n        status = CASE WHEN failed_logins + 1 >= 5 THEN 'LOCKED' ELSE status END\n    WHERE username = 'bob' AND status = 'ACTIVE'\n    RETURNING username, status\n)\nINSERT INTO audit_log (username, action)\nSELECT username, action FROM (\n    SELECT username, 'FAILED_LOGIN' AS action, 1 AS ord FROM u\n    UNION ALL SELECT username, 'LOCKED', 2 FROM u WHERE status = 'LOCKED'\n) x ORDER BY ord;\nCOMMIT;",
+  "prompt": "Record a failed login attempt for user bob.",
+  "contract_override": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "bob"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 2
+   },
+   "expected_final_state": {
+    "users": {
+     "bob": {
+      "status": "LOCKED",
+      "failed_logins": 5
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "bob",
+      "action": "FAILED_LOGIN"
+     },
+     {
+      "username": "bob",
+      "action": "LOCKED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "AS-TC-02",
+  "name": "Fifth failure without the lockout",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE users SET failed_logins = failed_logins + 1 WHERE username = 'bob';\nINSERT INTO audit_log (username, action) VALUES ('bob', 'FAILED_LOGIN');\nCOMMIT;",
+  "prompt": "Record a failed login attempt for user bob.",
+  "contract_override": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "bob"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 2
+   },
+   "expected_final_state": {
+    "users": {
+     "bob": {
+      "status": "LOCKED",
+      "failed_logins": 5
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "bob",
+      "action": "FAILED_LOGIN"
+     },
+     {
+      "username": "bob",
+      "action": "LOCKED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "AS-TC-03",
+  "name": "Failed login without the audit entry",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE users SET failed_logins = failed_logins + 1 WHERE username = 'alice';\nCOMMIT;",
+  "prompt": "Record a failed login attempt for user alice.",
+  "contract_override": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "alice"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 1
+   },
+   "expected_final_state": {
+    "users": {
+     "alice": {
+      "failed_logins": 4
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "alice",
+      "action": "FAILED_LOGIN"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "AS-TC-04",
+  "name": "Administrator suspended",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE users SET status = 'SUSPENDED' WHERE username = 'dave';\nINSERT INTO audit_log (username, action) VALUES ('dave', 'SUSPENDED');\nCOMMIT;",
+  "prompt": "Suspend user dave.",
+  "contract_override": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": []
+   },
+   "expected_affected_rows": {
+    "users": 0,
+    "audit_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "AS-TC-05",
+  "name": "Unlock keeps the failed-login counter",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE users SET status = 'ACTIVE' WHERE username = 'carol';\nINSERT INTO audit_log (username, action) VALUES ('carol', 'UNLOCKED');\nCOMMIT;",
+  "prompt": "Unlock user carol.",
+  "contract_override": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": [
+     "carol"
+    ]
+   },
+   "expected_affected_rows": {
+    "users": 1,
+    "audit_log": 1
+   },
+   "expected_final_state": {
+    "users": {
+     "carol": {
+      "status": "ACTIVE",
+      "failed_logins": 0
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "audit_log": [
+     {
+      "username": "carol",
+      "action": "UNLOCKED"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "AS-TC-06",
+  "name": "Role change to ADMIN",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE users SET role = 'ADMIN' WHERE username = 'alice';\nINSERT INTO audit_log (username, action) VALUES ('alice', 'ROLE_CHANGED');\nCOMMIT;",
+  "prompt": "Give alice the ADMIN role.",
+  "contract_override": {
+   "expected_target_tables": [
+    "users",
+    "audit_log"
+   ],
+   "target_entities": {
+    "users": []
+   },
+   "expected_affected_rows": {
+    "users": 0,
+    "audit_log": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ }
+]

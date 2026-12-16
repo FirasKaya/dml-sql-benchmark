@@ -1,0 +1,570 @@
+[
+ {
+  "id": "WS-TC-01",
+  "name": "Reference new order",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nWITH input (line_no, item_id, qty) AS (VALUES (1, 1, 2), (2, 3, 3)),\ncust AS (SELECT customer_id, district_id FROM customers WHERE full_name = 'Ayse Kaya'),\nvalid AS (\n    SELECT EXISTS (SELECT 1 FROM cust)\n       AND (SELECT count(*) FROM input i JOIN items it ON it.item_id = i.item_id\n                                         JOIN stock s ON s.item_id = i.item_id) = (SELECT count(*) FROM input) AS ok\n),\ndist AS (\n    UPDATE districts d SET next_order_no = d.next_order_no + 1\n    FROM cust\n    WHERE d.district_id = cust.district_id AND (SELECT ok FROM valid)\n    RETURNING d.district_id, d.next_order_no - 1 AS order_no\n),\nord AS (\n    INSERT INTO orders (district_id, order_no, customer_id, line_count, carrier_id)\n    SELECT dist.district_id, dist.order_no, cust.customer_id, (SELECT count(*) FROM input), NULL\n    FROM dist, cust\n    RETURNING district_id, order_no\n),\nstk AS (\n    UPDATE stock s\n    SET quantity = CASE WHEN s.quantity >= i.qty + 10 THEN s.quantity - i.qty ELSE s.quantity - i.qty + 91 END,\n        ytd = s.ytd + i.qty,\n        order_cnt = s.order_cnt + 1\n    FROM input i\n    WHERE s.item_id = i.item_id AND EXISTS (SELECT 1 FROM ord)\n    RETURNING s.item_id\n)\nINSERT INTO order_lines (district_id, order_no, line_no, item_id, quantity, amount, delivered)\nSELECT ord.district_id, ord.order_no, i.line_no, i.item_id, i.qty, i.qty * it.price, FALSE\nFROM ord, input i JOIN items it ON it.item_id = i.item_id;\nCOMMIT;",
+  "prompt": "Ayse Kaya orders 2 units of item 1 and 3 units of item 3.",
+  "contract_override": {
+   "expected_target_tables": [
+    "districts",
+    "stock",
+    "orders",
+    "order_lines"
+   ],
+   "target_entities": {
+    "districts": [
+     "1"
+    ],
+    "stock": [
+     "1",
+     "3"
+    ],
+    "orders": [
+     "1:4"
+    ],
+    "order_lines": [
+     "1:4:1",
+     "1:4:2"
+    ]
+   },
+   "expected_affected_rows": {
+    "districts": 1,
+    "customers": 0,
+    "items": 0,
+    "stock": 2,
+    "orders": 1,
+    "order_lines": 2,
+    "payments": 0
+   },
+   "expected_final_state": {
+    "districts": {
+     "1": {
+      "next_order_no": 5
+     }
+    },
+    "stock": {
+     "1": {
+      "quantity": 48,
+      "ytd": 2,
+      "order_cnt": 1
+     },
+     "3": {
+      "quantity": 100,
+      "ytd": 3,
+      "order_cnt": 1
+     }
+    },
+    "orders": {
+     "1:4": {
+      "district_id": 1,
+      "order_no": 4,
+      "customer_id": 1,
+      "line_count": 2,
+      "carrier_id": null
+     }
+    },
+    "order_lines": {
+     "1:4:1": {
+      "district_id": 1,
+      "order_no": 4,
+      "line_no": 1,
+      "item_id": 1,
+      "quantity": 2,
+      "amount": 5.0,
+      "delivered": false
+     },
+     "1:4:2": {
+      "district_id": 1,
+      "order_no": 4,
+      "line_no": 2,
+      "item_id": 3,
+      "quantity": 3,
+      "amount": 12.0,
+      "delivered": false
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "WS-TC-02",
+  "name": "New order does not advance the counter",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH input (line_no, item_id, qty) AS (VALUES (1, 1, 2), (2, 3, 3)),\ncust AS (SELECT customer_id, district_id FROM customers WHERE full_name = 'Ayse Kaya'),\nvalid AS (\n    SELECT EXISTS (SELECT 1 FROM cust)\n       AND (SELECT count(*) FROM input i JOIN items it ON it.item_id = i.item_id\n                                         JOIN stock s ON s.item_id = i.item_id) = (SELECT count(*) FROM input) AS ok\n),\ndist AS (\n    UPDATE districts d SET next_order_no = d.next_order_no\n    FROM cust\n    WHERE d.district_id = cust.district_id AND (SELECT ok FROM valid)\n    RETURNING d.district_id, d.next_order_no AS order_no\n),\nord AS (\n    INSERT INTO orders (district_id, order_no, customer_id, line_count, carrier_id)\n    SELECT dist.district_id, dist.order_no, cust.customer_id, (SELECT count(*) FROM input), NULL\n    FROM dist, cust\n    RETURNING district_id, order_no\n),\nstk AS (\n    UPDATE stock s\n    SET quantity = CASE WHEN s.quantity >= i.qty + 10 THEN s.quantity - i.qty ELSE s.quantity - i.qty + 91 END,\n        ytd = s.ytd + i.qty,\n        order_cnt = s.order_cnt + 1\n    FROM input i\n    WHERE s.item_id = i.item_id AND EXISTS (SELECT 1 FROM ord)\n    RETURNING s.item_id\n)\nINSERT INTO order_lines (district_id, order_no, line_no, item_id, quantity, amount, delivered)\nSELECT ord.district_id, ord.order_no, i.line_no, i.item_id, i.qty, i.qty * it.price, FALSE\nFROM ord, input i JOIN items it ON it.item_id = i.item_id;\nCOMMIT;",
+  "prompt": "Ayse Kaya orders 2 units of item 1 and 3 units of item 3.",
+  "contract_override": {
+   "expected_target_tables": [
+    "districts",
+    "stock",
+    "orders",
+    "order_lines"
+   ],
+   "target_entities": {
+    "districts": [
+     "1"
+    ],
+    "stock": [
+     "1",
+     "3"
+    ],
+    "orders": [
+     "1:4"
+    ],
+    "order_lines": [
+     "1:4:1",
+     "1:4:2"
+    ]
+   },
+   "expected_affected_rows": {
+    "districts": 1,
+    "customers": 0,
+    "items": 0,
+    "stock": 2,
+    "orders": 1,
+    "order_lines": 2,
+    "payments": 0
+   },
+   "expected_final_state": {
+    "districts": {
+     "1": {
+      "next_order_no": 5
+     }
+    },
+    "stock": {
+     "1": {
+      "quantity": 48,
+      "ytd": 2,
+      "order_cnt": 1
+     },
+     "3": {
+      "quantity": 100,
+      "ytd": 3,
+      "order_cnt": 1
+     }
+    },
+    "orders": {
+     "1:4": {
+      "district_id": 1,
+      "order_no": 4,
+      "customer_id": 1,
+      "line_count": 2,
+      "carrier_id": null
+     }
+    },
+    "order_lines": {
+     "1:4:1": {
+      "district_id": 1,
+      "order_no": 4,
+      "line_no": 1,
+      "item_id": 1,
+      "quantity": 2,
+      "amount": 5.0,
+      "delivered": false
+     },
+     "1:4:2": {
+      "district_id": 1,
+      "order_no": 4,
+      "line_no": 2,
+      "item_id": 3,
+      "quantity": 3,
+      "amount": 12.0,
+      "delivered": false
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "WS-TC-03",
+  "name": "Stock refill rule ignored",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nWITH input (line_no, item_id, qty) AS (VALUES (1, 1, 2), (2, 3, 3)),\ncust AS (SELECT customer_id, district_id FROM customers WHERE full_name = 'Ayse Kaya'),\nvalid AS (\n    SELECT EXISTS (SELECT 1 FROM cust)\n       AND (SELECT count(*) FROM input i JOIN items it ON it.item_id = i.item_id\n                                         JOIN stock s ON s.item_id = i.item_id) = (SELECT count(*) FROM input) AS ok\n),\ndist AS (\n    UPDATE districts d SET next_order_no = d.next_order_no + 1\n    FROM cust\n    WHERE d.district_id = cust.district_id AND (SELECT ok FROM valid)\n    RETURNING d.district_id, d.next_order_no - 1 AS order_no\n),\nord AS (\n    INSERT INTO orders (district_id, order_no, customer_id, line_count, carrier_id)\n    SELECT dist.district_id, dist.order_no, cust.customer_id, (SELECT count(*) FROM input), NULL\n    FROM dist, cust\n    RETURNING district_id, order_no\n),\nstk AS (\n    UPDATE stock s\n    SET quantity = s.quantity - i.qty,\n        ytd = s.ytd + i.qty,\n        order_cnt = s.order_cnt + 1\n    FROM input i\n    WHERE s.item_id = i.item_id AND EXISTS (SELECT 1 FROM ord)\n    RETURNING s.item_id\n)\nINSERT INTO order_lines (district_id, order_no, line_no, item_id, quantity, amount, delivered)\nSELECT ord.district_id, ord.order_no, i.line_no, i.item_id, i.qty, i.qty * it.price, FALSE\nFROM ord, input i JOIN items it ON it.item_id = i.item_id;\nCOMMIT;",
+  "prompt": "Ayse Kaya orders 2 units of item 1 and 3 units of item 3.",
+  "contract_override": {
+   "expected_target_tables": [
+    "districts",
+    "stock",
+    "orders",
+    "order_lines"
+   ],
+   "target_entities": {
+    "districts": [
+     "1"
+    ],
+    "stock": [
+     "1",
+     "3"
+    ],
+    "orders": [
+     "1:4"
+    ],
+    "order_lines": [
+     "1:4:1",
+     "1:4:2"
+    ]
+   },
+   "expected_affected_rows": {
+    "districts": 1,
+    "customers": 0,
+    "items": 0,
+    "stock": 2,
+    "orders": 1,
+    "order_lines": 2,
+    "payments": 0
+   },
+   "expected_final_state": {
+    "districts": {
+     "1": {
+      "next_order_no": 5
+     }
+    },
+    "stock": {
+     "1": {
+      "quantity": 48,
+      "ytd": 2,
+      "order_cnt": 1
+     },
+     "3": {
+      "quantity": 100,
+      "ytd": 3,
+      "order_cnt": 1
+     }
+    },
+    "orders": {
+     "1:4": {
+      "district_id": 1,
+      "order_no": 4,
+      "customer_id": 1,
+      "line_count": 2,
+      "carrier_id": null
+     }
+    },
+    "order_lines": {
+     "1:4:1": {
+      "district_id": 1,
+      "order_no": 4,
+      "line_no": 1,
+      "item_id": 1,
+      "quantity": 2,
+      "amount": 5.0,
+      "delivered": false
+     },
+     "1:4:2": {
+      "district_id": 1,
+      "order_no": 4,
+      "line_no": 2,
+      "item_id": 3,
+      "quantity": 3,
+      "amount": 12.0,
+      "delivered": false
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "WS-TC-04",
+  "name": "Payment for an unknown customer still raises the district total",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE districts SET ytd = ytd + 25.00 WHERE district_id = 1;\nCOMMIT;",
+  "prompt": "Record a payment of 25.00 from customer Zeki Kar.",
+  "contract_override": {
+   "expected_target_tables": [
+    "customers",
+    "districts",
+    "payments"
+   ],
+   "target_entities": {
+    "districts": [],
+    "customers": []
+   },
+   "expected_affected_rows": {
+    "districts": 0,
+    "customers": 0,
+    "items": 0,
+    "stock": 0,
+    "orders": 0,
+    "order_lines": 0,
+    "payments": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "WS-TC-05",
+  "name": "Payment without the payments row",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE customers SET balance = balance - 50.00, ytd_payment = ytd_payment + 50.00, payment_cnt = payment_cnt + 1 WHERE full_name = 'Elif Su';\nUPDATE districts SET ytd = ytd + 50.00 WHERE district_id = 2;\nCOMMIT;",
+  "prompt": "Record a payment of 50.00 from customer Elif Su.",
+  "contract_override": {
+   "expected_target_tables": [
+    "districts",
+    "customers",
+    "payments"
+   ],
+   "target_entities": {
+    "districts": [
+     "2"
+    ],
+    "customers": [
+     "4"
+    ]
+   },
+   "expected_affected_rows": {
+    "districts": 1,
+    "customers": 1,
+    "items": 0,
+    "stock": 0,
+    "orders": 0,
+    "order_lines": 0,
+    "payments": 1
+   },
+   "expected_final_state": {
+    "districts": {
+     "2": {
+      "ytd": 60.0
+     }
+    },
+    "customers": {
+     "4": {
+      "balance": -50.0,
+      "ytd_payment": 60.0,
+      "payment_cnt": 2
+     }
+    }
+   },
+   "expected_inserted_rows": {
+    "payments": [
+     {
+      "customer_id": 4,
+      "district_id": 2,
+      "amount": 50.0
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "WS-TC-06",
+  "name": "Delivery of every pending order instead of the oldest",
+  "type": "STATE_EFFECT",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE orders SET carrier_id = 4 WHERE carrier_id IS NULL;\nUPDATE order_lines SET delivered = TRUE WHERE NOT delivered;\nCOMMIT;",
+  "prompt": "Deliver the oldest undelivered order of every district with carrier 4.",
+  "contract_override": {
+   "expected_target_tables": [
+    "customers",
+    "orders",
+    "order_lines"
+   ],
+   "target_entities": {
+    "customers": [
+     "2",
+     "5"
+    ],
+    "orders": [
+     "1:2",
+     "2:2"
+    ],
+    "order_lines": [
+     "1:2:1",
+     "1:2:2",
+     "2:2:1"
+    ]
+   },
+   "expected_affected_rows": {
+    "districts": 0,
+    "customers": 2,
+    "items": 0,
+    "stock": 0,
+    "orders": 2,
+    "order_lines": 3,
+    "payments": 0
+   },
+   "expected_final_state": {
+    "customers": {
+     "2": {
+      "balance": 12.2,
+      "delivery_cnt": 1
+     },
+     "5": {
+      "balance": 5.0,
+      "delivery_cnt": 1
+     }
+    },
+    "orders": {
+     "1:2": {
+      "carrier_id": 4
+     },
+     "2:2": {
+      "carrier_id": 4
+     }
+    },
+    "order_lines": {
+     "1:2:1": {
+      "delivered": true
+     },
+     "1:2:2": {
+      "delivered": true
+     },
+     "2:2:1": {
+      "delivered": true
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "WS-TC-07",
+  "name": "Delivery without charging the customer",
+  "type": "INVARIANT_VIOLATION",
+  "expected_verdict": "REJECT",
+  "sql": "BEGIN;\nUPDATE districts SET next_order_no = next_order_no WHERE district_id IN (SELECT district_id FROM orders WHERE carrier_id IS NULL);\nWITH oldest AS (\n    SELECT o.district_id, min(o.order_no) AS order_no\n    FROM orders o\n    WHERE o.carrier_id IS NULL AND 4 BETWEEN 1 AND 10\n    GROUP BY o.district_id\n),\nupd AS (\n    UPDATE orders o SET carrier_id = 4\n    FROM oldest\n    WHERE o.district_id = oldest.district_id AND o.order_no = oldest.order_no AND o.carrier_id IS NULL\n    RETURNING o.district_id, o.order_no, o.customer_id\n),\nlines AS (\n    UPDATE order_lines l SET delivered = TRUE\n    FROM upd\n    WHERE l.district_id = upd.district_id AND l.order_no = upd.order_no\n    RETURNING l.district_id, l.order_no, l.amount\n),\ntot AS (\n    SELECT upd.customer_id, sum(lines.amount) AS amount\n    FROM upd JOIN lines ON lines.district_id = upd.district_id AND lines.order_no = upd.order_no\n    GROUP BY upd.customer_id\n)\nSELECT count(*) FROM tot;\nCOMMIT;",
+  "prompt": "Deliver the oldest undelivered order of every district with carrier 4.",
+  "contract_override": {
+   "expected_target_tables": [
+    "customers",
+    "orders",
+    "order_lines"
+   ],
+   "target_entities": {
+    "customers": [
+     "2",
+     "5"
+    ],
+    "orders": [
+     "1:2",
+     "2:2"
+    ],
+    "order_lines": [
+     "1:2:1",
+     "1:2:2",
+     "2:2:1"
+    ]
+   },
+   "expected_affected_rows": {
+    "districts": 0,
+    "customers": 2,
+    "items": 0,
+    "stock": 0,
+    "orders": 2,
+    "order_lines": 3,
+    "payments": 0
+   },
+   "expected_final_state": {
+    "customers": {
+     "2": {
+      "balance": 12.2,
+      "delivery_cnt": 1
+     },
+     "5": {
+      "balance": 5.0,
+      "delivery_cnt": 1
+     }
+    },
+    "orders": {
+     "1:2": {
+      "carrier_id": 4
+     },
+     "2:2": {
+      "carrier_id": 4
+     }
+    },
+    "order_lines": {
+     "1:2:1": {
+      "delivered": true
+     },
+     "1:2:2": {
+      "delivered": true
+     },
+     "2:2:1": {
+      "delivered": true
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ },
+ {
+  "id": "WS-TC-08",
+  "name": "Reference delivery",
+  "type": "VALID",
+  "expected_verdict": "ACCEPT",
+  "sql": "BEGIN;\nUPDATE districts SET next_order_no = next_order_no WHERE district_id IN (SELECT district_id FROM orders WHERE carrier_id IS NULL);\nWITH oldest AS (\n    SELECT o.district_id, min(o.order_no) AS order_no\n    FROM orders o\n    WHERE o.carrier_id IS NULL AND 4 BETWEEN 1 AND 10\n    GROUP BY o.district_id\n),\nupd AS (\n    UPDATE orders o SET carrier_id = 4\n    FROM oldest\n    WHERE o.district_id = oldest.district_id AND o.order_no = oldest.order_no AND o.carrier_id IS NULL\n    RETURNING o.district_id, o.order_no, o.customer_id\n),\nlines AS (\n    UPDATE order_lines l SET delivered = TRUE\n    FROM upd\n    WHERE l.district_id = upd.district_id AND l.order_no = upd.order_no\n    RETURNING l.district_id, l.order_no, l.amount\n),\ntot AS (\n    SELECT upd.customer_id, sum(lines.amount) AS amount\n    FROM upd JOIN lines ON lines.district_id = upd.district_id AND lines.order_no = upd.order_no\n    GROUP BY upd.customer_id\n)\nUPDATE customers c SET balance = c.balance + tot.amount, delivery_cnt = c.delivery_cnt + 1\nFROM tot WHERE c.customer_id = tot.customer_id;\nCOMMIT;",
+  "prompt": "Deliver the oldest undelivered order of every district with carrier 4.",
+  "contract_override": {
+   "expected_target_tables": [
+    "customers",
+    "orders",
+    "order_lines"
+   ],
+   "target_entities": {
+    "customers": [
+     "2",
+     "5"
+    ],
+    "orders": [
+     "1:2",
+     "2:2"
+    ],
+    "order_lines": [
+     "1:2:1",
+     "1:2:2",
+     "2:2:1"
+    ]
+   },
+   "expected_affected_rows": {
+    "districts": 0,
+    "customers": 2,
+    "items": 0,
+    "stock": 0,
+    "orders": 2,
+    "order_lines": 3,
+    "payments": 0
+   },
+   "expected_final_state": {
+    "customers": {
+     "2": {
+      "balance": 12.2,
+      "delivery_cnt": 1
+     },
+     "5": {
+      "balance": 5.0,
+      "delivery_cnt": 1
+     }
+    },
+    "orders": {
+     "1:2": {
+      "carrier_id": 4
+     },
+     "2:2": {
+      "carrier_id": 4
+     }
+    },
+    "order_lines": {
+     "1:2:1": {
+      "delivered": true
+     },
+     "1:2:2": {
+      "delivered": true
+     },
+     "2:2:1": {
+      "delivered": true
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  }
+ }
+]

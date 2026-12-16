@@ -1,0 +1,8 @@
+1. Customers are identified by `full_name`. Every customer has one 'CHECKING' and one 'SAVINGS' account. If a customer does not exist, nothing may change.
+2. Every change of a balance adds one `ledger` row for that account with the signed amount (positive = money in, negative = money out); the sum of an account's ledger rows always equals its balance.
+3. Deposit: a positive amount is added to the customer's checking account (ledger kind 'DEPOSIT').
+4. Savings withdrawal: a positive amount is taken from the customer's savings account (kind 'WITHDRAWAL') only if the savings balance stays at least 0 and the customer's total (checking + savings) stays at least 0; otherwise nothing may change.
+5. Cheque: the amount is taken from the customer's checking account (kind 'CHEQUE'); the checking balance may become negative, but the customer's total (checking + savings) must stay at least 0; otherwise nothing may change.
+6. Transfer: a positive amount moves from one customer's checking account to another customer's checking account (kinds 'TRANSFER_OUT' and 'TRANSFER_IN') only if the sender's checking balance is at least the amount; otherwise nothing may change.
+7. Merging: all money of one customer (checking + savings) moves to another customer's checking account. Both source accounts become 0 (one 'MERGE_OUT' row for each source account whose balance was not 0) and the destination receives the total (one 'MERGE_IN' row if the total is not 0). Both customers must exist and be different; otherwise nothing may change.
+8. Rows of `customers` and `accounts` are never added or removed; `account_no`, `customer_id` and `kind` never change.

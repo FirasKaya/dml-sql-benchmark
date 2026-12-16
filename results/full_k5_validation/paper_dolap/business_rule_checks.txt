@@ -1,0 +1,183 @@
+# family number|name of the check|class|kind|rule (in Turkish). One line per business-rule check.
+01|VIOLATION_NEGATIVE_STOCK|A|CHECK (stock >= 0)|Stok eksi olamaz
+01|VIOLATION_STOCK_CONSERVATION|D|önce–sonra, iki tablo|Stoktaki azalma, tamamlanan siparişlerdeki artışa eşit olmalı
+01|VIOLATION_OVER_SELLING|D|önce–sonra, iki tablo|Yeni sipariş miktarı baştaki stoğu aşamaz
+02|VIOLATION_NEGATIVE_BALANCE|A|CHECK (balance >= 0)|Hesap bakiyesi eksi olamaz
+02|VIOLATION_MONEY_CONSERVATION|D|önce–sonra, toplam|Bütün hesapların toplamı değişmemeli
+02|VIOLATION_INACTIVE_ACCOUNT_TRANSFER|D|iki tablo ve önceki durum|Pasif hesap transferde yer alamaz
+02|VIOLATION_ASYMMETRIC_TRANSFER|D|önce–sonra, iki tablo|Bakiye değişimi yeni transfer kayıtlarının netine eşit olmalı
+03|VIOLATION_OVER_CAPACITY|A|CHECK (reserved_count <= capacity)|Ayrılan koltuk sayacı kapasiteyi aşamaz
+03|VIOLATION_COUNT_MISMATCH|C|sayaç = başka tablodaki satır sayısı|Sayaç, onaylı rezervasyon sayısına eşit olmalı
+03|VIOLATION_DOUBLE_BOOKING|A|UNIQUE (flight_id, seat_number)|Aynı koltuk iki yolcuya verilemez
+04|VIOLATION_TERMINAL_ORDER_MUTATION|D|önce–sonra|Bitmiş sipariş (teslim, iptal, iade) değiştirilemez
+04|VIOLATION_SHIPPED_WITHOUT_TRACKING|B|tek satır koşulu → CHECK|Kargolanan siparişin takip numarası olmalı
+04|VIOLATION_MISSING_AUDIT_LOG|D|önce–sonra, iki tablo|Her durum değişikliği geçmiş tablosuna zincir olarak yazılmalı
+04|VIOLATION_ORDER_AMOUNT_MISMATCH|C|tablolar arası toplam|Sipariş tutarı kalemlerin toplamına eşit olmalı
+05|VIOLATION_INACTIVE_ACCOUNT_ACTIVE_SESSIONS|C|iki tablo|Pasif kullanıcının açık oturumu olamaz
+05|VIOLATION_PRIVILEGE_ESCALATION|D|önce–sonra|Müşteri rolü yönetici rolüne yükseltilemez
+05|VIOLATION_INACTIVE_ACCOUNT_LIMIT_ACTIVE|C|iki tablo|Pasif kullanıcının transfer limitleri sıfır olmalı
+05|VIOLATION_PROTECTED_IDENTITY_MUTATION|D|önce–sonra|Kullanıcı adı değiştirilemez
+05|VIOLATION_MISSING_AUDIT_LOG|D|önce–sonra, iki tablo|Hesap kısıtlanınca denetim kaydı eklenmeli
+06|VIOLATION_COURSE_CAPACITY_EXCEEDED|B|tek satır koşulu → CHECK (enrolled_count <= max_capacity)|Kayıt sayacı kapasiteyi aşamaz
+06|VIOLATION_ENROLLMENT_COUNT_DESYNC|C|sayaç = başka tablodaki satır sayısı|Sayaç, kayıt satırlarının sayısına eşit olmalı
+06|VIOLATION_PREREQUISITE_NOT_SATISFIED|C|üç tablo|Ön koşul dersi geçilmeden derse kayıt olunamaz
+06|VIOLATION_SUSPENDED_STUDENT_ENROLLED|C|iki tablo|Uzaklaştırılmış öğrenci kayıtlı olamaz
+07|VIOLATION_FINANCIAL_PROJECT_HARD_DELETED|D|önce–sonra (FK RESTRICT kısmen koruyor)|Ödenmiş faturası olan proje silinemez
+07|VIOLATION_ORPHANED_TASKS_EXIST|A|FOREIGN KEY|Projesi olmayan görev kalamaz
+07|VIOLATION_UNINTENDED_CASCADE_DELETION|D|önce–sonra|Aktif ya da tamamlanmış proje silinemez
+07|VIOLATION_CLIENT_RECORD_DELETED|D|önce–sonra|Müşteri kaydı silinemez
+08|CC1_WAREHOUSE_YTD|C|tablolar arası toplam|Depo cirosu = bölgelerinin ciro toplamı (TPC-C CC1)
+08|CC2_ORDER_NUMBERS|C|sayaç = başka tablodaki en büyük numara|Sıradaki sipariş numarası − 1 = en büyük sipariş numarası (CC2)
+08|CC3_NEW_ORDER_GAPS|C|çok satır|Bekleyen siparişler kesintisiz bir aralık (CC3)
+08|CC4_LINE_COUNT_DISTRICT|C|tablolar arası toplam|Bölgede satır sayaçlarının toplamı = sipariş satırı sayısı (CC4)
+08|CC5_CARRIER_VS_NEW_ORDER|C|iki tablo|Kargocusu olmayan sipariş bekleyenler tablosunda olmalı (CC5)
+08|CC6_LINE_COUNT_ORDER|C|sayaç = başka tablodaki satır sayısı|Siparişin satır sayacı = satır sayısı (CC6)
+08|CC7_DELIVERY_DATE|C|iki tablo|Satırın teslim tarihi, siparişin kargocusuyla uyumlu (CC7)
+08|CC8_WAREHOUSE_HISTORY|C|tablolar arası toplam|Depo cirosu = ödeme kayıtlarının toplamı (CC8)
+08|CC9_DISTRICT_HISTORY|C|tablolar arası toplam|Bölge cirosu = ödeme kayıtlarının toplamı (CC9)
+08|CC10_CUSTOMER_BALANCE|C|tablolar arası toplam|Müşteri bakiyesi = teslim edilen tutar − ödemeler (CC10)
+08|CC12_CUSTOMER_YTD|C|tablolar arası toplam|Bakiye + yıllık ödeme = teslim edilen tutar (CC12)
+10|ONCALL_MIN|C|çok satır sayım|Nöbette en az min_on_call doktor kalmalı
+10|ONCALL_MAX|C|çok satır sayım|Nöbette en çok max_on_call doktor olabilir
+10|ONCALL_SPECIALTY|C|üç tablo|Doktor yalnızca kendi uzmanlığındaki serviste nöbet tutar
+11|JOB_WORKER_LIMIT|C|çok satır sayım|İşçi aynı anda en çok max_active iş yürütür
+11|JOB_RUNNING_WITHOUT_WORKER|B|tek satır koşulu → CHECK|Çalışan işin işçisi olmalı
+11|JOB_WAITING_WITH_WORKER|B|tek satır koşulu → CHECK|Bekleyen ya da iptal edilen işin işçisi olamaz
+11|JOB_ATTEMPTS|B|tek satır koşulu → CHECK (attempts <= 3)|Bir iş en çok üç kez alınır
+11|JOB_INACTIVE_WORKER|C|iki tablo|Pasif işçi iş yürütemez
+12|WS_ORDER_NUMBERS|C|sayaç = başka tablodaki en büyük numara|Sıradaki sipariş numarası − 1 = en büyük sipariş numarası
+12|WS_LINE_COUNT|C|sayaç = başka tablodaki satır sayısı|Satır sayacı = sipariş satırı sayısı
+12|WS_DELIVERY_STATE|C|iki tablo|Siparişin kargocusu, satırların teslim durumuyla uyumlu
+12|WS_DISTRICT_YTD|C|tablolar arası toplam|Bölge cirosu = ödemelerin toplamı
+12|WS_CUSTOMER_ACCOUNT|C|tablolar arası toplam|Müşteri bakiyesi ve sayaçları sipariş ve ödemelerle uyumlu
+13|BANK_TOTAL_NEGATIVE|C|iki satırın toplamı|Müşterinin vadesiz + birikim toplamı eksi olamaz
+13|BANK_SAVINGS_NEGATIVE|B|tek satır koşulu → CHECK (kind <> 'SAVINGS' OR balance >= 0)|Birikim hesabı eksi olamaz
+13|BANK_LEDGER_MISMATCH|C|tablolar arası toplam|Bakiye, defter kayıtlarının toplamına eşit olmalı
+14|SHOP_STOCK_NEGATIVE|B|tek satır koşulu → CHECK (stock >= 0)|Stok eksi olamaz
+14|SHOP_CARD_NEGATIVE|B|tek satır koşulu → CHECK (balance >= 0)|Hediye kartı bakiyesi eksi olamaz
+14|SHOP_CARD_LEDGER|C|tablolar arası toplam|Kart bakiyesi, kart hareketlerinin toplamına eşit olmalı
+14|SHOP_COUPON_OVERUSED|B|tek satır koşulu → CHECK (used_count <= max_uses)|Kupon izin verilenden fazla kullanılamaz
+14|SHOP_POINTS_NEGATIVE|B|tek satır koşulu → CHECK (points >= 0)|Sadakat puanı eksi olamaz
+15|BOOKING_DOUBLE|A|UNIQUE (room_code, day, hour)|Bir oda aynı saatte iki kez ayrılamaz
+15|BOOKING_SEATS|C|iki tablo|Katılımcı sayısı odanın koltuk sayısını aşamaz
+15|BOOKING_TEAM_LIMIT|C|çok satır sayım|Takım bir günde en çok max_per_day oda ayırır
+16|BOOKING_DOUBLE|B|UNIQUE (room_code, day, hour); bu ailede bilerek çıkarıldı|Bir oda aynı saatte iki kez ayrılamaz
+16|BOOKING_SEATS|C|iki tablo|Katılımcı sayısı odanın koltuk sayısını aşamaz
+16|BOOKING_TEAM_LIMIT|C|çok satır sayım|Takım bir günde en çok max_per_day oda ayırır
+17|ENROLL_CAPACITY|C|çok satır sayım|Derse kayıtlı öğrenci sayısı kapasiteyi aşamaz
+17|ENROLL_AND_WAITING|C|iki tablo|Öğrenci aynı derse hem kayıtlı hem bekleme listesinde olamaz
+17|ENROLL_PREREQ|C|üç tablo|Ön koşul dersi tamamlanmadan kayıt olunamaz
+17|ENROLL_SEAT_WHILE_WAITING|C|çok satır sayım, iki tablo|Bekleyen varken boş koltuk kalamaz
+17|ENROLL_WAITLIST_POSITION|B|UNIQUE (course_code, position)|Bekleme listesinde iki öğrenci aynı sırada olamaz
+18|FUL_RESERVED|C|tablolar arası toplam|Ayrılan stok = ödenmiş ve paketlenmiş siparişlerin miktarı
+18|FUL_OVERRESERVED|B|tek satır koşulu → CHECK (reserved <= on_hand AND on_hand >= 0)|Eldeki stoktan fazlası ayrılamaz
+18|FUL_TRACKING|B|tek satır koşulu → CHECK|Takip numarası yalnızca kargolanan siparişte olur
+18|FUL_PAID_SEQ|B|UNIQUE (paid_seq)|İki sipariş aynı ödeme sırasını alamaz
+18|FUL_HISTORY|C|iki tablo|Sipariş durumu, son geçmiş kaydıyla aynı olmalı
+19|SEC_FAILED_COUNT|C|sayaç = başka tablodaki satır sayısı|Hatalı giriş sayacı, denetim kayıtlarıyla aynı olmalı
+19|SEC_NOT_LOCKED|B|tek satır koşulu → CHECK|Beş hatalı girişi olan kullanıcı aktif kalamaz
+19|SEC_ADMIN_SUSPENDED|B|tek satır koşulu → CHECK|Yönetici askıya alınamaz
+19|SEC_STATUS_UNLOGGED|C|iki tablo|Kilitli ya da askıdaki kullanıcının denetim kaydı olmalı
+20|PRJ_ARCHIVED_OPEN_TASK|C|iki tablo|Arşivli projede açık görev olamaz
+20|PRJ_ARCHIVED_UNPAID|C|iki tablo|Arşivli projede ödenmemiş fatura olamaz
+20|PRJ_DRAFT_DONE_TASK|C|iki tablo|Taslak projede bitmiş görev olamaz
+22|HX_MIN_STAFF|C|çok satır sayım|Vardiyada en az min_staff doktor olmalı
+22|HX_MAX_STAFF|C|çok satır sayım|Vardiyada en çok max_staff doktor olabilir
+22|HX_SENIOR|C|üç tablo|Kıdemli gerektiren vardiyada en az bir kıdemli doktor olmalı
+22|HX_DOUBLE|B|UNIQUE (shift_id, doctor_id)|Doktor aynı vardiyaya iki kez atanamaz
+22|HX_DEPARTMENT|C|üç tablo|Doktor başka bölümün vardiyasında çalışamaz
+22|HX_QUALIFICATION|C|üç tablo|Vardiyanın gerektirdiği geçerli yeterlilik olmalı
+22|HX_REST|C|çok satır|İki vardiya arasında en az 11 saat dinlenme olmalı
+22|HX_WEEKLY_LIMIT|C|çok satır sayım|Haftalık vardiya sayısı sınırı aşamaz
+22|HX_LEAVE_CLASH|C|üç tablo|Onaylı izindeki doktor vardiyada olamaz
+22|HX_SUSPENDED|C|dört tablo|Uzaklaştırılmış doktor açık haftada vardiyada olamaz
+22|HX_HISTORY|C|tablolar arası sayım|Atama geçmişi atamalarla aynı olmalı
+22|HX_LEAVE_LEDGER|K|tablolar arası toplam; içinde tek satır koşulları var|İzin günleri izin hareketleriyle aynı olmalı, eksi olamaz
+22|HX_OVERTIME_LEDGER|K|tablolar arası toplam; içinde FK ile ifade edilebilir bir parça var|Fazla mesai hesabı kayıtlarıyla aynı olmalı
+22|HX_SWAP_DUPLICATE|C|çok satır, iki sütun|Bir atama iki bekleyen takas isteğinde yer alamaz
+22|HX_CLOSED_PENDING|C|üç tablo|Kapalı haftaya dokunan bekleyen istek olamaz
+22|HX_WEEK_ORDER|K|çok satır; içinde tek satır koşulu var|Haftalar sırayla kapanır, kapanmadan ödenmez
+23|JQX_WORKER_CAPACITY|C|çok satır sayım|İşçi en çok max_running iş yürütür
+23|JQX_TENANT_QUOTA|C|çok satır sayım|Kiracı en çok max_running iş yürütür
+23|JQX_HOLDER|K|iki tablo; içinde tek satır koşulu var|İşin işçisi durumuyla uyumlu olmalı
+23|JQX_ATTEMPTS|C|sayaç = başka tablodaki satır sayısı|Deneme sayacı deneme satırlarıyla aynı olmalı
+23|JQX_MAX_ATTEMPTS|C|iki tablo|İş, kuyruğun izin verdiğinden fazla denenemez
+23|JQX_DEPENDENCY|K|üç tablo; içinde tek satır koşulu var|İş, bağlı olduğu işler bitmeden başlayamaz
+23|JQX_ORPHAN|C|üç tablo|İptal edilmiş işi bekleyen iş kuyrukta kalamaz
+23|JQX_QUEUE_SEQ|K|UNIQUE ile ifade edilebilir parça ve sayaç koşulu|Kuyruk sıra numaraları tekil ve sayaçtan alınmış olmalı
+23|JQX_BATCH|K|UNIQUE ile ifade edilebilir parça ve sayaç koşulu|Toplu iş numaraları tekil ve işleriyle uyumlu olmalı
+23|JQX_CREDITS_NEGATIVE|B|tek satır koşulu → CHECK (credits >= 0)|Kiracının kredisi eksi olamaz
+23|JQX_CREDITS_LEDGER|C|tablolar arası toplam|Kredi, kredi defterinin toplamına eşit olmalı
+23|JQX_USAGE|C|tablolar arası toplam|Kullanım tablosu defterdeki kayıtlarla aynı olmalı
+23|JQX_DEAD_LETTER|C|iki tablo|Ölü işler ile ölü iş tablosu aynı olmalı
+23|JQX_ARCHIVE|C|iki tablo|Bir iş hem etkin hem arşivde olamaz
+23|JQX_SUSPENDED|C|iki tablo|Askıdaki kiracının kuyrukta işi olamaz
+23|JQX_COUNTERS|C|sayaç = başka tablodaki satır sayısı|İşçi ve kiracı sayaçları işlerle aynı olmalı
+24|XL_STOCK_NEGATIVE|B|tek satır koşulu → CHECK (on_hand >= 0)|Depo stoğu eksi olamaz
+24|XL_CARD_NEGATIVE|B|tek satır koşulu → CHECK (balance >= 0)|Hediye kartı bakiyesi eksi olamaz
+24|XL_CARD_LEDGER|C|tablolar arası toplam|Kart bakiyesi hareketlerin toplamına eşit olmalı
+24|XL_COUPON_OVERUSED|B|tek satır koşulu → CHECK (used_count <= max_uses)|Kupon izin verilenden fazla kullanılamaz
+24|XL_POINTS_NEGATIVE|B|tek satır koşulu → CHECK (points >= 0)|Sadakat puanı eksi olamaz
+24|XL_POINTS_LEDGER|K|tablolar arası toplam; içinde FK ile ifade edilebilir bir parça var|Puan, puan hareketlerinin toplamına eşit olmalı
+24|XL_ORDER_AMOUNTS|K|tablolar arası toplam; içinde tek satır koşulları var|Sipariş tutarları kalemlerle uyumlu olmalı
+24|XL_STATUS_HISTORY|C|iki tablo|Sipariş durumu son geçmiş kaydıyla aynı olmalı
+24|XL_BLOCKED_ACTIVE|C|üç tablo|Engelli müşterinin açık siparişi ya da açık kartı olamaz
+25|UX_SECTION_OVER_CAPACITY|C|çok satır sayım|Şubedeki öğrenci sayısı kapasiteyi aşamaz
+25|UX_ROOM_SEATS|C|iki tablo|Şube kapasitesi dersliğin koltuk sayısını aşamaz
+25|UX_ROOM_CLASH|B|kısmi UNIQUE index (term, room, slot) WHERE status = 'OPEN'|İki açık şube aynı saatte aynı dersliği kullanamaz
+25|UX_DOUBLE_ENROLLMENT|C|çok satır, iki tablo|Öğrenci bir dönemde aynı derse iki kez kayıt olamaz
+25|UX_TIME_CLASH|C|çok satır, iki tablo|Öğrenci aynı saatte iki şubede olamaz
+25|UX_CREDIT_LIMIT|C|tablolar arası toplam|Öğrenci bir dönemde 18 krediden fazla alamaz
+25|UX_WAITLIST_POSITIONS|K|çok satır (kesintisiz sıra); tekillik parçası UNIQUE ile ifade edilebilir|Bekleme listesi sıraları 1, 2, …, n olmalı
+25|UX_WAITLIST_CAP|C|çok satır sayım|Bekleme listesi izin verilenden uzun olamaz
+25|UX_WAITING_AND_ENROLLED|C|üç tablo|Öğrenci kayıtlı olduğu dersi bekleyemez
+25|UX_CANCELLED_SECTION_ACTIVE|C|üç tablo|İptal edilen şubede kayıtlı ya da bekleyen öğrenci kalamaz
+25|UX_WITHDRAWN_ACTIVE|C|üç tablo|Ayrılan öğrenci kayıtlı ya da bekliyor olamaz
+25|UX_BALANCE_LEDGER|C|tablolar arası toplam|Öğrenci bakiyesi harç defterine eşit olmalı
+25|UX_GPA|C|tablolar arası hesap|Ortalama, tamamlanan notlardan hesaplanana eşit olmalı
+25|UX_GRADE_HISTORY|K|iki tablo; içinde tek satır koşulu var|Not, son not değişikliğiyle aynı olmalı
+25|UX_REG_NO|C|çok satır, üç tablo|Kayıt numaraları dönem içinde tekil ve sayaçtan küçük olmalı
+26|PX_SPENT|C|tablolar arası toplam|Proje harcaması faturaların toplamına eşit olmalı
+26|PX_BUDGET|B|tek satır koşulu → CHECK (spent <= budget)|Proje bütçesinden fazla fatura kesilemez
+26|PX_CLIENT_BALANCE|C|tablolar arası toplam|Müşteri bakiyesi açık faturaların toplamına eşit olmalı
+26|PX_INVOICE_AMOUNTS|K|tablolar arası toplam; içinde tek satır koşulları var|Fatura tutarları, ödeme durumu ve satırları uyumlu olmalı
+26|PX_PAYMENTS|C|tablolar arası toplam|Ödenen tutar ödemelerin toplamına eşit olmalı
+26|PX_BILLED_HOURS|K|üç tablo; içinde tek satır koşulu var|Fatura satırları faturalanan saatlerle aynı olmalı
+26|PX_HOURS_CAP|C|çok satır toplam|Çalışan ayda 160 saatten fazla giremez
+26|PX_TASK_CAP|C|çok satır sayım|Çalışanın en çok 6 açık görevi olabilir
+26|PX_MANAGER_CAP|C|çok satır sayım|Yönetici en çok 5 açık proje yönetir
+26|PX_MEMBERS|C|iki tablo|Yürüyen projenin üyesi olmalı, arşivli projenin üyesi olamaz
+26|PX_ASSIGNEE|C|iki tablo|Açık görev yalnızca proje üyesine atanır
+26|PX_CLOSED_WORK|C|üç tablo|Kapalı projede açık görev ya da faturalanmamış saat olamaz
+26|PX_PLANNED_WORK|C|üç tablo|Planlanan projede saat girişi ya da fatura olamaz
+26|PX_ARCHIVE|C|iki tablo|Arşivli projede açık fatura, arşivli müşteride açık proje olamaz
+26|PX_STATUS_HISTORY|C|iki tablo|Proje durumu son geçmiş kaydıyla aynı olmalı
+26|PX_AUDIT|C|iki tablo|Fatura durumu son denetim kaydıyla aynı olmalı
+26|PX_RATE_LEDGER|C|iki tablo|Saat ücreti son ücret değişikliğiyle aynı olmalı
+27|CC1_CENTRE_YTD|C|tablolar arası toplam|Merkez cirosu = bölgelerinin ciro toplamı (TPC-C CC1)
+27|CC2_ORDER_NUMBERS|C|sayaç = başka tablodaki en büyük numara|Sıradaki sipariş numarası − 1 = en büyük sipariş numarası (CC2)
+27|CC3_PENDING_GAPS|C|çok satır|Bekleyen siparişler kesintisiz bir aralık (CC3)
+27|CC4_LINE_COUNT_REGION|C|tablolar arası toplam|Satır sayaçlarının toplamı = sipariş satırı sayısı (CC4)
+27|CC5_CARRIER_VS_PENDING|C|iki tablo|Kargocusu olmayan sipariş bekleyenler tablosunda olmalı (CC5)
+27|CC6_LINE_COUNT_ORDER|C|sayaç = başka tablodaki satır sayısı|Siparişin satır sayacı = satır sayısı (CC6)
+27|CC7_DELIVERY_DAY|C|iki tablo|Satırın teslim günü, siparişin kargocusuyla uyumlu (CC7)
+27|CC8_CENTRE_PAYMENTS|C|tablolar arası toplam|Merkez cirosu = ödemelerin toplamı (CC8)
+27|CC9_REGION_PAYMENTS|C|tablolar arası toplam|Bölge cirosu = ödemelerin toplamı (CC9)
+27|CC10_PHARMACY_BALANCE|C|tablolar arası toplam|Eczane bakiyesi = teslim edilen tutar − ödemeler (CC10)
+27|CC11_DELIVERED_ORDERS|C|tablolar arası sayım|Teslim edilen siparişler, en eski bekleyenin altındakilerdir (CC11)
+27|CC12_PHARMACY_YTD|C|tablolar arası toplam|Bakiye + yıllık ödeme = teslim edilen tutar (CC12)
+27|X1_STOCK_LEDGER|K|tablolar arası toplam; içinde tek satır koşulu var|Stok sayaçları sipariş satırlarıyla aynı olmalı
+27|X2_PHARMACY_COUNTERS|C|sayaç = başka tablodaki satır sayısı|Eczane sayaçları ödeme ve teslimatlarla aynı olmalı
+28|CW_SAVINGS_NEGATIVE|B|tek satır koşulu → CHECK (balance >= 0)|Birikim cüzdanı eksi olamaz
+28|CW_WALLET_MISSING|C|üç tablo|Her kart sahibinin iki cüzdanı da olmalı
+29|WF_STOCK_NEGATIVE|B|tek satır koşulu → CHECK (qtyonhand >= 0)|Depo stoğu eksi olamaz
+29|WF_CREW_LOAD|K|sayaç = satır sayısı; içinde tek satır koşulu var|Ekip yükü atanmış işlerle aynı olmalı, sınırı aşamaz
+29|WF_ONE_CORRECTIVE|B|kısmi UNIQUE index (turbreg) WHERE düzeltici ve etkin|Türbinde en çok bir etkin düzeltici iş emri olur
+29|WF_OPEN_WO|C|sayaç = başka tablodaki satır sayısı|Türbinin açık iş sayacı etkin iş emirleriyle aynı olmalı
+29|WF_TICKET_CREW|K|üç tablo; içinde tek satır koşulu var|Açık iş emrinin ekibi olmaz, atanmış olanın kendi çiftliğinden ekibi olur
+29|WF_TICKET_LOG|C|iki tablo, zincir|İş emri durumu durum kayıtlarıyla aynı olmalı
+29|WF_TURBINE_HISTORY|C|iki tablo, zincir|Türbin durumu geçmişiyle aynı olmalı, yasak geçiş olmamalı
+29|WF_STOP_LIMIT|K|sayaç = satır sayısı; içinde tek satır koşulu var|Durdurulan türbin sayacı doğru olmalı, sınırı aşamaz
+29|WF_DERATE|B|tek satır koşulu → CHECK|Güç kısıtlama yüzdesi yalnızca kısıtlı türbinde olur
+29|WF_OM_COST|C|tablolar arası toplam|Bakım maliyeti kapalı iş emirlerinin toplamına eşit olmalı
+29|WF_ARCHIVE_DUPLICATE|C|iki tablo|Bir alarm hem canlı hem arşivde olamaz

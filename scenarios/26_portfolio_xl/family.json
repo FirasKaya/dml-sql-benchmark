@@ -1,0 +1,21 @@
+{
+ "id": "PX-026",
+ "name": "26_portfolio_xl",
+ "title": "Scenario 26: Project Portfolio Operations (large data set)",
+ "catalog_family": "A07 (large)",
+ "opt_in": true,
+ "patterns": [
+  "K01",
+  "K02",
+  "K04",
+  "K05",
+  "K07",
+  "K08",
+  "K10",
+  "K11",
+  "K12"
+ ],
+ "sources": [
+  "BIRD-Interact-Lite Management tasks (Huo et al., ICLR 2026): bulk updates by a business definition and deletes with related rows; 07_referential_delete and 20_project_ops (own): archive, soft and hard delete rules"
+ ]
+}

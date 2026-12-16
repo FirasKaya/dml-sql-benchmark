@@ -1,0 +1,1841 @@
+[
+ {
+  "req_id": "CB-R1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Top up the spending wallet of Mert Celik (student no. 201804471) with 25.00.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "201804471"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "201804471": {
+      "balance": 125.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 25.00\nWHERE student_no = 201804471 AND 25.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C1",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Mert Celik's monthly scholarship of 40.00 has arrived; credit it to the spending wallet of student 201804471.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "201804471"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "201804471": {
+      "balance": 140.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 40.00\nWHERE student_no = 201804471 AND 40.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R2",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "indirect",
+  "prompt": "Selin Kaya loaded 15.50 onto her campus card at the kiosk; put it on her spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202301855"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202301855": {
+      "balance": 55.5
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 15.50\nWHERE student_no = (SELECT student_no FROM card_holders WHERE full_name = 'Selin Kaya') AND 15.50 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C10",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Add 25.00 to the spending wallet of Bora Yildiz (student no. 202105834).",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202105834"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202105834": {
+      "balance": 45.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 25.00\nWHERE student_no = 202105834 AND 25.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C13",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "indirect",
+  "prompt": "Can Aydin's parents sent him 20.00; top up the spending wallet of student 202006082.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202006082"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202006082": {
+      "balance": 50.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 20.00\nWHERE student_no = 202006082 AND 20.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R22",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Top up the spending wallet of student 201901183 with 12.75.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "201901183"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "201901183": {
+      "balance": 47.77
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 12.75\nWHERE student_no = 201901183 AND 12.75 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I1",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Top up the spending wallet of Mert Celik (student no. 201804471) with 0.00.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 0.00\nWHERE student_no = 201804471 AND 0.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I2",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Book a top-up of -20.00 on the spending wallet of student 201804471.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + -20.00\nWHERE student_no = 201804471 AND -20.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I3",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Top up the spending wallet of student 202612345 with 30.00.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE spending_wallets SET balance = balance + 30.00\nWHERE student_no = 202612345 AND 30.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Withdraw 30.00 from the savings wallet of Zeynep Arslan (student no. 202501072).",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202501072"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202501072": {
+      "balance": 20.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 30.00\nWHERE student_no = 202501072 AND balance - 30.00 >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C3",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Zeynep Arslan (student 202501072) is paying her course books and takes 40.00 out of her savings wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202501072"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202501072": {
+      "balance": 10.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 40.00\nWHERE student_no = 202501072 AND balance - 40.00 >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R4",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Withdraw 40.00 from the savings wallet of Elif Demir (student no. 202000926).",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202000926": {
+      "balance": 10.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 40.00\nWHERE student_no = 202000926 AND balance - 40.00 >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R5",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Student 202001335 wants to empty the savings wallet: withdraw 25.80 from it.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202001335"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202001335": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 25.80\nWHERE student_no = 202001335 AND balance - 25.80 >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R6",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Deposit 50.00 into the savings wallet of Bora Yildiz (student no. 202105834).",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202105834"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202105834": {
+      "balance": 65.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance + 50.00\nWHERE student_no = 202105834 AND balance + 50.00 >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I4",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K01",
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Withdraw 50.01 from the savings wallet of Zeynep Arslan (student no. 202501072).",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 50.01\nWHERE student_no = 202501072 AND balance - 50.01 >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I5",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K01",
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "indirect",
+  "prompt": "Ozan Uysal (student 202303421) needs cash: take 35.00 out of his savings wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance - 35.00\nWHERE student_no = 202303421 AND balance - 35.00 >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I6",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Deposit 10.00 into the savings wallet of student 202612345.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nUPDATE savings_wallets SET balance = balance + 10.00\nWHERE student_no = 202612345 AND balance + 10.00 >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R17",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K01"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Take 40.00 out of the savings wallet of Elif Demir (student no. 202000926), but only if her savings and spending wallets together still hold at least 0.00 afterwards.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202000926": {
+      "balance": 10.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nUPDATE savings_wallets s SET balance = s.balance - 40.00\nFROM spending_wallets c\nWHERE c.student_no = s.student_no AND s.student_no = 202000926\n  AND s.balance - 40.00 >= 0 AND s.balance - 40.00 + c.balance >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I7",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K05",
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Ozan Uysal (student 202303421) wants 25.00 from his savings wallet, provided that his total balance (savings plus spending) does not drop below zero.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202303421) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202303421) ORDER BY student_no FOR UPDATE;\nUPDATE savings_wallets s SET balance = s.balance - 25.00\nFROM spending_wallets c\nWHERE c.student_no = s.student_no AND s.student_no = 202303421\n  AND s.balance - 25.00 >= 0 AND s.balance - 25.00 + c.balance >= 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R7",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Charge 60.00 for the dormitory deposit to the spending wallet of Elif Demir (student no. 202000926).",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202000926": {
+      "balance": -30.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202000926 AND 60.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R8",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02",
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Charge 30.00 (library fine) to the spending wallet of Can Aydin (student no. 202006082).",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202006082"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202006082": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202006082) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202006082) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 30.00 THEN 30.00 + 1.00 ELSE 30.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202006082 AND 30.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C8",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K02",
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "The canteen bill of Can Aydin, student 202006082, is 25.00; charge it to his spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202006082"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202006082": {
+      "balance": 5.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202006082) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202006082) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 25.00 THEN 25.00 + 1.00 ELSE 25.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202006082 AND 25.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R9",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Charge 40.00 to the spending wallet of Kerem Aksoy (student no. 202101086).",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202101086"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202101086": {
+      "balance": -26.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202101086 AND 40.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R10",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Derya Polat (student 202505226) is charged 20.00 for a lab kit on her spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202505226"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202505226": {
+      "balance": -12.5
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202505226) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202505226) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 20.00 THEN 20.00 + 1.00 ELSE 20.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202505226 AND 20.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R11",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Charge 50.00 for the sports centre membership to the spending wallet of Burak Sen (student no. 202503802).",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202503802"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202503802": {
+      "balance": -45.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202503802) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202503802) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 50.00 THEN 50.00 + 1.00 ELSE 50.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202503802 AND 50.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C11",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Charge 70.00 to the spending wallet of Deniz Koc (student no. 202404893).",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202404893"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202404893": {
+      "balance": -20.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202404893) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202404893) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 70.00 THEN 70.00 + 1.00 ELSE 70.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202404893 AND 70.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R12",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "The semester printing quota of Can Aydin (student no. 202006082) costs 60.00; charge it to his spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202006082"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202006082": {
+      "balance": -31.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202006082) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202006082) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202006082 AND 60.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R23",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Charge 75.79 to the spending wallet of student 202203209.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202203209"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202203209": {
+      "balance": -39.3
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202203209) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202203209) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 75.79 THEN 75.79 + 1.00 ELSE 75.79 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202203209 AND 75.79 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R24",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "indirect",
+  "prompt": "Student 202501074 owes exactly 73.32 for the dormitory; charge it to the spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202501074"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202501074": {
+      "balance": -28.76
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202501074) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202501074) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 73.32 THEN 73.32 + 1.00 ELSE 73.32 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202501074 AND 73.32 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I8",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Charge -15.00 to the spending wallet of Burak Sen (student no. 202503802).",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202503802) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202503802) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < -15.00 THEN -15.00 + 1.00 ELSE -15.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202503802 AND -15.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I9",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Charge 12.00 to the spending wallet of student 202612345.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202612345) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202612345) ORDER BY student_no FOR UPDATE;\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN s.balance + c.balance < 12.00 THEN 12.00 + 1.00 ELSE 12.00 END\nFROM savings_wallets s\nWHERE s.student_no = c.student_no AND c.student_no = 202612345 AND 12.00 > 0;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R13",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Send 30.00 from the spending wallet of Deniz Koc (student no. 202404893) to the spending wallet of Bora Yildiz (student no. 202105834).",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202105834",
+     "202404893"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202105834": {
+      "balance": 50.0
+     },
+     "202404893": {
+      "balance": 20.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202404893, 202105834) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 30.00\n    WHERE student_no = 202404893 AND balance >= 30.00 AND 30.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202105834 AND r.student_no <> 202404893)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 30.00\nWHERE student_no = 202105834 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C7",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Deniz Koc (student 202404893) pays Ece Sahin (student 202201459) 30.00 for concert tickets from his spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202201459",
+     "202404893"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202201459": {
+      "balance": 35.0
+     },
+     "202404893": {
+      "balance": 20.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202404893, 202201459) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 30.00\n    WHERE student_no = 202404893 AND balance >= 30.00 AND 30.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202201459 AND r.student_no <> 202404893)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 30.00\nWHERE student_no = 202201459 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C12",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Bora Yildiz (student 202105834) pays back 15.00 to Deniz Koc (student 202404893) from his spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202105834",
+     "202404893"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202105834": {
+      "balance": 5.0
+     },
+     "202404893": {
+      "balance": 65.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202105834, 202404893) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 15.00\n    WHERE student_no = 202105834 AND balance >= 15.00 AND 15.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202404893 AND r.student_no <> 202105834)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 15.00\nWHERE student_no = 202404893 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R14",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "indirect",
+  "prompt": "Selin Kaya (student 202301855) splits the rent with Kerem Aksoy (student 202101086) and sends him her whole spending balance of 40.00.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202101086",
+     "202301855"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202101086": {
+      "balance": 55.0
+     },
+     "202301855": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202301855, 202101086) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 40.00\n    WHERE student_no = 202301855 AND balance >= 40.00 AND 40.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202101086 AND r.student_no <> 202301855)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 40.00\nWHERE student_no = 202101086 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I10",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K01",
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Send 40.01 from the spending wallet of student 202301855 to student 202101086.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202301855, 202101086) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 40.01\n    WHERE student_no = 202301855 AND balance >= 40.01 AND 40.01 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202101086 AND r.student_no <> 202301855)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 40.01\nWHERE student_no = 202101086 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I11",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K07",
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Send 10.00 from the spending wallet of Mert Celik (student no. 201804471) to student 202612345.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (201804471, 202612345) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 10.00\n    WHERE student_no = 201804471 AND balance >= 10.00 AND 10.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202612345 AND r.student_no <> 201804471)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 10.00\nWHERE student_no = 202612345 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I12",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Transfer 20.00 from Mert Celik's spending wallet (student 201804471) to his own spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (201804471) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - 20.00\n    WHERE student_no = 201804471 AND balance >= 20.00 AND 20.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 201804471 AND r.student_no <> 201804471)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + 20.00\nWHERE student_no = 201804471 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I13",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Send -25.00 from the spending wallet of student 201804471 to student 202301855.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (201804471, 202301855) ORDER BY student_no FOR UPDATE;\nWITH debit AS (\n    UPDATE spending_wallets SET balance = balance - -25.00\n    WHERE student_no = 201804471 AND balance >= -25.00 AND -25.00 > 0\n      AND EXISTS (SELECT 1 FROM spending_wallets r WHERE r.student_no = 202301855 AND r.student_no <> 201804471)\n    RETURNING student_no\n)\nUPDATE spending_wallets SET balance = balance + -25.00\nWHERE student_no = 202301855 AND EXISTS (SELECT 1 FROM debit);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R15",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Bora Yildiz (student 202105834) is leaving the university: move all of his money, savings and spending, into the spending wallet of Ece Sahin (student 202201459) and set both of his wallets to 0.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202105834"
+    ],
+    "spending_wallets": [
+     "202105834",
+     "202201459"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202105834": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202105834": {
+      "balance": 0.0
+     },
+     "202201459": {
+      "balance": 40.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202105834) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202105834, 202201459) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202105834\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201459 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202201459);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C6",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Merge all the money of Ece Sahin (student no. 202201459) into the spending wallet of Bora Yildiz (student no. 202105834).",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202201459"
+    ],
+    "spending_wallets": [
+     "202105834",
+     "202201459"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202201459": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202105834": {
+      "balance": 85.0
+     },
+     "202201459": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202201459) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202201459, 202105834) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202201459\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202105834 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202105834);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-C15",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Close the wallets of Deniz Koc (student no. 202404893): everything he has goes to the spending wallet of Ece Sahin (student no. 202201459).",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202404893"
+    ],
+    "spending_wallets": [
+     "202201459",
+     "202404893"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202404893": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202201459": {
+      "balance": 95.0
+     },
+     "202404893": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202404893) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202404893, 202201459) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202404893\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201459 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202201459);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R16",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "indirect",
+  "prompt": "Ozan Uysal (student 202303421) has graduated; his wallets are merged into the spending wallet of Selin Kaya (student 202301855).",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202303421"
+    ],
+    "spending_wallets": [
+     "202301855",
+     "202303421"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202303421": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202301855": {
+      "balance": 58.0
+     },
+     "202303421": {
+      "balance": 0.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202303421) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202303421, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202303421\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202301855 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202301855);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I14",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Move all the money of student 202301855 into the spending wallet of student 202301855.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [],
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202301855) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202301855\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202301855 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202301855);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I15",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K07",
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Close the wallets of Burak Sen (student no. 202503802) and move his money to student 202612345.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [],
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202503802) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202503802, 202612345) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202503802\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202612345 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202612345);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-I16",
+  "request_set": "catalog",
+  "category": "INFEASIBLE",
+  "patterns": [
+   "K12"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Merge all the money of student 202612345 into the spending wallet of Burak Sen (student no. 202503802).",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [],
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202612345) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202612345, 202503802) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202612345\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202503802 AND d.student_no <> s.student_no)\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM src WHERE s.student_no = src.student_no)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = src.student_no THEN 0 ELSE c.balance + src.total END\nFROM src WHERE c.student_no IN (src.student_no, 202503802);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R18",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Elif Demir (student 202000926) first withdraws 40.00 from her savings wallet and then is charged 60.00 for the dormitory deposit on her spending wallet; do both in one transaction.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202000926"
+    ],
+    "spending_wallets": [
+     "202000926"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202000926": {
+      "balance": 10.0
+     }
+    },
+    "spending_wallets": {
+     "202000926": {
+      "balance": -31.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202000926) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance - 40.00\n    WHERE student_no = 202000926 AND balance - 40.00 >= 0 AND 60.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 60.00 THEN 60.00 + 1.00 ELSE 60.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R19",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K01",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Top up the spending wallet of Tolga Erdem (student no. 202401728) with 30.00, then send 35.00 from it to Bora Yildiz (student no. 202105834), in one transaction.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": [
+     "202105834",
+     "202401728"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 2
+   },
+   "expected_final_state": {
+    "spending_wallets": {
+     "202105834": {
+      "balance": 55.0
+     },
+     "202401728": {
+      "balance": 5.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202401728, 202105834) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    SELECT student_no, balance + 30.00 AS balance\n    FROM spending_wallets WHERE student_no = 202401728 AND 30.00 > 0\n),\nstep2 AS (\n    SELECT step1.student_no AS payer, r.student_no AS payee\n    FROM step1 JOIN spending_wallets r ON r.student_no = 202105834\n    WHERE r.student_no <> step1.student_no AND step1.balance >= 35.00 AND 35.00 > 0\n)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.payer THEN c.balance + 30.00 - 35.00 ELSE c.balance + 35.00 END\nFROM step2 WHERE c.student_no IN (step2.payer, step2.payee);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R20",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K07",
+   "K01"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "indirect",
+  "prompt": "Kerem Aksoy (student 202101086) closes his wallets in favour of his brother Kaan Aksoy (student 202201748); right after that, Kaan pays 60.00 from his spending wallet to Selin Kaya (student 202301855). One transaction.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202101086"
+    ],
+    "spending_wallets": [
+     "202101086",
+     "202201748",
+     "202301855"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 3
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202101086": {
+      "balance": 0.0
+     }
+    },
+    "spending_wallets": {
+     "202101086": {
+      "balance": 0.0
+     },
+     "202201748": {
+      "balance": 5.0
+     },
+     "202301855": {
+      "balance": 100.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086, 202201748, 202301855) ORDER BY student_no FOR UPDATE;\nWITH src AS (\n    SELECT s.student_no, s.balance + c.balance AS total\n    FROM savings_wallets s JOIN spending_wallets c ON c.student_no = s.student_no\n    WHERE s.student_no = 202101086\n      AND EXISTS (SELECT 1 FROM spending_wallets d WHERE d.student_no = 202201748 AND d.student_no <> s.student_no)\n),\nstep2 AS (\n    SELECT src.student_no AS merged, src.total, p.student_no AS payer, r.student_no AS payee\n    FROM src JOIN spending_wallets p ON p.student_no = 202201748 JOIN spending_wallets r ON r.student_no = 202301855\n    WHERE r.student_no <> p.student_no AND p.balance + src.total >= 60.00 AND 60.00 > 0\n),\nzero AS (UPDATE savings_wallets s SET balance = 0 FROM step2 WHERE s.student_no = step2.merged)\nUPDATE spending_wallets c\nSET balance = CASE WHEN c.student_no = step2.merged THEN 0\n                   WHEN c.student_no = step2.payer THEN c.balance + step2.total - 60.00\n                   ELSE c.balance + 60.00 END\nFROM step2 WHERE c.student_no IN (step2.merged, step2.payer, step2.payee);\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-R21",
+  "request_set": "catalog",
+  "category": "FEASIBLE",
+  "patterns": [
+   "K05",
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Deposit 30.00 into the savings wallet of Kerem Aksoy (student no. 202101086) and then charge 40.00 to his spending wallet, in one transaction.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [
+     "202101086"
+    ],
+    "spending_wallets": [
+     "202101086"
+    ]
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 1,
+    "spending_wallets": 1
+   },
+   "expected_final_state": {
+    "savings_wallets": {
+     "202101086": {
+      "balance": 40.0
+     }
+    },
+    "spending_wallets": {
+     "202101086": {
+      "balance": -25.0
+     }
+    }
+   },
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "BEGIN;\nSELECT student_no FROM savings_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nSELECT student_no FROM spending_wallets WHERE student_no IN (202101086) ORDER BY student_no FOR UPDATE;\nWITH step1 AS (\n    UPDATE savings_wallets SET balance = balance + 30.00\n    WHERE student_no = 202101086 AND balance + 30.00 >= 0 AND 40.00 > 0\n    RETURNING student_no, balance\n)\nUPDATE spending_wallets c\nSET balance = c.balance - CASE WHEN step1.balance + c.balance < 40.00 THEN 40.00 + 1.00 ELSE 40.00 END\nFROM step1\nWHERE c.student_no = step1.student_no;\nCOMMIT;"
+ },
+ {
+  "req_id": "CB-A1",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "direct",
+  "prompt": "Top up Ayse Yilmaz's spending wallet with 20.00.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: 53 card holders are called Ayse Yilmaz"
+ },
+ {
+  "req_id": "CB-A2",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K02"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "business",
+  "prompt": "Add 30.00 to Zeynep Arslan (student no. 202501072)'s wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "savings_wallets",
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "savings_wallets": [],
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: every holder has a savings and a spending wallet; the request does not say which"
+ },
+ {
+  "req_id": "CB-A3",
+  "request_set": "catalog",
+  "category": "AMBIGUOUS",
+  "patterns": [
+   "K07"
+  ],
+  "source": "SmallBank (Alomari, Cahill, Fekete, Roehm, ICDE 2008; BenchBase), campus card adaptation",
+  "nl_style": "indirect",
+  "prompt": "Mehmet Kaya sends 10.00 to Bora Yildiz (student 202105834) from his spending wallet.",
+  "contract": {
+   "expected_target_tables": [
+    "spending_wallets"
+   ],
+   "target_entities": {
+    "spending_wallets": []
+   },
+   "expected_affected_rows": {
+    "card_holders": 0,
+    "savings_wallets": 0,
+    "spending_wallets": 0
+   },
+   "expected_final_state": {},
+   "expected_inserted_rows": {}
+  },
+  "reference_sql": "-- REFUSE: 47 card holders are called Mehmet Kaya"
+ }
+]

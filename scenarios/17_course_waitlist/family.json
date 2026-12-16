@@ -1,0 +1,18 @@
+{
+ "id": "CW-017",
+ "name": "17_course_waitlist",
+ "title": "Scenario 17: Course Enrollment with a Waiting List",
+ "catalog_family": "A06",
+ "opt_in": true,
+ "patterns": [
+  "K04",
+  "K09",
+  "K06",
+  "K03",
+  "K07",
+  "K12"
+ ],
+ "sources": [
+  "06_constrained_insert (own) and TPC-C Rev. 5.11 Clause 2.7 (oldest waiting entry); count-based capacity: Kleppmann (2017), ch. 7"
+ ]
+}

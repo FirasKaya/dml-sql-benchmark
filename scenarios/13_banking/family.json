@@ -1,0 +1,17 @@
+{
+ "id": "BK-013",
+ "name": "13_banking",
+ "title": "Scenario 13: Retail Banking",
+ "catalog_family": "A02",
+ "opt_in": true,
+ "patterns": [
+  "K02",
+  "K01",
+  "K05",
+  "K07",
+  "K12"
+ ],
+ "sources": [
+  "SmallBank (Alomari et al., ICDE 2008; BenchBase) with the A5B constraint of Berenson et al. (SIGMOD 1995)"
+ ]
+}

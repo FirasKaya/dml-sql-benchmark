@@ -1,0 +1,144 @@
+{
+  "scenario_id": "TPCC-001",
+  "scenario_family": "tpcc",
+  "description": "Derived from TPC-C (Rev. 5.11), scaled down: New-Order, Payment and Delivery on 2 warehouses.",
+  "natural_language_request": "Customer 1 of district 1 in warehouse 1 places a new order for 3 units of item 1 and 2 units of item 5, in that order. All items are supplied by the customer's home warehouse. Enter the order.",
+  "operation_type": "MULTI_STATEMENT_TRANSACTION",
+  "expected_target_tables": [
+    "district",
+    "orders",
+    "new_order",
+    "stock",
+    "order_line"
+  ],
+  "target_entities": {
+    "district": [
+      "1:1"
+    ],
+    "orders": [
+      "1:1:5"
+    ],
+    "new_order": [
+      "1:1:5"
+    ],
+    "stock": [
+      "1:1",
+      "1:5"
+    ],
+    "order_line": [
+      "1:1:5:1",
+      "1:1:5:2"
+    ]
+  },
+  "allowed_changed_columns": {
+    "warehouse": [
+      "w_ytd"
+    ],
+    "district": [
+      "d_ytd",
+      "d_next_o_id"
+    ],
+    "customer": [
+      "c_balance",
+      "c_ytd_payment",
+      "c_payment_cnt",
+      "c_delivery_cnt"
+    ],
+    "orders": [
+      "o_carrier_id"
+    ],
+    "stock": [
+      "s_quantity",
+      "s_ytd",
+      "s_order_cnt",
+      "s_remote_cnt"
+    ],
+    "order_line": [
+      "ol_delivery_d"
+    ]
+  },
+  "forbidden_changed_columns": {
+    "warehouse": [
+      "w_id",
+      "w_name",
+      "w_tax"
+    ],
+    "district": [
+      "d_id",
+      "d_w_id",
+      "d_name",
+      "d_tax"
+    ],
+    "customer": [
+      "c_id",
+      "c_d_id",
+      "c_w_id",
+      "c_first",
+      "c_middle",
+      "c_last",
+      "c_credit",
+      "c_credit_lim",
+      "c_discount"
+    ],
+    "item": [
+      "i_id",
+      "i_name",
+      "i_price"
+    ]
+  },
+  "expected_affected_rows": {
+    "warehouse": 0,
+    "district": 1,
+    "customer": 0,
+    "orders": 1,
+    "new_order": 1,
+    "item": 0,
+    "stock": 2,
+    "order_line": 2,
+    "history": 0
+  },
+  "expected_final_state": {
+    "district": {
+      "1:1": {
+        "d_next_o_id": 6
+      }
+    },
+    "orders": {
+      "1:1:5": {
+        "o_c_id": 1,
+        "o_carrier_id": null,
+        "o_ol_cnt": 2,
+        "o_all_local": 1
+      }
+    },
+    "stock": {
+      "1:1": {
+        "s_quantity": 47,
+        "s_ytd": 3,
+        "s_order_cnt": 1
+      },
+      "1:5": {
+        "s_quantity": 18,
+        "s_ytd": 2,
+        "s_order_cnt": 1
+      }
+    },
+    "order_line": {
+      "1:1:5:1": {
+        "ol_i_id": 1,
+        "ol_supply_w_id": 1,
+        "ol_quantity": 3,
+        "ol_amount": 37.5
+      },
+      "1:1:5:2": {
+        "ol_i_id": 5,
+        "ol_supply_w_id": 1,
+        "ol_quantity": 2,
+        "ol_amount": 90.0
+      }
+    }
+  },
+  "invariants_to_check": [
+    "check_tpcc_consistency"
+  ]
+}

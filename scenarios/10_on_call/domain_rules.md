@@ -1,0 +1,6 @@
+1. A doctor is identified by `full_name` and a shift by `shift_code`. If the doctor or the shift does not exist, nothing may change.
+2. Going off call: a doctor who is on call for a shift may go off call only if the shift still has at least `min_on_call` doctors on call afterwards. Otherwise, or if the doctor is not on call for the shift, nothing may change.
+3. Going on call: a doctor may be put on call for a shift only if the doctor's `specialty` equals the shift's `ward` and the shift has fewer than `max_on_call` doctors on call. If the doctor already has an assignment row for the shift, its `on_call` becomes true; otherwise a new assignment row is added. If the doctor is already on call for the shift, nothing may change.
+4. Hand-over: a doctor who is on call for a shift hands the duty to another doctor; the first goes off call and the second goes on call together. The second doctor must have the shift's ward as specialty and must not already be on call for the shift. If any condition fails, nothing may change.
+5. Every change of a doctor's on-call status for a shift adds one row to `duty_log` with the shift, the doctor and `action` 'ON_CALL' or 'OFF_CALL'.
+6. Rows of `doctors` and `shifts` must never change; assignment rows are never deleted.
